@@ -186,7 +186,8 @@ class BackendClient implements BackendClientInterface {
 
     try {
 
-      // When set to true the search response will always track the number of hits that match the query accurately
+      // When set to true the search response will always track the number of
+      // hits that match the query accurately.
       $params['track_total_hits'] = TRUE;
 
       // Do search.

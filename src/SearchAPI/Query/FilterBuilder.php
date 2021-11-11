@@ -41,9 +41,8 @@ class FilterBuilder {
         if ($condition instanceof Condition) {
 
           if (!$condition->getField() || !$condition->getValue() || !$condition->getOperator()) {
-            // TODO: When using views the sort field is coming as a filter and
+            // @todo When using views the sort field is coming as a filter and
             // messing with this section.
-            // throw new Exception(t('Incorrect filter criteria is using for searching!'));
           }
 
           $field_id = $condition->getField();

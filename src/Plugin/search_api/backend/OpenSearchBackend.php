@@ -69,11 +69,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
   protected $client;
 
   /**
-   * @param array $configuration
-   * @param $plugin_id
-   * @param array $plugin_definition
-   * @param \Drupal\search_api_opensearch\Connector\ConnectorPluginManager $connectorPluginManager
-   * @param \Drupal\search_api_opensearch\SearchAPI\BackendClientFactory $sapiClientFactory
+   * {@inheritdoc}
    */
   public function __construct(array $configuration, $plugin_id, array $plugin_definition, ConnectorPluginManager $connectorPluginManager, BackendClientFactory $sapiClientFactory) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);

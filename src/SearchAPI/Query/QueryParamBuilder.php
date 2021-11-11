@@ -155,7 +155,7 @@ class QueryParamBuilder {
       $body['query'] = $filters;
     }
 
-    // TODO: Handle fields on filter query.
+    // @todo Handle fields on filter query.
     if (empty($fields)) {
       unset($body['fields']);
     }
@@ -164,7 +164,7 @@ class QueryParamBuilder {
       unset($body['post_filter']);
     }
 
-    // TODO: Fix the match_all query.
+    // @todo Fix the match_all query.
     if (empty($query_body)) {
       $query_body['match_all'] = [];
     }
@@ -198,8 +198,10 @@ class QueryParamBuilder {
    * Gets the list of index fields.
    *
    * @param \Drupal\search_api\IndexInterface $index
+   *   The index.
    *
    * @return \Drupal\search_api\Item\FieldInterface[]
+   *   The index fields.
    */
   protected function getIndexFields(IndexInterface $index): array {
     $index_fields = $index->getFields();

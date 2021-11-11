@@ -88,9 +88,13 @@ class SearchParamBuilderTest extends UnitTestCase {
   }
 
   /**
+   * PHPUnit data provider for tests.
+   *
    * @return array
+   *   The data.
    */
   public function buildSearchStringDataProvider(): array {
+    // @codingStandardsIgnoreStart
     return [
       'normal keywords' => [
         'keys' => [
@@ -186,7 +190,7 @@ class SearchParamBuilderTest extends UnitTestCase {
         'expected' => '(foo AND (whiz OR -bang))',
       ],
     ];
-
+    // @codingStandardsIgnoreEnd
   }
 
 }

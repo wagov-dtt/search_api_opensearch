@@ -33,9 +33,9 @@ class BasicAuthConnector extends StandardConnector {
    */
   public function defaultConfiguration(): array {
     return parent::defaultConfiguration() + [
-        'username' => '',
-        'password' => '',
-      ];
+      'username' => '',
+      'password' => '',
+    ];
   }
 
   /**

@@ -20,7 +20,10 @@ class IndexParamBuilder {
   protected $eventDispatcher;
 
   /**
+   * Creates a new IndexParamBuilder.
+   *
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
+   *   The event dispatcher.
    */
   public function __construct(EventDispatcherInterface $eventDispatcher) {
     $this->eventDispatcher = $eventDispatcher;
@@ -65,30 +68,25 @@ class IndexParamBuilder {
   }
 
   /**
+   * Builds field values.
+   *
    * @param \Drupal\search_api\Item\FieldInterface $field
+   *   The field.
    * @param string $field_type
+   *   The field type.
    *
    * @return array
+   *   The fields params.
    */
   public function buildFieldValues(FieldInterface $field, string $field_type): array {
     $values = [];
     foreach ($field->getValues() as $value) {
-      switch ($field_type) {
-        case 'string':
-          $values[] = (string) $value;
-          break;
-
-        case 'text':
-          $values[] = $value->toText();
-          break;
-
-        case 'boolean':
-          $values[] = (boolean) $value;
-          break;
-
-        default:
-          $values[] = $value;
-      }
+      $values[] = match ($field_type) {
+        'string' => (string) $value,
+        'text' => $value->toText(),
+        'boolean' => (boolean) $value,
+        default => $value,
+      };
     }
     return $values;
   }

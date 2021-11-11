@@ -4,6 +4,9 @@ namespace Drupal\search_api_opensearch\SearchAPI;
 
 use Drupal\search_api\IndexInterface;
 
+/**
+ * Provides an interface for the backend client.
+ */
 interface BackendClientInterface {
 
   /**

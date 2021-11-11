@@ -8,6 +8,12 @@ use Drupal\search_api\Utility\FieldsHelperInterface;
 use Elasticsearch\Client;
 use Psr\Log\LoggerInterface;
 
+/**
+ * Provides a factory for creating a backend client.
+ *
+ * This is needed because the client is dynamically created based on the
+ * connector plugin selected.
+ */
 class BackendClientFactory {
 
   /**
@@ -53,12 +59,20 @@ class BackendClientFactory {
   protected $logger;
 
   /**
+   * Creates a backend client factory.
+   *
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder $queryParamBuilder
+   *   The query param builder.
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser $resultParser
+   *   The query result parser.
    * @param \Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder $itemParamBuilder
+   *   The index param builder.
    * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
+   *   The fields helper.
    * @param \Drupal\search_api_opensearch\SearchAPI\FieldMapper $fieldParamsBuilder
+   *   The field mapper.
    * @param \Psr\Log\LoggerInterface $logger
+   *   The logger.
    */
   public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $itemParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger) {
     $this->itemParamBuilder = $itemParamBuilder;
@@ -76,6 +90,7 @@ class BackendClientFactory {
    *   The OpenSearch client.
    *
    * @return \Drupal\search_api_opensearch\SearchAPI\BackendClientInterface
+   *   The backend client.
    */
   public function create(Client $client): BackendClientInterface {
     return new BackendClient(

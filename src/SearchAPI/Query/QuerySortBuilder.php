@@ -18,7 +18,10 @@ class QuerySortBuilder {
   protected $logger;
 
   /**
+   * Creates a new QuerySortBuilder.
+   *
    * @param \Psr\Log\LoggerInterface $logger
+   *   The logger.
    */
   public function __construct(LoggerInterface $logger) {
     $this->logger = $logger;

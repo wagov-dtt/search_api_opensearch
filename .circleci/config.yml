@@ -27,6 +27,7 @@ jobs:
         environment:
           SIMPLETEST_BASE_URL: 'http://127.0.0.1:8080'
           SIMPLETEST_DB: mysql://drupal:drupal@127.0.0.1/local
+          SYMFONY_DEPRECATIONS_HELPER: weak
       - image: mariadb
         environment:
           MYSQL_ROOT_PASSWORD: root
@@ -40,19 +41,20 @@ jobs:
       - run:
           name: Download specified drupal version
           command: |
-            git clone --depth 1 --branch << parameters.drupal_branch >> git@git.drupal.org:project/drupal.git .
+            git clone --depth 1 --branch << parameters.drupal_branch >> https://git.drupalcode.org/project/drupal.git .
+      - checkout:
+          path: modules/custom/<< parameters.module_name >>
       - run:
           name: Fetch drupal dependencies
           command: |
             composer install --prefer-dist --no-progress
-            composer require --dev --prefer-dist --no-progress -W \
+            composer require -W \
+              makinacorpus/php-lucene:^1.0 \
+              drupal/search_api:^1.21 \
+              elasticsearch/elasticsearch:^7.15
+            composer require --dev -W \
               drush/drush:^10.6 \
-              mglaman/phpstan-drupal:^1.0 \
-              phpspec/prophecy-phpunit:^2.0 \
-              phpstan/phpstan-deprecation-rules:^1.0 \
-
-      - checkout:
-          path: modules/custom/<< parameters.module_name >>
+              phpspec/prophecy-phpunit:^2.0
       - run:
           name: PHPCS
           command: |
@@ -61,10 +63,6 @@ jobs:
               --extensions=php,module,inc,install,test,profile,theme,css,info \
               --ignore=*.md \
               modules/custom/<< parameters.module_name >>
-      - run:
-          name: PHPStan
-          command: |
-            php -d memory_limit=-1 ./vendor/bin/phpstan analyze modules/custom/<< parameters.module_name >>
       - run:
           name: Install drupal
           command: |
@@ -81,6 +79,6 @@ jobs:
           background: true
       - run:
           name: Run unit tests
-          command: ./bin/phpunit modules/custom/<< parameters.module_name >> --log-junit build/logs/phpunit/phpunit.xml
+          command: ./vendor/bin/phpunit -c core/phpunit.xml.dist modules/custom/<< parameters.module_name >> --log-junit build/logs/phpunit/phpunit.xml
       - store_test_results:
           path: build/logs

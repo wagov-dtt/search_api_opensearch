@@ -9,6 +9,8 @@ use Drupal\Tests\search_api\Kernel\BackendTestBase;
 use Elasticsearch\Common\Exceptions\NoNodesAvailableException;
 
 /**
+ * Tests the end-to-end functionality of the backend.
+ *
  * @group opensearch
  */
 class OpenSearchBackendTest extends BackendTestBase {
@@ -36,7 +38,7 @@ class OpenSearchBackendTest extends BackendTestBase {
   /**
    * {@inheritdoc}
    */
-  public function setUp() {
+  public function setUp(): void {
     parent::setUp();
     $this->installConfig([
       'search_api_opensearch',
@@ -85,6 +87,8 @@ class OpenSearchBackendTest extends BackendTestBase {
    * Tests whether some test searches have the correct results.
    */
   protected function searchSuccess() {
+    // @codingStandardsIgnoreStart
+
     $results = $this->buildSearch('test')->range(1, 2)->execute();
     $this->assertEquals(4, $results->getResultCount(), 'Search for »test« returned correct number of results.');
     // $this->assertEquals($this->getItemIds([2, 3]), array_keys($results->getResultItems()), 'Search for »test« returned correct result.');
@@ -120,7 +124,6 @@ class OpenSearchBackendTest extends BackendTestBase {
     $results = $this->buildSearch($keys)->execute();
     // @todo fix complex search.
     //   $this->assertResults([4], $results, 'Complex search 1');
-
     $query = $this->buildSearch();
     $conditions = $query->createConditionGroup('OR');
     $conditions->addCondition('name', 'bar');
@@ -240,6 +243,8 @@ class OpenSearchBackendTest extends BackendTestBase {
       ->sort('_id', QueryInterface::SORT_DESC)
       ->execute();
     $this->assertResults([5, 4, 3, 2, 1], $results, 'Query with magic sorts');
+
+    // @codingStandardsIgnoreEnd
   }
 
   /**

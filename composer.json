@@ -1,0 +1,16 @@
+{
+    "name": "drupal/search_api_connector",
+    "description": "Provides an OpenSearch backend for Search API.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Kim Pepper",
+            "email": "kim@previousnext.com.au"
+        }
+    ],
+    "require": {
+        "makinacorpus/php-lucene": "^1.0",
+        "elasticsearch/elasticsearch": "^7.15"
+    }
+}

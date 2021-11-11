@@ -11,6 +11,7 @@ abstract class BaseParamsEvent extends Event {
 
   /**
    * The index name.
+   *
    * @var string
    */
   protected $indexName;
@@ -49,6 +50,7 @@ abstract class BaseParamsEvent extends Event {
    * Sets the params.
    *
    * @param array $params
+   *   The params.
    */
   public function setParams(array $params): void {
     $this->params = $params;

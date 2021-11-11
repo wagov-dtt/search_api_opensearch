@@ -19,7 +19,10 @@ class QueryResultParser {
   protected $fieldsHelper;
 
   /**
+   * Creates a new QueryResultParser.
+   *
    * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
+   *   The fields helper.
    */
   public function __construct(FieldsHelperInterface $fieldsHelper) {
     $this->fieldsHelper = $fieldsHelper;
@@ -28,7 +31,7 @@ class QueryResultParser {
   /**
    * Parse a Elasticsearch response into a ResultSetInterface.
    *
-   * TODO: Add excerpt handling.
+   * @todo Add excerpt handling.
    *
    * @param \Drupal\search_api\Query\QueryInterface $query
    *   Search API query.

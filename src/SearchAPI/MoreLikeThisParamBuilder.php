@@ -30,26 +30,26 @@ class MoreLikeThisParamBuilder {
       unset($mltOptions['id']);
     }
 
-    // Input parameter: ids
+    // Input parameter: ids.
     if (isset($mltOptions['ids'])) {
       $mltQuery['more_like_this']['ids'] = $mltOptions['ids'];
     }
 
-    // Input parameter: like
+    // Input parameter: like.
     if (isset($mltOptions['like'])) {
       $mltQuery['more_like_this']['like'] = $mltOptions['like'];
     }
 
-    // Input parameter: unlike
+    // Input parameter: unlike.
     if (isset($mltOptions['unlike'])) {
       $mltQuery['more_like_this']['unlike'] = $mltOptions['unlike'];
     }
 
-    // Input parameter: fields
+    // Input parameter: fields.
     $mltQuery['more_like_this']['fields'] = array_values(
       $mltOptions['fields']
     );
-    // TODO: Make this settings configurable in the view.
+    // @todo Make this settings configurable in the view.
     $mltQuery['more_like_this']['max_query_terms'] = 1;
     $mltQuery['more_like_this']['min_doc_freq'] = 1;
     $mltQuery['more_like_this']['min_term_freq'] = 1;

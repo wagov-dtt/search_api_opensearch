@@ -15,7 +15,9 @@ class SearchParamBuilder {
    * Builds the search params for the query.
    *
    * @param \Drupal\search_api\Query\QueryInterface $query
+   *   The query.
    * @param \Drupal\search_api\Item\FieldInterface[] $indexFields
+   *   The index fields.
    *
    * @return array
    *   An associative array with keys:

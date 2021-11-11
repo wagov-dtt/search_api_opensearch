@@ -38,23 +38,33 @@ class FieldMappingEvent extends Event {
   }
 
   /**
+   * Gets the field.
+   *
    * @return \Drupal\search_api\Item\FieldInterface
+   *   The field.
    */
   public function getField(): FieldInterface {
     return $this->field;
   }
 
   /**
+   * Gets the param.
+   *
    * @return array
+   *   The param.
    */
   public function getParam(): array {
     return $this->param;
   }
 
   /**
-   * @param array $param
+   * Sets the param.
    *
-   * @return FieldMappingEvent
+   * @param array $param
+   *   The param.
+   *
+   * @return $this
+   *   The current object.
    */
   public function setParam(array $param): FieldMappingEvent {
     $this->param = $param;
