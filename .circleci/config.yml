@@ -34,6 +34,11 @@ jobs:
           MYSQL_DATABASE: local
           MYSQL_USER: drupal
           MYSQL_PASSWORD: drupal
+      - image: opensearchproject/opensearch:1.1.0
+        environment:
+          discovery.type: single-node
+          DISABLE_SECURITY_PLUGIN: true
+          ES_JAVA_OPTS: "-Xms512m -Xmx512m"
     working_directory: /data/app
 
     steps:
