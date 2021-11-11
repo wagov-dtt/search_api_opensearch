@@ -4,11 +4,11 @@ workflows:
   version: 2
   build:
     jobs:
-      build:
-        matrix:
-          parameters:
-            php_version: [ '8.0-1.x' ]
-            drupal_branch: [ '9.3.x' ]
+      - build:
+          matrix:
+            parameters:
+              php_version: [ '8.0-1.x' ]
+              drupal_branch: [ '9.3.x' ]
 
 jobs:
   build:
