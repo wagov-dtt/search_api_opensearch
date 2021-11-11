@@ -70,7 +70,6 @@ class OpenSearchBackendTest extends BackendTestBase {
    * Uses a single method to save time.
    */
   public function testBackend() {
-    $this->clearIndex();
     $this->insertExampleContent();
     $this->checkDefaultServer();
     $this->checkServerBackend();
