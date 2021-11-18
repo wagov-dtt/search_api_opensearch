@@ -8,6 +8,7 @@ use Drupal\search_api\Item\Field;
 use Drupal\search_api\Query\Condition;
 use Drupal\search_api\Query\ConditionGroup;
 use Drupal\Tests\UnitTestCase;
+use Psr\Log\Test\TestLogger;
 
 /**
  * Tests the filter builder.
@@ -37,7 +38,8 @@ class FilterBuilderTest extends UnitTestCase {
       'whiz' => $field2,
     ];
 
-    $filterBuilder = new FilterBuilder();
+    $logger = new TestLogger();
+    $filterBuilder = new FilterBuilder($logger);
     $filters = $filterBuilder->buildFilters($conditionGroup, $fields);
 
     $this->assertNotEmpty($filters);
@@ -60,9 +62,10 @@ class FilterBuilderTest extends UnitTestCase {
    * @dataProvider filterTermProvider
    */
   public function testBuildFilterTerm($value, $operator, $expected) {
-    $filterTermBuilder = new FilterBuilder();
+    $logger = new TestLogger();
+    $filterBuilder = new FilterBuilder($logger);
     $condition = new Condition('foo', $value, $operator);
-    $filterTerm = $filterTermBuilder->buildFilterTerm($condition);
+    $filterTerm = $filterBuilder->buildFilterTerm($condition);
     $this->assertEquals($expected, $filterTerm);
   }
 

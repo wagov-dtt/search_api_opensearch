@@ -2,9 +2,14 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI;
 
-use Drupal\search_api_opensearch\SearchAPI\FieldMapper;
+use Drupal\Core\Entity\EntityFieldManagerInterface;
+use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
+use Drupal\search_api\Utility\DataTypeHelperInterface;
+use Drupal\search_api\Utility\FieldsHelper;
+use Drupal\search_api_opensearch\SearchAPI\FieldMapper;
 use Drupal\Tests\UnitTestCase;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -21,8 +26,14 @@ class FieldMapperTest extends UnitTestCase {
    */
   public function testMapFieldParams() {
 
+    $entityTypeManager = $this->prophesize(EntityTypeManagerInterface::class);
+    $entityFieldManager = $this->prophesize(EntityFieldManagerInterface::class);
+    $entityTypeBundleInfo = $this->prophesize(EntityTypeBundleInfoInterface::class);
+    $dataTypeHelper = $this->prophesize(DataTypeHelperInterface::class);
+    $fieldsHelper = new FieldsHelper($entityTypeManager->reveal(), $entityFieldManager->reveal(), $entityTypeBundleInfo->reveal(), $dataTypeHelper->reveal());
+
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
-    $fieldMapper = new FieldMapper($eventDispatcher->reveal());
+    $fieldMapper = new FieldMapper($fieldsHelper, $eventDispatcher->reveal());
 
     $index = $this->prophesize(IndexInterface::class);
 
@@ -57,19 +68,20 @@ class FieldMapperTest extends UnitTestCase {
           $field1Id => [
             'type' => 'text',
             'boost' => 1.1,
-            'fields' =>
-              [
-                'keyword' =>
-                  [
-                    'type' => 'keyword',
-                    'ignore_above' => 256,
-                  ],
-              ],
+            'fields' => [
+              'keyword' => ['type' => 'keyword', 'ignore_above' => 256],
+            ],
           ],
           $field2Id => [
             'type' => 'keyword',
           ],
-          "_language" => [
+          'search_api_id' => [
+            "type" => "keyword",
+          ],
+          'search_api_datasource' => [
+            "type" => "keyword",
+          ],
+          'search_api_language' => [
             "type" => "keyword",
           ],
         ],

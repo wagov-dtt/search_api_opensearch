@@ -131,7 +131,7 @@ class QueryParamBuilder {
 
     $languages = $query->getLanguages();
     if ($languages !== NULL) {
-      $query->getConditionGroup()->addCondition('_language', $languages, 'IN');
+      $query->getConditionGroup()->addCondition('search_api_language', $languages, 'IN');
     }
 
     $index_fields = $this->getIndexFields($index);
@@ -152,7 +152,7 @@ class QueryParamBuilder {
       $body['query'] += $searchParams;
     }
     elseif (!empty($filters)) {
-      $body['query'] = $filters;
+      $body['query']['bool']['filter'] = $filters;
     }
 
     // @todo Handle fields on filter query.
@@ -164,13 +164,12 @@ class QueryParamBuilder {
       unset($body['post_filter']);
     }
 
-    // @todo Fix the match_all query.
-    if (empty($query_body)) {
-      $query_body['match_all'] = [];
+    // If the body is empty, match all.
+    if (empty($body)) {
+      $body['match_all'] = [];
     }
 
     $exclude_source_fields = $query->getOption('opensearch_exclude_source_fields', []);
-
     if (!empty($exclude_source_fields)) {
       $body['_source'] = [
         'excludes' => $exclude_source_fields,
@@ -212,8 +211,8 @@ class QueryParamBuilder {
     if (empty($index_fields['search_api_datasource'])) {
       $index_fields['search_api_datasource'] = $this->fieldsHelper->createField($index, 'search_api_datasource', ['type' => 'string']);
     }
-    if (empty($index_fields['_id'])) {
-      $index_fields['_id'] = $this->fieldsHelper->createField($index, '_id', ['type' => 'string']);
+    if (empty($index_fields['search_api_id'])) {
+      $index_fields['search_api_id'] = $this->fieldsHelper->createField($index, 'search_api_id', ['type' => 'string']);
     }
     return $index_fields;
   }

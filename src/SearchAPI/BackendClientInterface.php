@@ -102,4 +102,15 @@ interface BackendClientInterface {
    */
   public function clearIndex(IndexInterface $index, string $datasource_id = NULL): void;
 
+  /**
+   * Checks if an index exists on the server.
+   *
+   * @param \Drupal\search_api\IndexInterface $index
+   *   The index.
+   *
+   * @return bool
+   *   Whether the index exists.
+   */
+  public function indexExists(IndexInterface $index): bool;
+
 }

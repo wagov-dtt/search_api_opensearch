@@ -5,11 +5,29 @@ namespace Drupal\search_api_opensearch\SearchAPI\Query;
 use Drupal\search_api\Query\Condition;
 use Drupal\search_api\Query\ConditionGroupInterface;
 use Drupal\search_api\SearchApiException;
+use Psr\Log\LoggerInterface;
 
 /**
  * Provides a query filter builder.
  */
 class FilterBuilder {
+
+  /**
+   * The logger.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  protected $logger;
+
+  /**
+   * Creates a new filter builder.
+   *
+   * @param \Psr\Log\LoggerInterface $logger
+   *   The logger.
+   */
+  public function __construct(LoggerInterface $logger) {
+    $this->logger = $logger;
+  }
 
   /**
    * Recursively parse Search API condition group.
@@ -24,12 +42,16 @@ class FilterBuilder {
    *   Array of filter parameters to apply to query based on the given Search
    *   API condition group.
    *
-   * @throws \Exception
+   * @throws \Drupal\search_api\SearchApiException
+   *   Thrown if an invalid condition occurs.
    */
   public function buildFilters(ConditionGroupInterface $condition_group, array $index_fields) {
 
     $filters = [];
-    $backend_fields = ['_language' => TRUE];
+    $backend_fields = [
+      'search_api_id' => TRUE,
+      'search_api_language' => TRUE,
+    ];
 
     if (!empty($condition_group->__toString())) {
       $conjunction = $condition_group->getConjunction();
@@ -43,6 +65,7 @@ class FilterBuilder {
           if (!$condition->getField() || !$condition->getValue() || !$condition->getOperator()) {
             // @todo When using views the sort field is coming as a filter and
             // messing with this section.
+            $this->logger->warning("Invalid condition %condition", ['%condition' => $condition]);
           }
 
           $field_id = $condition->getField();
@@ -83,7 +106,14 @@ class FilterBuilder {
         }
       }
 
-      $filters = $this->wrapWithConjunction($filters, $conjunction);
+      // If we have more than 1 filter, we need to nest with a conjunction.
+      if (count($filters) > 1) {
+        $filters = $this->wrapWithConjunction($filters, $conjunction);
+      }
+      else {
+        // Return just the filter.
+        $filters = array_pop($filters);
+      }
     }
 
     return $filters;

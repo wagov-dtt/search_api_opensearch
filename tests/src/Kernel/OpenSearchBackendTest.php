@@ -2,6 +2,7 @@
 
 namespace Drupal\search_api_opensearch\Tests\Kernel;
 
+use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
@@ -72,6 +73,7 @@ class OpenSearchBackendTest extends BackendTestBase {
    * Uses a single method to save time.
    */
   public function testBackend() {
+    $this->recreateIndex();
     $this->insertExampleContent();
     $this->checkDefaultServer();
     $this->checkServerBackend();
@@ -79,8 +81,26 @@ class OpenSearchBackendTest extends BackendTestBase {
     $this->updateIndex();
     $this->searchNoResults();
     $this->indexItems($this->indexId);
+    // Wait for the items to index.
     sleep(6);
     $this->searchSuccess();
+  }
+
+  /**
+   * Re-creates the index.
+   *
+   * @throws \Drupal\search_api\SearchApiException
+   */
+  protected function recreateIndex() {
+    $server = Server::load($this->serverId);
+    /** @var \Drupal\search_api_opensearch\Plugin\search_api\backend\OpenSearchBackend $backend */
+    $backend = $server->getBackend();
+    $index = Index::load($this->indexId);
+    $client = $backend->getBackendClient();
+    if ($client->indexExists($index)) {
+      $client->removeIndex($index);
+    }
+    $client->addIndex($index);
   }
 
   /**
@@ -89,9 +109,14 @@ class OpenSearchBackendTest extends BackendTestBase {
   protected function searchSuccess() {
     // @codingStandardsIgnoreStart
 
-    $results = $this->buildSearch('test')->range(1, 2)->execute();
+    $results = $this->buildSearch('test')
+      ->range(1, 2)
+      ->execute();
     $this->assertEquals(4, $results->getResultCount(), 'Search for »test« returned correct number of results.');
-    // $this->assertEquals($this->getItemIds([2, 3]), array_keys($results->getResultItems()), 'Search for »test« returned correct result.');
+    $this->assertEquals($this->getItemIds([
+      2,
+      3,
+    ]), array_keys($results->getResultItems()), 'Search for »test« returned correct result.');
     $this->assertEmpty($results->getIgnoredSearchKeys());
     $this->assertEmpty($results->getWarnings());
 
@@ -122,8 +147,7 @@ class OpenSearchBackendTest extends BackendTestBase {
       ],
     ];
     $results = $this->buildSearch($keys)->execute();
-    // @todo fix complex search.
-    //   $this->assertResults([4], $results, 'Complex search 1');
+    //    $this->assertResults([4], $results, 'Complex search 1');
     $query = $this->buildSearch();
     $conditions = $query->createConditionGroup('OR');
     $conditions->addCondition('name', 'bar');
@@ -140,13 +164,13 @@ class OpenSearchBackendTest extends BackendTestBase {
     $results = $this->buildSearch()
       ->addCondition('keywords', ['grape', 'apple'], 'IN')
       ->execute();
-    $this->assertResults([2, 4, 5], $results, 'Query with IN filter');
+    $this->assertResults([2, 3, 4, 5], $results, 'Query with IN filter');
 
     $results = $this->buildSearch()->addCondition('keywords', [
       'grape',
       'apple',
     ], 'NOT IN')->execute();
-    $this->assertResults([1, 3], $results, 'Query with NOT IN filter');
+    $this->assertResults([1], $results, 'Query with NOT IN filter');
 
     $results = $this->buildSearch()->addCondition('width', [
       '0.9',
@@ -168,7 +192,7 @@ class OpenSearchBackendTest extends BackendTestBase {
       ->setLanguages(['und', 'en'])
       ->addCondition('keywords', ['grape', 'apple'], 'IN')
       ->execute();
-    $this->assertResults([2, 4, 5], $results, 'Query with IN filter');
+    $this->assertResults([2, 3, 4, 5], $results, 'Query with IN filter');
 
     $results = $this->buildSearch()
       ->setLanguages(['und'])
@@ -177,61 +201,74 @@ class OpenSearchBackendTest extends BackendTestBase {
 
     $query = $this->buildSearch();
     $conditions = $query->createConditionGroup('OR')
-      ->addCondition('_language', 'und')
+      ->addCondition('search_api_language', 'und')
       ->addCondition('width', ['0.9', '1.5'], 'BETWEEN');
     $query->addConditionGroup($conditions);
     $results = $query->execute();
     $this->assertResults([4], $results, 'Query with _language filter');
 
     $results = $this->buildSearch()
-      ->addCondition('_language', 'und')
+      ->addCondition('search_api_language', 'und')
       ->addCondition('width', ['0.9', '1.5'], 'BETWEEN')
       ->execute();
     $this->assertResults([], $results, 'Query with _language filter');
 
     $results = $this->buildSearch()
-      ->addCondition('_language', ['und', 'en'], 'IN')
+      ->addCondition('search_api_language', ['und', 'en'], 'IN')
       ->addCondition('width', ['0.9', '1.5'], 'BETWEEN')
       ->execute();
     $this->assertResults([4], $results, 'Query with _language filter');
 
     $results = $this->buildSearch()
-      ->addCondition('_language', ['und', 'de'], 'NOT IN')
+      ->addCondition('search_api_language', ['und', 'de'], 'NOT IN')
       ->addCondition('width', ['0.9', '1.5'], 'BETWEEN')
       ->execute();
     $this->assertResults([4], $results, 'Query with _language "NOT IN" filter');
 
     $results = $this->buildSearch()
-      ->addCondition('_id', $this->getItemIds([1])[0])
+      ->addCondition('search_api_id', $this->getItemIds([1])[0])
       ->execute();
     $this->assertResults([1], $results, 'Query with _id filter');
 
-    /* @todo range queries on _id not supported.
-     * //   $results = $this->buildSearch()
-     * //      ->addCondition('_id', $this->getItemIds([2, 4]), 'NOT IN')
-     * //      ->execute();
-     * //    $this->assertResults([1, 3, 5], $results, 'Query with _id "NOT IN" filter');
-     * //
-     * //    $results = $this->buildSearch()
-     * //      ->addCondition('_id', $this->getItemIds([3])[0], '>')
-     * //      ->execute();
-     * //    $this->assertResults([4, 5], $results, 'Query with _id "greater than" filter');
-     * // @todo support datasource.
-     * //   $results = $this->buildSearch()
-     * //      ->addCondition('search_api_datasource', 'foobar')
-     * //      ->execute();
-     * //    $this->assertResults([], $results, 'Query for a non-existing datasource');
-     * //
-     * //    $results = $this->buildSearch()
-     * //      ->addCondition('search_api_datasource', ['foobar', 'entity:entity_test_mulrev_changed'], 'IN')
-     * //      ->execute();
-     * //    $this->assertResults([1, 2, 3, 4, 5], $results, 'Query with _id "IN" filter');
-     * //
-     * //    $results = $this->buildSearch()
-     * //      ->addCondition('search_api_datasource', ['foobar', 'entity:entity_test_mulrev_changed'], 'NOT IN')
-     * //      ->execute();
-     * //    $this->assertResults([], $results, 'Query with _id "NOT IN" filter');
-     */
+    $results = $this->buildSearch()
+      ->addCondition('search_api_id', $this->getItemIds([2, 4]), 'NOT IN')
+      ->execute();
+    $this->assertResults([1, 3, 5], $results, 'Query with _id "NOT IN" filter');
+
+    $results = $this->buildSearch()
+      ->addCondition('search_api_id', $this->getItemIds([3])[0], '>')
+      ->execute();
+    $this->assertResults([
+      4,
+      5,
+    ], $results, 'Query with _id "greater than" filter');
+
+    $results = $this->buildSearch()
+      ->addCondition('search_api_datasource', 'foobar')
+      ->execute();
+    $this->assertResults([], $results, 'Query for a non-existing datasource');
+
+    $results = $this->buildSearch()
+      ->addCondition('search_api_datasource', [
+        'foobar',
+        'entity:entity_test_mulrev_changed',
+      ], 'IN')
+      ->execute();
+    $this->assertResults([
+      1,
+      2,
+      3,
+      4,
+      5,
+    ], $results, 'Query with _id "IN" filter');
+
+    $results = $this->buildSearch()
+      ->addCondition('search_api_datasource', [
+        'foobar',
+        'entity:entity_test_mulrev_changed',
+      ], 'NOT IN')
+      ->execute();
+    $this->assertResults([], $results, 'Query with _id "NOT IN" filter');
 
     // For a query without keys, all of these except for the last one should
     // have no effect. Therefore, we expect results with IDs in descending
@@ -239,8 +276,8 @@ class OpenSearchBackendTest extends BackendTestBase {
     $results = $this->buildSearch(NULL, [], [], FALSE)
       ->sort('search_api_relevance')
       ->sort('search_api_datasource', QueryInterface::SORT_DESC)
-      ->sort('_language')
-      ->sort('_id', QueryInterface::SORT_DESC)
+      ->sort('search_api_language')
+      ->sort('search_api_id', QueryInterface::SORT_DESC)
       ->execute();
     $this->assertResults([5, 4, 3, 2, 1], $results, 'Query with magic sorts');
 

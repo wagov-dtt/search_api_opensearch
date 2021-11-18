@@ -2,10 +2,15 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI;
 
-use Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder;
+use Drupal\Core\Entity\EntityFieldManagerInterface;
+use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Item\Item;
+use Drupal\search_api\Utility\DataTypeHelperInterface;
+use Drupal\search_api\Utility\FieldsHelper;
+use Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder;
 use Drupal\Tests\UnitTestCase;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -26,9 +31,14 @@ class IndexParamBuilderTest extends UnitTestCase {
    * @covers ::buildIndexParams
    */
   public function testbuildIndexParams() {
+    $entityTypeManager = $this->prophesize(EntityTypeManagerInterface::class);
+    $entityFieldManager = $this->prophesize(EntityFieldManagerInterface::class);
+    $entityTypeBundleInfo = $this->prophesize(EntityTypeBundleInfoInterface::class);
+    $dataTypeHelper = $this->prophesize(DataTypeHelperInterface::class);
+    $fieldsHelper = new FieldsHelper($entityTypeManager->reveal(), $entityFieldManager->reveal(), $entityTypeBundleInfo->reveal(), $dataTypeHelper->reveal());
 
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
-    $paramBuilder = new IndexParamBuilder($eventDispatcher->reveal());
+    $paramBuilder = new IndexParamBuilder($fieldsHelper, $eventDispatcher->reveal());
 
     $index = $this->prophesize(IndexInterface::class);
     $indexId = "index_" . $this->randomMachineName();
@@ -62,11 +72,25 @@ class IndexParamBuilderTest extends UnitTestCase {
     $params = $paramBuilder->buildIndexParams($index->reveal(), $items);
 
     $expectedParams = [
-      "body" => [
-        ['index' => ['_id' => $item1Id, '_index' => $indexId]],
-        ['_language' => 'en', $field1Id => ['foo']],
-        ['index' => ['_id' => $item2Id, '_index' => $indexId]],
-        ['_language' => 'en', $field1Id => ['bar']],
+      'body' => [
+        [
+          'index' => ['_id' => $item1Id, '_index' => $indexId],
+        ],
+        [
+          $field1Id => ['foo'],
+          'search_api_id' => [$item1Id],
+          'search_api_datasource' => [''],
+          'search_api_language' => ['en'],
+        ],
+        [
+          'index' => ['_id' => $item2Id, '_index' => $indexId],
+        ],
+        [
+          $field1Id => ['bar'],
+          'search_api_id' => [$item2Id],
+          'search_api_datasource' => [''],
+          'search_api_language' => ['en'],
+        ],
       ],
     ];
 

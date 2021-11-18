@@ -4,6 +4,7 @@ namespace Drupal\search_api_opensearch\SearchAPI;
 
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\FieldInterface;
+use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Event\FieldMappingEvent;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -11,6 +12,13 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * Builds params for field mapping.
  */
 class FieldMapper {
+
+  /**
+   * The fields helper.
+   *
+   * @var \Drupal\search_api\Utility\FieldsHelperInterface
+   */
+  protected $fieldsHelper;
 
   /**
    * The event dispatcher.
@@ -22,10 +30,13 @@ class FieldMapper {
   /**
    * Creates a new Field Mapper.
    *
+   * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
+   *   The fields helper.
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
    *   The event dispatcher.
    */
-  public function __construct(EventDispatcherInterface $eventDispatcher) {
+  public function __construct(FieldsHelperInterface $fieldsHelper, EventDispatcherInterface $eventDispatcher) {
+    $this->fieldsHelper = $fieldsHelper;
     $this->eventDispatcher = $eventDispatcher;
   }
 
@@ -56,17 +67,48 @@ class FieldMapper {
     ];
 
     // Map index fields.
-    foreach ($index->getFields() as $field_id => $field_data) {
+    $fields = $index->getFields() + $this->getSpecialFields($index);
+    foreach ($fields as $field_id => $field_data) {
       $properties[$field_id] = $this->mapFieldProperty($field_data);
     }
-
-    $properties['_language'] = [
-      'type' => 'keyword',
-    ];
 
     $params['body']['properties'] = $properties;
 
     return $params;
+  }
+
+  /**
+   * Gets the list of search API special field names.
+   *
+   * @return string[]
+   *   The list of special field names.
+   */
+  public function getSpecialFieldNames(): array {
+    return [
+      'search_api_id',
+      'search_api_datasource',
+      'search_api_language',
+    ];
+  }
+
+  /**
+   * Creates dummy field objects for the "magic" fields present for every index.
+   *
+   * @param \Drupal\search_api\IndexInterface $index
+   *   The index for which to create the fields. (Needed since field objects
+   *   always need an index set.)
+   *
+   * @return \Drupal\search_api\Item\FieldInterface[]
+   *   An array of field objects for all "magic" fields, keyed by field IDs.
+   *
+   * @see \Drupal\search_api\Backend\BackendPluginBase::getSpecialFields()
+   */
+  public function getSpecialFields(IndexInterface $index): array {
+    $fields = [];
+    foreach ($this->getSpecialFieldNames() as $fieldName) {
+      $fields[$fieldName] = $this->fieldsHelper->createField($index, $fieldName, ['type' => 'string']);
+    }
+    return $fields;
   }
 
   /**

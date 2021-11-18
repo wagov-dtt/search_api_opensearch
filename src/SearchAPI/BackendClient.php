@@ -264,4 +264,18 @@ class BackendClient implements BackendClientInterface {
     $this->addIndex($index);
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function indexExists(IndexInterface $index): bool {
+    try {
+      return $this->client->indices()->exists([
+        'index' => $index->id(),
+      ]);
+    }
+    catch (ElasticsearchException $e) {
+      throw new SearchApiException(sprintf('An error occurred checking if the index %s exists.', $index->id()), 0, $e);
+    }
+  }
+
 }

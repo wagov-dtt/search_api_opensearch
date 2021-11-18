@@ -2,15 +2,24 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI;
 
-use Drupal\search_api_opensearch\Event\IndexParamsEvent;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\FieldInterface;
+use Drupal\search_api\Item\ItemInterface;
+use Drupal\search_api\Utility\FieldsHelperInterface;
+use Drupal\search_api_opensearch\Event\IndexParamsEvent;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides a param builder for Items.
  */
 class IndexParamBuilder {
+
+  /**
+   * The fields helper.
+   *
+   * @var \Drupal\search_api\Utility\FieldsHelperInterface
+   */
+  protected $fieldsHelper;
 
   /**
    * The event dispatcher.
@@ -22,10 +31,13 @@ class IndexParamBuilder {
   /**
    * Creates a new IndexParamBuilder.
    *
+   * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
+   *   The fields helper.
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
    *   The event dispatcher.
    */
-  public function __construct(EventDispatcherInterface $eventDispatcher) {
+  public function __construct(FieldsHelperInterface $fieldsHelper, EventDispatcherInterface $eventDispatcher) {
+    $this->fieldsHelper = $fieldsHelper;
     $this->eventDispatcher = $eventDispatcher;
   }
 
@@ -44,9 +56,7 @@ class IndexParamBuilder {
     $params = [];
 
     foreach ($items as $id => $item) {
-      $data = [
-        '_language' => $item->getLanguage(),
-      ];
+      $this->addSpecialFields($index, $item);
       /** @var \Drupal\search_api\Item\FieldInterface $field */
       foreach ($item as $name => $field) {
         $field_type = $field->getType();
@@ -65,6 +75,26 @@ class IndexParamBuilder {
     $params = $event->getParams();
 
     return $params;
+  }
+
+  /**
+   * Adds the "magic" field values on an item.
+   *
+   * @param \Drupal\search_api\IndexInterface $index
+   *   The index.
+   * @param \Drupal\search_api\Item\ItemInterface $item
+   *   The item.
+   */
+  protected function addSpecialFields(IndexInterface $index, ItemInterface $item): void {
+    $item->setField('search_api_id', $this->fieldsHelper
+      ->createField($index, 'search_api_id', ['type' => 'string'])
+      ->setValues([$item->getId()]));
+    $item->setField('search_api_datasource', $this->fieldsHelper
+      ->createField($index, 'search_api_datasource', ['type' => 'string'])
+      ->setValues([$item->getDatasourceId()]));
+    $item->setField('search_api_language', $this->fieldsHelper
+      ->createField($index, 'search_api_language', ['type' => 'string'])
+      ->setValues([$item->getLanguage()]));
   }
 
   /**
