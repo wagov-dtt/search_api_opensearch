@@ -19,13 +19,23 @@ class QueryResultParser {
   protected $fieldsHelper;
 
   /**
+   * The facet result parser.
+   *
+   * @var \Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser
+   */
+  protected $facetResultParser;
+
+  /**
    * Creates a new QueryResultParser.
    *
    * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
    *   The fields helper.
+   * @param \Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser $facetResultParser
+   *   The facet result parser.
    */
-  public function __construct(FieldsHelperInterface $fieldsHelper) {
+  public function __construct(FieldsHelperInterface $fieldsHelper, FacetResultParser $facetResultParser) {
     $this->fieldsHelper = $fieldsHelper;
+    $this->facetResultParser = $facetResultParser;
   }
 
   /**
@@ -67,6 +77,11 @@ class QueryResultParser {
 
         $results->addResultItem($result_item);
       }
+    }
+
+    if (!empty($response['aggregations'])) {
+      $facets = $this->facetResultParser->parseFacetResult($query, $response);
+      $results->setExtraData('search_api_facets', $facets);
     }
 
     return $results;

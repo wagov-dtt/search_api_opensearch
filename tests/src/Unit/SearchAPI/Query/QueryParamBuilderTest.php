@@ -21,7 +21,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * Tests the query param builder.
  *
  * @coversDefaultClass \Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder
- * @group opensearch
+ * @group search_api_opensearch
  */
 class QueryParamBuilderTest extends UnitTestCase {
 

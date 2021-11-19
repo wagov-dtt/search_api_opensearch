@@ -16,7 +16,7 @@ use Prophecy\Argument;
  * Tests the query result parser.
  *
  * @coversDefaultClass \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser
- * @group opensearch
+ * @group search_api_opensearch
  */
 class QueryResultParserTest extends UnitTestCase {
 

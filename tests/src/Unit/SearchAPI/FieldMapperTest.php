@@ -17,7 +17,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * Tests the field mapper.
  *
  * @coversDefaultClass \Drupal\search_api_opensearch\SearchAPI\FieldMapper
- * @group opensearch
+ * @group search_api_opensearch
  */
 class FieldMapperTest extends UnitTestCase {
 

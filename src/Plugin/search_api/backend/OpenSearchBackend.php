@@ -9,14 +9,14 @@ use Drupal\Core\Link;
 use Drupal\Core\Plugin\PluginDependencyTrait;
 use Drupal\Core\Plugin\PluginFormInterface;
 use Drupal\Core\Url;
+use Drupal\search_api\Backend\BackendPluginBase;
+use Drupal\search_api\IndexInterface;
+use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\Connector\ConnectorPluginManager;
 use Drupal\search_api_opensearch\Connector\InvalidConnectorException;
 use Drupal\search_api_opensearch\Connector\OpenSearchConnectorInterface;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientFactory;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientInterface;
-use Drupal\search_api\Backend\BackendPluginBase;
-use Drupal\search_api\IndexInterface;
-use Drupal\search_api\Query\QueryInterface;
 use Elasticsearch\Client;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -88,6 +88,17 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       $container->get('plugin.manager.search_api_opensearch.connector'),
       $container->get('search_api_opensearch.backend_client_factory')
     );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getSupportedFeatures() {
+    return [
+      'search_api_facets',
+      'search_api_facets_operator_or',
+      'search_api_mlt',
+    ];
   }
 
   /**
@@ -349,6 +360,34 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    */
   public function ping(): bool {
     return $this->getClient()->ping();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isAvailable() {
+    return $this->getClient()->ping();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function addIndex(IndexInterface $index) {
+    $this->getBackendClient()->addIndex($index);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function removeIndex($index) {
+    $this->getBackendClient()->removeIndex($index);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function updateIndex(IndexInterface $index) {
+    $this->getBackendClient()->updateIndex($index);
   }
 
   /**

@@ -15,7 +15,7 @@ use MakinaCorpus\Lucene\Query;
  * Tests the search param builder.
  *
  * @coversDefaultClass \Drupal\search_api_opensearch\SearchAPI\Query\SearchParamBuilder
- * @group opensearch
+ * @group search_api_opensearch
  */
 class SearchParamBuilderTest extends UnitTestCase {
 

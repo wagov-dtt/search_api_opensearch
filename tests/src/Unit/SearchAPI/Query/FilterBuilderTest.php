@@ -14,7 +14,7 @@ use Psr\Log\Test\TestLogger;
  * Tests the filter builder.
  *
  * @coversDefaultClass \Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder
- * @group opensearch
+ * @group search_api_opensearch
  */
 class FilterBuilderTest extends UnitTestCase {
 

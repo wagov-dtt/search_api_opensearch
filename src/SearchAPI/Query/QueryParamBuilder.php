@@ -75,6 +75,13 @@ class QueryParamBuilder {
   protected $filterBuilder;
 
   /**
+   * The facet param builder.
+   *
+   * @var \Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder
+   */
+  protected $facetBuilder;
+
+  /**
    * Creates a new QueryParamBuilder.
    *
    * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
@@ -87,17 +94,20 @@ class QueryParamBuilder {
    *   The search param builder.
    * @param \Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder $mltParamBuilder
    *   The More Like This param builder.
+   * @param \Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder $facetBuilder
+   *   The facet param builder.
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
    *   The event dispatcher.
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
    */
-  public function __construct(FieldsHelperInterface $fieldsHelper, QuerySortBuilder $sortBuilder, FilterBuilder $filterBuilder, SearchParamBuilder $searchParamBuilder, MoreLikeThisParamBuilder $mltParamBuilder, EventDispatcherInterface $eventDispatcher, LoggerInterface $logger) {
+  public function __construct(FieldsHelperInterface $fieldsHelper, QuerySortBuilder $sortBuilder, FilterBuilder $filterBuilder, SearchParamBuilder $searchParamBuilder, MoreLikeThisParamBuilder $mltParamBuilder, FacetParamBuilder $facetBuilder, EventDispatcherInterface $eventDispatcher, LoggerInterface $logger) {
     $this->fieldsHelper = $fieldsHelper;
     $this->sortBuilder = $sortBuilder;
     $this->filterBuilder = $filterBuilder;
     $this->searchParamBuilder = $searchParamBuilder;
     $this->mltParamBuilder = $mltParamBuilder;
+    $this->facetBuilder = $facetBuilder;
     $this->eventDispatcher = $eventDispatcher;
     $this->logger = $logger;
   }
@@ -181,6 +191,13 @@ class QueryParamBuilder {
       $body['query']['bool']['must'][] = $this->mltParamBuilder->buildMoreLikeThisQuery($query->getOption('search_api_mlt'));
     }
 
+    if (!empty($query->getOption('search_api_facets'))) {
+      $aggs = $this->facetBuilder->buildFacetParams($query, $index_fields);
+      if (!empty($aggs)) {
+        $body['aggs'] = $aggs;
+      }
+    }
+
     $params['body'] = $body;
     // Preserve the options for further manipulation if necessary.
     $query->setOption('OpenSearchParams', $params);
@@ -200,7 +217,7 @@ class QueryParamBuilder {
    *   The index.
    *
    * @return \Drupal\search_api\Item\FieldInterface[]
-   *   The index fields.
+   *   The index fields, keyed by field identifier.
    */
   protected function getIndexFields(IndexInterface $index): array {
     $index_fields = $index->getFields();

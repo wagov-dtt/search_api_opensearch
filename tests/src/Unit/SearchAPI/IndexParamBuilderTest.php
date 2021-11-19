@@ -18,7 +18,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * Tests the index param builder.
  *
  * @coversDefaultClass \Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder
- * @group opensearch
+ * @group search_api_opensearch
  */
 class IndexParamBuilderTest extends UnitTestCase {
 
