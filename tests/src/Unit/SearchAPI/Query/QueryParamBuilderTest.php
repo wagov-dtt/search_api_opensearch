@@ -8,6 +8,7 @@ use Drupal\search_api\Query\ConditionGroupInterface;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder;
+use Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QuerySortBuilder;
@@ -45,10 +46,11 @@ class QueryParamBuilderTest extends UnitTestCase {
       ->willReturn([]);
 
     $mltParamBuilder = $this->prophesize(MoreLikeThisParamBuilder::class);
+    $facetParamBuilder = $this->prophesize(FacetParamBuilder::class);
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
     $logger = new NullLogger();
 
-    $queryParamBuilder = new QueryParamBuilder($fieldsHelper->reveal(), $sortBuilder->reveal(), $filterBuilder->reveal(), $searchParamBuilder->reveal(), $mltParamBuilder->reveal(), $eventDispatcher->reveal(), $logger);
+    $queryParamBuilder = new QueryParamBuilder($fieldsHelper->reveal(), $sortBuilder->reveal(), $filterBuilder->reveal(), $searchParamBuilder->reveal(), $mltParamBuilder->reveal(), $facetParamBuilder->reveal(), $eventDispatcher->reveal(), $logger);
 
     $indexId = "foo";
     $index = $this->prophesize(IndexInterface::class);
@@ -70,7 +72,9 @@ class QueryParamBuilderTest extends UnitTestCase {
     $query->getOption('opensearch_exclude_source_fields', Argument::any())
       ->willReturn([]);
     $query->getOption('search_api_mlt')
-      ->willReturn([]);
+      ->willReturn(NULL);
+    $query->getOption('search_api_facets')
+      ->willReturn(NULL);
     $query->getLanguages()
       ->willReturn(NULL);
     $query->getIndex()
@@ -82,7 +86,9 @@ class QueryParamBuilderTest extends UnitTestCase {
     $expected = ['index' => 'foo', 'body' => ['from' => 0, 'size' => 10]];
     $query->setOption('OpenSearchParams', Argument::exact($expected))
       ->willReturn(Argument::any());
+
     $queryParams = $queryParamBuilder->buildQueryParams($query->reveal());
+
     $expected = ['index' => 'foo', 'body' => ['from' => 0, 'size' => 10]];
     $this->assertEquals($expected, $queryParams);
 

@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
@@ -79,7 +80,9 @@ class QueryResultParserTest extends UnitTestCase {
       ],
     ];
 
-    $parser = new QueryResultParser($fieldsHelper->reveal());
+    $facetResultParser = $this->prophesize(FacetResultParser::class);
+
+    $parser = new QueryResultParser($fieldsHelper->reveal(), $facetResultParser->reveal());
 
     $results = $parser->parseResult($query->reveal(), $response);
 
