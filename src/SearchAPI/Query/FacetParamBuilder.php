@@ -87,7 +87,7 @@ class FacetParamBuilder {
     if (isset($facet['operator']) && $facet['operator'] === 'or') {
       $agg = [
         $facet_id . '_global' => [
-          'global' => new \stdClass(),
+          'global' => (object) NULL,
           'aggs' => $agg,
         ],
       ];

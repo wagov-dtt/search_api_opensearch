@@ -45,7 +45,7 @@ class FacetParamBuilderTest extends UnitTestCase {
     $expected = [
       'facet1' => ['terms' => ['field' => 'field1', 'size' => '10']],
       'facet2_global' => [
-        'global' => new \stdClass(),
+        'global' => (object) NULL,
         'aggs' => [
           'facet2' =>
             ['terms' => ['field' => 'field1', 'size' => '10']],
