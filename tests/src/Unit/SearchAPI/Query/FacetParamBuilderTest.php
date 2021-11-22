@@ -43,16 +43,12 @@ class FacetParamBuilderTest extends UnitTestCase {
     $aggs = $builder->buildFacetParams($query->reveal(), $indexFields);
 
     $expected = [
-      [
-        'facet1' => ['terms' => ['field' => 'field1', 'size' => '10']],
-      ],
-      [
-        'facet2_global' => [
-          'global' => [],
-          'aggs' => [
-            'facet2' =>
-              ['terms' => ['field' => 'field1', 'size' => '10']],
-          ],
+      'facet1' => ['terms' => ['field' => 'field1', 'size' => '10']],
+      'facet2_global' => [
+        'global' => [],
+        'aggs' => [
+          'facet2' =>
+            ['terms' => ['field' => 'field1', 'size' => '10']],
         ],
       ],
     ];

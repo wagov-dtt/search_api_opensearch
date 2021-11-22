@@ -57,7 +57,7 @@ class FacetParamBuilder {
         continue;
       }
       // Default to term bucket aggregation.
-      $aggs[] = $this->buildTermBucketAgg($facet_id, $facet);
+      $aggs += $this->buildTermBucketAgg($facet_id, $facet);
     }
 
     return $aggs;
@@ -76,13 +76,12 @@ class FacetParamBuilder {
    */
   protected function buildTermBucketAgg(string $facet_id, array $facet): array {
     $agg = [
-      $facet_id => [
-        "terms" => [
-          "field" => $facet['field'],
-          "size" => $facet['limit'] ?? self::DEFAULT_FACET_SIZE,
-        ],
-      ],
+      $facet_id => ["terms" => ["field" => $facet['field']]],
     ];
+    $size = $facet['limit'] ?? self::DEFAULT_FACET_SIZE;
+    if ($size > 0) {
+      $agg[$facet_id]["terms"]["size"] = $size;
+    }
 
     // If operator is OR we need to set to global and nest the agg.
     if (isset($facet['operator']) && $facet['operator'] === 'or') {
