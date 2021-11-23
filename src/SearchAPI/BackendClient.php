@@ -9,8 +9,8 @@ use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSetInterface;
 use Drupal\search_api\SearchApiException;
 use Drupal\search_api\Utility\FieldsHelperInterface;
-use Elasticsearch\Client;
-use Elasticsearch\Common\Exceptions\ElasticsearchException;
+use OpenSearch\Client;
+use OpenSearch\Common\Exceptions\OpenSearchException;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -42,7 +42,7 @@ class BackendClient implements BackendClientInterface {
   /**
    * The OpenSearch client.
    *
-   * @var \Elasticsearch\Client
+   * @var \OpenSearch\Client
    */
   protected $client;
 
@@ -82,7 +82,7 @@ class BackendClient implements BackendClientInterface {
    *   THe field mapper.
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
-   * @param \Elasticsearch\Client $client
+   * @param \OpenSearch\Client $client
    *   The OpenSearch client.
    */
   public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $indexParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, Client $client) {
@@ -128,7 +128,7 @@ class BackendClient implements BackendClientInterface {
         throw new SearchApiException('An error occurred indexing items.');
       }
     }
-    catch (ElasticsearchException $e) {
+    catch (OpenSearchException $e) {
       throw new SearchApiException(sprintf('An error occurred indexing items in index %s.', $index->id()), 0, $e);
     }
 
@@ -159,7 +159,7 @@ class BackendClient implements BackendClientInterface {
     try {
       $this->client->bulk($params);
     }
-    catch (ElasticsearchException $e) {
+    catch (OpenSearchException $e) {
       throw new SearchApiException(sprintf('An error occurred deleting items from the index %s.', $index->id()), 0, $e);
     }
 
@@ -181,7 +181,7 @@ class BackendClient implements BackendClientInterface {
       return $resultSet;
     }
 
-    // Build Elasticsearch query.
+    // Build OpenSearch query.
     $params = $this->queryParamBuilder->buildQueryParams($query);
 
     try {
@@ -196,7 +196,7 @@ class BackendClient implements BackendClientInterface {
 
       return $resultSet;
     }
-    catch (ElasticsearchException $e) {
+    catch (OpenSearchException $e) {
       throw new SearchApiException(sprintf('Error querying index %s', $index->id()), 0, $e);
     }
   }
@@ -210,7 +210,7 @@ class BackendClient implements BackendClientInterface {
         'index' => [$index->id()],
       ]);
     }
-    catch (ElasticsearchException $e) {
+    catch (OpenSearchException $e) {
       throw new SearchApiException(sprintf('An error occurred removing the index %s.', $index->id()), 0, $e);
     }
   }
@@ -225,7 +225,7 @@ class BackendClient implements BackendClientInterface {
       ]);
       $this->updateFieldMapping($index);
     }
-    catch (ElasticsearchException $e) {
+    catch (OpenSearchException $e) {
       throw new SearchApiException(sprintf('An error occurred creating the index %s.', $index->id()), 0, $e);
     }
   }
@@ -251,7 +251,7 @@ class BackendClient implements BackendClientInterface {
       $params = $this->fieldParamsBuilder->mapFieldParams($index);
       $this->client->indices()->putMapping($params);
     }
-    catch (ElasticsearchException $e) {
+    catch (OpenSearchException $e) {
       throw new SearchApiException(sprintf('An error occurred updating field mappings for index %s.', $index->id()), 0, $e);
     }
   }
@@ -273,7 +273,7 @@ class BackendClient implements BackendClientInterface {
         'index' => $index->id(),
       ]);
     }
-    catch (ElasticsearchException $e) {
+    catch (OpenSearchException $e) {
       throw new SearchApiException(sprintf('An error occurred checking if the index %s exists.', $index->id()), 0, $e);
     }
   }

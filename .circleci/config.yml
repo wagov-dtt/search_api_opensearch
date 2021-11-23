@@ -56,7 +56,7 @@ jobs:
             composer require -W \
               makinacorpus/php-lucene:^1.0 \
               drupal/search_api:^1.21 \
-              elasticsearch/elasticsearch:^7.15
+              opensearch-project/opensearch-php:^1.0
             composer require --dev -W \
               drush/drush:^10.6 \
               phpspec/prophecy-phpunit:^2.0

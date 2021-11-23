@@ -39,14 +39,14 @@ class QueryResultParser {
   }
 
   /**
-   * Parse a Elasticsearch response into a ResultSetInterface.
+   * Parse a OpenSearch response into a ResultSetInterface.
    *
    * @todo Add excerpt handling.
    *
    * @param \Drupal\search_api\Query\QueryInterface $query
    *   Search API query.
    * @param array $response
-   *   Raw response array back from Elasticsearch.
+   *   Raw response array back from OpenSearch.
    *
    * @return \Drupal\search_api\Query\ResultSetInterface
    *   The results of the search.

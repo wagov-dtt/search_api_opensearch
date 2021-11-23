@@ -6,8 +6,8 @@ use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\PluginBase;
 use Drupal\search_api_opensearch\Connector\OpenSearchConnectorInterface;
-use Elasticsearch\Client;
-use Elasticsearch\ClientBuilder;
+use OpenSearch\Client;
+use OpenSearch\ClientBuilder;
 
 /**
  * Provides a standard OpenSearch connector.

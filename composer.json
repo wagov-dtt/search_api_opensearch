@@ -11,6 +11,6 @@
     ],
     "require": {
         "makinacorpus/php-lucene": "^1.0",
-        "elasticsearch/elasticsearch": "^7.15"
+        "opensearch-project/opensearch-php": "^1.0"
     }
 }

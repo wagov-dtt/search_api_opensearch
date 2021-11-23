@@ -17,7 +17,7 @@ use Drupal\search_api_opensearch\Connector\InvalidConnectorException;
 use Drupal\search_api_opensearch\Connector\OpenSearchConnectorInterface;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientFactory;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientInterface;
-use Elasticsearch\Client;
+use OpenSearch\Client;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -64,7 +64,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
   /**
    * The OpenSearch client.
    *
-   * @var \Elasticsearch\Client
+   * @var \OpenSearch\Client
    */
   protected $client;
 
@@ -290,7 +290,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
   /**
    * Gets the OpenSearch client.
    *
-   * @return \Elasticsearch\Client
+   * @return \OpenSearch\Client
    *   The OpenSearch client.
    */
   public function getClient(): Client {

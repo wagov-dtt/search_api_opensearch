@@ -5,7 +5,7 @@ namespace Drupal\search_api_opensearch\Connector;
 use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\Component\Plugin\PluginInspectionInterface;
 use Drupal\Core\Plugin\PluginFormInterface;
-use Elasticsearch\Client;
+use OpenSearch\Client;
 
 /**
  * Defines and interface for OpenSearch Connector plugins.
@@ -31,7 +31,7 @@ interface OpenSearchConnectorInterface extends PluginFormInterface, Configurable
   /**
    * Gets the OpenSearch client.
    *
-   * @return \Elasticsearch\Client
+   * @return \OpenSearch\Client
    *   The OpenSearch client.
    */
   public function getClient(): Client;

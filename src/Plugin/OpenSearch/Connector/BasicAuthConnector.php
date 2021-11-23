@@ -3,8 +3,8 @@
 namespace Drupal\search_api_opensearch\Plugin\OpenSearch\Connector;
 
 use Drupal\Core\Form\FormStateInterface;
-use Elasticsearch\Client;
-use Elasticsearch\ClientBuilder;
+use OpenSearch\Client;
+use OpenSearch\ClientBuilder;
 
 /**
  * Provides an OpenSearch connector with basic auth.

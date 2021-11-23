@@ -113,10 +113,10 @@ class QueryParamBuilder {
   }
 
   /**
-   * Build up the body of the request to the Elasticsearch _search endpoint.
+   * Build up the body of the request to the OpenSearch _search endpoint.
    *
    * @return array
-   *   Array or parameters to send along to the Elasticsearch _search endpoint.
+   *   Array or parameters to send along to the OpenSearch _search endpoint.
    *
    * @throws \Drupal\search_api\SearchApiException
    *   Thrown if an error occurs building query params.

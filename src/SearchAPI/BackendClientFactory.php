@@ -5,7 +5,7 @@ namespace Drupal\search_api_opensearch\SearchAPI;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use Drupal\search_api\Utility\FieldsHelperInterface;
-use Elasticsearch\Client;
+use OpenSearch\Client;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -86,7 +86,7 @@ class BackendClientFactory {
   /**
    * Creates a new OpenSearch Search API client.
    *
-   * @param \Elasticsearch\Client $client
+   * @param \OpenSearch\Client $client
    *   The OpenSearch client.
    *
    * @return \Drupal\search_api_opensearch\SearchAPI\BackendClientInterface

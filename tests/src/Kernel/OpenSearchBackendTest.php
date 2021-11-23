@@ -7,7 +7,7 @@ use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\Tests\search_api\Kernel\BackendTestBase;
-use Elasticsearch\Common\Exceptions\NoNodesAvailableException;
+use OpenSearch\Common\Exceptions\NoNodesAvailableException;
 
 /**
  * Tests the end-to-end functionality of the backend.
