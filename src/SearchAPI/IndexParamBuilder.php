@@ -44,6 +44,8 @@ class IndexParamBuilder {
   /**
    * Builds the params for an index operation.
    *
+   * @param string $indexId
+   *   The index ID.
    * @param \Drupal\search_api\IndexInterface $index
    *   The index.
    * @param \Drupal\search_api\Item\ItemInterface[] $items
@@ -52,7 +54,7 @@ class IndexParamBuilder {
    * @return array
    *   The index operation params.
    */
-  public function buildIndexParams(IndexInterface $index, array $items): array {
+  public function buildIndexParams(string $indexId, IndexInterface $index, array $items): array {
     $params = [];
 
     foreach ($items as $id => $item) {
@@ -65,12 +67,12 @@ class IndexParamBuilder {
           $data[$field->getFieldIdentifier()] = $values;
         }
       }
-      $params['body'][] = ['index' => ['_id' => $id, '_index' => $index->id()]];
+      $params['body'][] = ['index' => ['_id' => $id, '_index' => $indexId]];
       $params['body'][] = $data;
     }
 
     // Allow modification of search params.
-    $event = new IndexParamsEvent($index->id(), $params);
+    $event = new IndexParamsEvent($indexId, $params);
     $this->eventDispatcher->dispatch($event);
     $params = $event->getParams();
 

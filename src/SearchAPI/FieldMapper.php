@@ -43,6 +43,8 @@ class FieldMapper {
   /**
    * Build parameters required to create an index mapping.
    *
+   * @param string $indexId
+   *   The index ID.
    * @param \Drupal\search_api\IndexInterface $index
    *   Index object.
    *
@@ -54,9 +56,9 @@ class FieldMapper {
    *   - ['type'] - The name of the document type
    *   - ['timeout'] - (time) Explicit operation timeout.
    */
-  public function mapFieldParams(IndexInterface $index): array {
+  public function mapFieldParams(string $indexId, IndexInterface $index): array {
     $params = [
-      'index' => $index->id(),
+      'index' => $indexId,
     ];
 
     $properties = [

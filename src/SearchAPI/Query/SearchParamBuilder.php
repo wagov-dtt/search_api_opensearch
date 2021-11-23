@@ -18,6 +18,8 @@ class SearchParamBuilder {
    *   The query.
    * @param \Drupal\search_api\Item\FieldInterface[] $indexFields
    *   The index fields.
+   * @param array $settings
+   *   The settings.
    *
    * @return array
    *   An associative array with keys:
@@ -27,7 +29,7 @@ class SearchParamBuilder {
    * @throws \Drupal\search_api\SearchApiException
    *   Thrown if there is an underlying Search API error.
    */
-  public function buildSearchParams(QueryInterface $query, array $indexFields): array {
+  public function buildSearchParams(QueryInterface $query, array $indexFields, array $settings): array {
     $index = $query->getIndex();
     // Full text search.
     $keys = $query->getKeys();
@@ -59,10 +61,7 @@ class SearchParamBuilder {
     }
 
     // Query string.
-    $luceneQuery = $this->buildSearchString($keys, $index->getServerInstance()
-      ->getBackend()
-      ->getFuzziness()
-    );
+    $luceneQuery = $this->buildSearchString($keys, $settings['fuzziness']);
 
     $params = [];
     if (!$luceneQuery->isEmpty()) {

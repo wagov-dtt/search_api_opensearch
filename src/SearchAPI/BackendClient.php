@@ -2,13 +2,13 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI;
 
-use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
-use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSetInterface;
 use Drupal\search_api\SearchApiException;
 use Drupal\search_api\Utility\FieldsHelperInterface;
+use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
+use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use OpenSearch\Client;
 use OpenSearch\Common\Exceptions\OpenSearchException;
 use Psr\Log\LoggerInterface;
@@ -84,8 +84,10 @@ class BackendClient implements BackendClientInterface {
    *   The logger.
    * @param \OpenSearch\Client $client
    *   The OpenSearch client.
+   * @param array $settings
+   *   The settings.
    */
-  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $indexParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, Client $client) {
+  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $indexParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, Client $client, array $settings) {
     $this->indexParamBuilder = $indexParamBuilder;
     $this->queryParamBuilder = $queryParamBuilder;
     $this->resultParser = $resultParser;
@@ -93,6 +95,7 @@ class BackendClient implements BackendClientInterface {
     $this->fieldsHelper = $fieldsHelper;
     $this->logger = $logger;
     $this->fieldParamsBuilder = $fieldParamsBuilder;
+    $this->settings = $settings;
   }
 
   /**
@@ -109,8 +112,9 @@ class BackendClient implements BackendClientInterface {
     if (empty($items)) {
       return [];
     }
+    $indexId = $this->getIndexId($index);
 
-    $params = $this->indexParamBuilder->buildIndexParams($index, $items);
+    $params = $this->indexParamBuilder->buildIndexParams($indexId, $index, $items);
 
     try {
       $response = $this->client->bulk($params);
@@ -129,7 +133,7 @@ class BackendClient implements BackendClientInterface {
       }
     }
     catch (OpenSearchException $e) {
-      throw new SearchApiException(sprintf('An error occurred indexing items in index %s.', $index->id()), 0, $e);
+      throw new SearchApiException(sprintf('An error occurred indexing items in index %s.', $indexId), 0, $e);
     }
 
     return array_keys($items);
@@ -144,8 +148,9 @@ class BackendClient implements BackendClientInterface {
       return;
     }
 
+    $indexId = $this->getIndexId($index);
     $params = [
-      'index' => $index->id(),
+      'index' => $indexId,
     ];
 
     foreach ($item_ids as $id) {
@@ -160,7 +165,7 @@ class BackendClient implements BackendClientInterface {
       $this->client->bulk($params);
     }
     catch (OpenSearchException $e) {
-      throw new SearchApiException(sprintf('An error occurred deleting items from the index %s.', $index->id()), 0, $e);
+      throw new SearchApiException(sprintf('An error occurred deleting items from the index %s.', $indexId), 0, $e);
     }
 
   }
@@ -171,18 +176,19 @@ class BackendClient implements BackendClientInterface {
   public function search(QueryInterface $query): ResultSetInterface {
     $resultSet = $query->getResults();
     $index = $query->getIndex();
+    $indexId = $this->getIndexId($index);
     $params = [
-      'index' => $index->id(),
+      'index' => $indexId,
     ];
 
     // Check index exists.
     if (!$this->client->indices()->exists($params)) {
-      $this->logger->warning('Index "%index" does not exist.', ["%index" => $index->id()]);
+      $this->logger->warning('Index "%index" does not exist.', ["%index" => $indexId]);
       return $resultSet;
     }
 
     // Build OpenSearch query.
-    $params = $this->queryParamBuilder->buildQueryParams($query);
+    $params = $this->queryParamBuilder->buildQueryParams($indexId, $query, $this->settings);
 
     try {
 
@@ -197,7 +203,7 @@ class BackendClient implements BackendClientInterface {
       return $resultSet;
     }
     catch (OpenSearchException $e) {
-      throw new SearchApiException(sprintf('Error querying index %s', $index->id()), 0, $e);
+      throw new SearchApiException(sprintf('Error querying index %s', $indexId), 0, $e);
     }
   }
 
@@ -205,13 +211,14 @@ class BackendClient implements BackendClientInterface {
    * {@inheritdoc}
    */
   public function removeIndex($index): void {
+    $indexId = $this->getIndexId($index);
     try {
       $this->client->indices()->delete([
-        'index' => [$index->id()],
+        'index' => [$indexId],
       ]);
     }
     catch (OpenSearchException $e) {
-      throw new SearchApiException(sprintf('An error occurred removing the index %s.', $index->id()), 0, $e);
+      throw new SearchApiException(sprintf('An error occurred removing the index %s.', $indexId), 0, $e);
     }
   }
 
@@ -219,14 +226,15 @@ class BackendClient implements BackendClientInterface {
    * {@inheritdoc}
    */
   public function addIndex(IndexInterface $index): void {
+    $indexId = $this->getIndexId($index);
     try {
       $this->client->indices()->create([
-        'index' => $index->id(),
+        'index' => $indexId,
       ]);
       $this->updateFieldMapping($index);
     }
     catch (OpenSearchException $e) {
-      throw new SearchApiException(sprintf('An error occurred creating the index %s.', $index->id()), 0, $e);
+      throw new SearchApiException(sprintf('An error occurred creating the index %s.', $indexId), 0, $e);
     }
   }
 
@@ -247,12 +255,13 @@ class BackendClient implements BackendClientInterface {
    *   Thrown when an underlying OpenSearch error occurs.
    */
   public function updateFieldMapping(IndexInterface $index): void {
+    $indexId = $this->getIndexId($index);
     try {
-      $params = $this->fieldParamsBuilder->mapFieldParams($index);
+      $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index);
       $this->client->indices()->putMapping($params);
     }
     catch (OpenSearchException $e) {
-      throw new SearchApiException(sprintf('An error occurred updating field mappings for index %s.', $index->id()), 0, $e);
+      throw new SearchApiException(sprintf('An error occurred updating field mappings for index %s.', $indexId), 0, $e);
     }
   }
 
@@ -268,14 +277,28 @@ class BackendClient implements BackendClientInterface {
    * {@inheritdoc}
    */
   public function indexExists(IndexInterface $index): bool {
+    $indexId = $this->getIndexId($index);
     try {
       return $this->client->indices()->exists([
-        'index' => $index->id(),
+        'index' => $indexId,
       ]);
     }
     catch (OpenSearchException $e) {
-      throw new SearchApiException(sprintf('An error occurred checking if the index %s exists.', $index->id()), 0, $e);
+      throw new SearchApiException(sprintf('An error occurred checking if the index %s exists.', $indexId), 0, $e);
     }
+  }
+
+  /**
+   * Gets the index ID.
+   *
+   * @param \Drupal\search_api\IndexInterface $index
+   *   The index.
+   *
+   * @return string
+   *   The index ID.
+   */
+  public function getIndexId(IndexInterface $index) {
+    return $this->settings['prefix'] . $index->id();
   }
 
 }

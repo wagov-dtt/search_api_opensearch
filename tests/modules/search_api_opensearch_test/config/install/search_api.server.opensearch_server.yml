@@ -13,3 +13,4 @@ backend_config:
     url: 'http://localhost:9200'
   advanced:
     fuzziness: auto
+    prefix: test_

@@ -88,11 +88,13 @@ class BackendClientFactory {
    *
    * @param \OpenSearch\Client $client
    *   The OpenSearch client.
+   * @param array $settings
+   *   THe backend settings.
    *
    * @return \Drupal\search_api_opensearch\SearchAPI\BackendClientInterface
    *   The backend client.
    */
-  public function create(Client $client): BackendClientInterface {
+  public function create(Client $client, array $settings): BackendClientInterface {
     return new BackendClient(
       $this->queryParamBuilder,
       $this->resultParser,
@@ -100,7 +102,8 @@ class BackendClientFactory {
       $this->fieldsHelper,
       $this->fieldParamsBuilder,
       $this->logger,
-      $client
+      $client,
+      $settings,
     );
   }
 

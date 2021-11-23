@@ -109,6 +109,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       'connector' => 'standard',
       'connector_config' => [],
       'fuzziness' => self::FUZZINESS_AUTO,
+      'prefix' => NULL,
     ];
   }
 
@@ -141,17 +142,23 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
     ];
 
     $fuzzinessOptions = [
-      '' => $this->t('- Disabled -'),
+      '0' => $this->t('- Disabled -'),
       self::FUZZINESS_AUTO => self::FUZZINESS_AUTO,
     ];
-    $fuzzinessOptions += array_combine(range(0, 5), range(0, 5));
+    $fuzzinessOptions += array_combine(range(1, 5), range(1, 5));
     $form['advanced']['fuzziness'] = [
       '#type' => 'select',
       '#title' => t('Fuzziness'),
       '#required' => TRUE,
       '#options' => $fuzzinessOptions,
-      '#default_value' => $this->configuration['fuzziness'],
+      '#default_value' => $this->configuration['advanced']['fuzziness'],
       '#description' => $this->t('Some queries and APIs support parameters to allow inexact fuzzy matching, using the fuzziness parameter. See <a href="https://opensearch.org/docs/latest/opensearch/query-dsl/full-text/#options">Fuzziness</a> for more information.'),
+    ];
+    $form['advanced']['prefix'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Index prefix'),
+      '#description' => $this->t('Using an index prefix can be useful for using the same server for different projects or environments.'),
+      '#default_value' => $this->configuration['advanced']['prefix'],
     ];
 
     return $form;
@@ -248,7 +255,8 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    * {@inheritdoc}
    */
   public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
-    $this->configuration['connector'] = $form_state->get('connector');
+    $this->setConfiguration($form_state->getValues());
+    $this->configuration['connector'] = $form_state->getValue('connector');
     $connector = $this->getConnector();
     if ($connector instanceof PluginFormInterface) {
       $connector_form_state = SubformState::createForSubform($form['connector_config'], $form, $form_state);
@@ -256,16 +264,6 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       // Overwrite the form values with type casted values.
       $form_state->setValue('connector_config', $connector->getConfiguration());
     }
-  }
-
-  /**
-   * Get the configured fuzziness value.
-   *
-   * @return string
-   *   The configured fuzziness value.
-   */
-  public function getFuzziness(): string {
-    return $this->configuration['fuzziness'];
   }
 
   /**
@@ -308,9 +306,33 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    */
   public function getBackendClient(): BackendClientInterface {
     if (!isset($this->backendClient)) {
-      $this->backendClient = $this->backendClientFactory->create($this->getClient());
+      $settings = [
+        'prefix' => $this->getPrefix(),
+        'fuzziness' => $this->getFuzziness(),
+      ];
+      $this->backendClient = $this->backendClientFactory->create($this->getClient(), $settings);
     }
     return $this->backendClient;
+  }
+
+  /**
+   * Get the configured index prefix.
+   *
+   * @return string
+   *   The configured prefix.
+   */
+  protected function getPrefix(): string {
+    return $this->configuration['advanced']['prefix'] ?? '';
+  }
+
+  /**
+   * Get the configured fuzziness value.
+   *
+   * @return string
+   *   The configured fuzziness value.
+   */
+  public function getFuzziness(): string {
+    return $this->configuration['advanced']['fuzziness'] ?? 'auto';
   }
 
   /**
@@ -353,20 +375,10 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
   }
 
   /**
-   * Pings the opensearch server.
-   *
-   * @return bool
-   *   Returns TRUE if the server can be reached.
-   */
-  public function ping(): bool {
-    return $this->getClient()->ping();
-  }
-
-  /**
    * {@inheritdoc}
    */
-  public function isAvailable() {
-    return $this->getClient()->ping();
+  public function isAvailable(): bool {
+    return $this->getBackendClient()->isAvailable();
   }
 
   /**

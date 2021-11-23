@@ -69,7 +69,7 @@ class IndexParamBuilderTest extends UnitTestCase {
       $item2Id => $item2,
     ];
 
-    $params = $paramBuilder->buildIndexParams($index->reveal(), $items);
+    $params = $paramBuilder->buildIndexParams($indexId, $index->reveal(), $items);
 
     $expectedParams = [
       'body' => [

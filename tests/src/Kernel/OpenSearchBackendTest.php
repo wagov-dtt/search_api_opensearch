@@ -34,7 +34,7 @@ class OpenSearchBackendTest extends BackendTestBase {
   /**
    * {@inheritdoc}
    */
-  protected $indexId = 'opensearch_index';
+  protected $indexId = 'test_opensearch_index';
 
   /**
    * {@inheritdoc}
@@ -57,7 +57,7 @@ class OpenSearchBackendTest extends BackendTestBase {
     try {
       /** @var \Drupal\search_api\Entity\Server $server */
       $server = Server::load($this->serverId);
-      if ($server->getBackend()->ping()) {
+      if ($server->getBackend()->isAvailable()) {
         return TRUE;
       }
     }

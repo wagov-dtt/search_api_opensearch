@@ -42,7 +42,7 @@ class QueryParamBuilderTest extends UnitTestCase {
       ->willReturn([]);
 
     $searchParamBuilder = $this->prophesize(SearchParamBuilder::class);
-    $searchParamBuilder->buildSearchParams(Argument::any(), Argument::any())
+    $searchParamBuilder->buildSearchParams(Argument::any(), Argument::any(), Argument::any())
       ->willReturn([]);
 
     $mltParamBuilder = $this->prophesize(MoreLikeThisParamBuilder::class);
@@ -86,8 +86,8 @@ class QueryParamBuilderTest extends UnitTestCase {
     $expected = ['index' => 'foo', 'body' => ['from' => 0, 'size' => 10]];
     $query->setOption('OpenSearchParams', Argument::exact($expected))
       ->willReturn(Argument::any());
-
-    $queryParams = $queryParamBuilder->buildQueryParams($query->reveal());
+    $settings = ['fuzziness' => 'auto'];
+    $queryParams = $queryParamBuilder->buildQueryParams($indexId, $query->reveal(), $settings);
 
     $expected = ['index' => 'foo', 'body' => ['from' => 0, 'size' => 10]];
     $this->assertEquals($expected, $queryParams);

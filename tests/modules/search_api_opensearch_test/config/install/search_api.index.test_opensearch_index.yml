@@ -10,7 +10,7 @@ dependencies:
   module:
     - entity_test
     - search_api
-id: opensearch_index
+id: test_opensearch_index
 name: 'Test Index'
 description: ''
 read_only: false

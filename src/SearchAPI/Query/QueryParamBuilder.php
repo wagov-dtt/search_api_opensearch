@@ -115,16 +115,23 @@ class QueryParamBuilder {
   /**
    * Build up the body of the request to the OpenSearch _search endpoint.
    *
+   * @param string $indexId
+   *   The query.
+   * @param \Drupal\search_api\Query\QueryInterface $query
+   *   The index ID.
+   * @param array $settings
+   *   The query settings.
+   *
    * @return array
    *   Array or parameters to send along to the OpenSearch _search endpoint.
    *
    * @throws \Drupal\search_api\SearchApiException
    *   Thrown if an error occurs building query params.
    */
-  public function buildQueryParams(QueryInterface $query): array {
+  public function buildQueryParams(string $indexId, QueryInterface $query, array $settings): array {
     $index = $query->getIndex();
     $params = [
-      'index' => $index->id(),
+      'index' => $indexId,
     ];
 
     $body = [];
@@ -150,7 +157,7 @@ class QueryParamBuilder {
     $filters = $this->filterBuilder->buildFilters($query->getConditionGroup(), $index_fields);
 
     // Build the query.
-    $searchParams = $this->searchParamBuilder->buildSearchParams($query, $index_fields);
+    $searchParams = $this->searchParamBuilder->buildSearchParams($query, $index_fields, $settings);
     if (!empty($searchParams) && !empty($filters)) {
       $body['query']['bool']['must'] = $searchParams;
       $body['query']['bool']['filter'] = $filters;
@@ -203,7 +210,7 @@ class QueryParamBuilder {
     $query->setOption('OpenSearchParams', $params);
 
     // Allow modification of search params via an event.
-    $event = new QueryParamsEvent($index->id(), $params);
+    $event = new QueryParamsEvent($indexId, $params);
     $this->eventDispatcher->dispatch($event);
     $params = $event->getParams();
 

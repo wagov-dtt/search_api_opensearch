@@ -62,7 +62,8 @@ class SearchParamBuilderTest extends UnitTestCase {
 
     $indexFields = ['foo' => $field1->reveal()];
 
-    $searchParams = $builder->buildSearchParams($query, $indexFields);
+    $settings = ['fuzziness' => 'auto'];
+    $searchParams = $builder->buildSearchParams($query, $indexFields, $settings);
 
     $expected = [
       'query_string' => [

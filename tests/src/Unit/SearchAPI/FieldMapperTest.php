@@ -55,7 +55,7 @@ class FieldMapperTest extends UnitTestCase {
     $index->id()->willReturn($indexId);
     $index->getFields()->willReturn($fields);
 
-    $params = $fieldMapper->mapFieldParams($index->reveal());
+    $params = $fieldMapper->mapFieldParams($indexId, $index->reveal());
 
     $expectedParams = [
       "index" => $indexId,

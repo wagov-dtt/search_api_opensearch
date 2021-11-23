@@ -13,3 +13,6 @@ plugin.plugin_configuration.search_api_backend.opensearch:
         fuzziness:
           type: string
           label: The fuzziness
+        prefix:
+          type: string
+          label: The index prefix

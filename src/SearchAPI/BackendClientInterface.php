@@ -3,11 +3,26 @@
 namespace Drupal\search_api_opensearch\SearchAPI;
 
 use Drupal\search_api\IndexInterface;
+use Drupal\search_api\Query\QueryInterface;
 
 /**
  * Provides an interface for the backend client.
  */
 interface BackendClientInterface {
+
+  /**
+   * Returns a boolean with the availability of the backend.
+   *
+   * This can implement a specific call to test if the backend is available for
+   * reading. For SOLR or elasticsearch this would be a "ping" to the server to
+   * test if it's online. If this is a db-backend that is running on a separate
+   * server, this can also be a ping. When it's a db-backend that runs in the
+   * same database as the drupal installation; just returning TRUE is enough.
+   *
+   * @return bool
+   *   The availability of the backend.
+   */
+  public function isAvailable();
 
   /**
    * Indexes the specified items.
@@ -112,5 +127,16 @@ interface BackendClientInterface {
    *   Whether the index exists.
    */
   public function indexExists(IndexInterface $index): bool;
+
+  /**
+   * Executes a search on this server.
+   *
+   * @param \Drupal\search_api\Query\QueryInterface $query
+   *   The query to execute.
+   *
+   * @throws \Drupal\search_api\SearchApiException
+   *   Thrown if an error prevented the search from completing.
+   */
+  public function search(QueryInterface $query);
 
 }
