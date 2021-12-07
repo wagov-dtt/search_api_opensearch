@@ -12,7 +12,7 @@ use OpenSearch\Common\Exceptions\NoNodesAvailableException;
 /**
  * Tests the end-to-end functionality of the backend.
  *
- * @group opensearch
+ * @group search_api_opensearch
  */
 class OpenSearchBackendTest extends BackendTestBase {
 
