@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\search_api_opensearch\Tests\Kernel;
+namespace Drupal\Tests\search_api_opensearch\Kernel;
 
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
