@@ -20,6 +20,11 @@ build:
       # halt-on-fail can be set on the run_tests tasks in order to fail fast.
       # suppress-deprecations is false in order to be alerted to usages of
       # deprecated code.
+      host_command:
+        commands:
+          - "docker run -d --rm --name opensearch -p 9200:9200 -p 9600:9600 -e 'discovery.type=single-node' -e 'DISABLE_SECURITY_PLUGIN=true' -e 'OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g' opensearchproject/opensearch:1.2.0"
+          - "docker network connect --alias opensearch drupalci_nw opensearch"
+        halt-on-fail: false
       run_tests.phpunit:
         types: 'PHPUnit-Unit'
         testgroups: '--all'
