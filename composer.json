@@ -10,6 +10,7 @@
         }
     ],
     "require": {
+        "php": "^8.0",
         "makinacorpus/php-lucene": "^1.0",
         "opensearch-project/opensearch-php": "^1.0"
     }
