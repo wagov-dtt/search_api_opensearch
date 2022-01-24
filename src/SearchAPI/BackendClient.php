@@ -2,6 +2,7 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI;
 
+use Drupal\Core\Utility\Error;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSetInterface;
@@ -102,7 +103,13 @@ class BackendClient implements BackendClientInterface {
    * {@inheritdoc}
    */
   public function isAvailable() {
-    return $this->client->ping();
+    try {
+      return $this->client->ping();
+    }
+    catch (OpenSearchException $e) {
+      $this->logger->error('%type: @message in %function (line %line of %file).', Error::decodeException($e));
+      return FALSE;
+    }
   }
 
   /**

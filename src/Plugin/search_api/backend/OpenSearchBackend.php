@@ -350,7 +350,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
 
     if ($this->server->status()) {
       // If the server is enabled, check whether OpenSearch can be reached.
-      $ping = $connector->getClient()->ping();
+      $ping = $this->server->isAvailable();
       if ($ping) {
         $msg = $this->t('The OpenSearch cluster could be reached');
       }
