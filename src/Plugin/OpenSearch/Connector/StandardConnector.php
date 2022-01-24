@@ -82,7 +82,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
       '#type' => 'textfield',
       '#title' => $this->t('OpenSearch URL'),
       '#description' => $this->t('The URL of your OpenSearch server, e.g. <code>http://127.0.0.1</code> or <code>https://www.example.com:443</code>.'),
-      '#default_value' => $this->configuration['url'],
+      '#default_value' => $this->configuration['url'] ?? '',
       '#required' => TRUE,
     ];
     return $form;

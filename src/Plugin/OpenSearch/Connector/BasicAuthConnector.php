@@ -46,7 +46,7 @@ class BasicAuthConnector extends StandardConnector {
     $form['username'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Username'),
-      '#default_value' => $this->configuration['username'],
+      '#default_value' => $this->configuration['username'] ?? '',
       '#required' => TRUE,
     ];
 

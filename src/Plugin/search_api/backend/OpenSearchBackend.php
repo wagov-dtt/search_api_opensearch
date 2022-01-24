@@ -151,14 +151,14 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       '#title' => t('Fuzziness'),
       '#required' => TRUE,
       '#options' => $fuzzinessOptions,
-      '#default_value' => $this->configuration['advanced']['fuzziness'],
+      '#default_value' => $this->configuration['advanced']['fuzziness'] ?? 0,
       '#description' => $this->t('Some queries and APIs support parameters to allow inexact fuzzy matching, using the fuzziness parameter. See <a href="https://opensearch.org/docs/latest/opensearch/query-dsl/full-text/#options">Fuzziness</a> for more information.'),
     ];
     $form['advanced']['prefix'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Index prefix'),
       '#description' => $this->t('Using an index prefix can be useful for using the same server for different projects or environments.'),
-      '#default_value' => $this->configuration['advanced']['prefix'],
+      '#default_value' => $this->configuration['advanced']['prefix'] ?? '',
     ];
 
     return $form;
