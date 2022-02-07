@@ -3,6 +3,7 @@
 namespace Drupal\search_api_opensearch\Plugin\search_api\backend;
 
 use Drupal\Component\Utility\Html;
+use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Form\SubformState;
 use Drupal\Core\Link;
@@ -31,6 +32,9 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface {
 
+  use DependencySerializationTrait {
+    __sleep as traitSleep;
+  }
   use PluginDependencyTrait;
 
   /**
@@ -428,6 +432,17 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    */
   public function search(QueryInterface $query) {
     $this->getBackendClient()->search($query);
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * Make sure that the client does not get serialized.
+   */
+  public function __sleep() {
+    $vars = $this->traitSleep();
+    unset($vars[array_search('client', $vars)]);
+    return $vars;
   }
 
 }

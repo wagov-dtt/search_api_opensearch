@@ -2,6 +2,7 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI;
 
+use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Utility\Error;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Query\QueryInterface;
@@ -18,6 +19,9 @@ use Psr\Log\LoggerInterface;
  * Provides an OpenSearch Search API client.
  */
 class BackendClient implements BackendClientInterface {
+  use DependencySerializationTrait {
+    __sleep as traitSleep;
+  }
 
   /**
    * The item param builder.
@@ -306,6 +310,17 @@ class BackendClient implements BackendClientInterface {
    */
   public function getIndexId(IndexInterface $index) {
     return $this->settings['prefix'] . $index->id();
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * Make sure that the client does not get serialized.
+   */
+  public function __sleep() {
+    $vars = $this->traitSleep();
+    unset($vars[array_search('client', $vars)]);
+    return $vars;
   }
 
 }
