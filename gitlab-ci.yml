@@ -1,0 +1,74 @@
+# https://docs.gitlab.com/ee/ci/yaml/README.html#workflowrules-templates
+include:
+  - template: 'Workflows/Branch-Pipelines.gitlab-ci.yml'
+
+variables:
+  GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_CONCURRENT_ID/modules/$CI_PROJECT_NAME
+  PHP_VERSION: "8.0"
+  DRUPAL_BRANCH: "9.3.x"
+  MYSQL_DATABASE: local
+  MYSQL_USER: local
+  MYSQL_PASSWORD: local
+
+default:
+  image: skpr/php-circleci:${PHP_VERSION}-1.x
+
+stages:
+  - build
+  - lint
+  - test
+
+build:
+  stage: build
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-composer
+    paths:
+      - bin/
+      - vendor/
+  script:
+    - pwd
+    - ls -la
+    - composer install --prefer-dist --no-ansi --no-interaction --no-progress --no-scripts
+
+lint:
+  stage: lint
+  script:
+    - phpcs --config-set installed_paths vendor/drupal/coder/coder_sniffer
+    - phpcs --standard=Drupal modules/$CI_PROJECT_NAME
+
+test:
+  stage: test
+  services:
+    - name: skpr/mtk-mysql-empty:latest
+      alias: mysql
+    - name: opensearchproject/opensearch:latest
+      alias: opensearch
+      variables:
+        discovery.type: single-node
+        DISABLE_SECURITY_PLUGIN: "true"
+  variables:
+    DRUPAL_BRANCH: "9.3.x"
+    MYSQL_DATABASE: local
+    MYSQL_USER: local
+    MYSQL_PASSWORD: local
+  before_script:
+    - pwd
+    - ls -la
+    - git clone --depth 1 --branch ${DRUPAL_BRANCH} https://git.drupal.org/project/drupal.git .
+    - git log -1 --oneline
+    - composer config platform.php ${PHP_VERSION}
+    - composer require --no-interaction --no-install makinacorpus/php-lucene:^1.0 opensearch-project/opensearch-php:^1.0
+    - composer require --no-interaction --no-install --dev drush/drush:^11.0
+    - composer install --no-interaction --no-progress --prefer-dist
+    - mkdir -p sites/default/files/tmp sites/default/private sites/simpletest/browser_output
+    - chmod -R 2775 sites/default/files sites/default/private sites/simpletest
+    - chown -R skpr:skpr /data
+    - php-fpm -F &
+    - nginx &
+    - vendor/bin/drush site-install --db-su-pw=${MYSQL_ROOT_PASSWORD} --db-url=mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@${MYSQL_DATABASE}
+  script:
+    - vendor/bin/phpunit -c core/phpunit.xml.dist --log-junit phpunit.xml modules/$CI_PROJECT_NAME
+  artifacts:
+    when: always
+    reports:
+      junit: phpunit.xml
