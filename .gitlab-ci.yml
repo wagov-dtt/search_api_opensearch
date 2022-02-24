@@ -59,7 +59,7 @@ test:
       alias: mysql
     - name: opensearchproject/opensearch:latest
       alias: opensearch
-      command: [ "opensearch", "-Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
+      command: [ "opensearch -Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
   variables:
     SIMPLETEST_DB: "mysql://local:local@mysql/local"
     SIMPLETEST_BASE_URL: "http://127.0.0.1:8080"
