@@ -9,6 +9,7 @@
             "email": "kim@previousnext.com.au"
         }
     ],
+    "minimum-stability": "dev",
     "require": {
         "php": "^8.0",
         "makinacorpus/php-lucene": "^1.0",
