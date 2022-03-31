@@ -58,6 +58,7 @@ class IndexParamBuilder {
     $params = [];
 
     foreach ($items as $id => $item) {
+      $data = [];
       $this->addSpecialFields($index, $item);
       /** @var \Drupal\search_api\Item\FieldInterface $field */
       foreach ($item as $name => $field) {

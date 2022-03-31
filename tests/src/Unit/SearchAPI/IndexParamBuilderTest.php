@@ -45,6 +45,7 @@ class IndexParamBuilderTest extends UnitTestCase {
     $index->id()->willReturn($indexId);
 
     $field1Id = "field1_" . $this->randomMachineName(8);
+    $field2Id = "field2_" . $this->randomMachineName(8);
 
     $item1Id = "item1_" . $this->randomMachineName();
     $item1 = (new Item($index->reveal(), $item1Id))
@@ -53,6 +54,10 @@ class IndexParamBuilderTest extends UnitTestCase {
       ->setField($field1Id, (new Field($index->reveal(), $field1Id))
         ->setType("string")
         ->setValues(["foo"])
+        ->setDatasourceId('entity'))
+      ->setField($field2Id, (new Field($index->reveal(), $field2Id))
+        ->setType("string")
+        ->setValues(["bar"])
         ->setDatasourceId('entity'));
 
     $item2Id = "item2_" . $this->randomMachineName();
@@ -78,6 +83,7 @@ class IndexParamBuilderTest extends UnitTestCase {
         ],
         [
           $field1Id => ['foo'],
+          $field2Id => ['bar'],
           'search_api_id' => [$item1Id],
           'search_api_datasource' => [''],
           'search_api_language' => ['en'],
