@@ -257,8 +257,14 @@ class BackendClient implements BackendClientInterface {
    * {@inheritdoc}
    */
   public function updateIndex(IndexInterface $index): void {
-    $index->clear();
-    $this->updateFieldMapping($index);
+    if ($this->indexExists($index)) {
+      $index->clear();
+      $this->updateSettings($index);
+      $this->updateFieldMapping($index);
+    }
+    else {
+      $this->addIndex($index);
+    }
   }
 
   /**
