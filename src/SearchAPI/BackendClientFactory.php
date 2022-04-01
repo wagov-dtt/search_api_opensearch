@@ -2,6 +2,7 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI;
 
+use Drupal\search_api_opensearch\Analyser\AnalyserManager;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use Drupal\search_api\Utility\FieldsHelperInterface;
@@ -73,8 +74,10 @@ class BackendClientFactory {
    *   The field mapper.
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
+   * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
+   *   Analyser manager.
    */
-  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $itemParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger) {
+  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $itemParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, protected AnalyserManager $analyserManager) {
     $this->itemParamBuilder = $itemParamBuilder;
     $this->queryParamBuilder = $queryParamBuilder;
     $this->resultParser = $resultParser;
@@ -104,6 +107,7 @@ class BackendClientFactory {
       $this->logger,
       $client,
       $settings,
+      $this->analyserManager,
     );
   }
 

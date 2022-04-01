@@ -445,4 +445,11 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
     return $vars;
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function supportsDataType($type) {
+    return parent::supportsDataType($type) || str_starts_with($type, 'search_api_opensearch_');
+  }
+
 }

@@ -6,6 +6,8 @@ use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\FieldInterface;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Event\FieldMappingEvent;
+use Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser\EdgeNgram;
+use Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser\Ngram;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -135,6 +137,18 @@ class FieldMapper {
             'ignore_above' => 256,
           ],
         ],
+      ],
+      'search_api_opensearch_ngram' => [
+        'type' => 'text',
+        'index' => TRUE,
+        'boost' => $field->getBoost(),
+        'analyzer' => Ngram::PLUGIN_ID,
+      ],
+      'search_api_opensearch_edge_ngram' => [
+        'type' => 'text',
+        'index' => TRUE,
+        'boost' => $field->getBoost(),
+        'analyzer' => EdgeNgram::PLUGIN_ID,
       ],
       'uri', 'string', 'token' => ['type' => 'keyword'],
       'integer', 'duration' => ['type' => 'integer'],

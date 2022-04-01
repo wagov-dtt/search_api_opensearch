@@ -4,6 +4,10 @@ services:
     class: Drupal\search_api_opensearch\Connector\ConnectorPluginManager
     parent: default_plugin_manager
 
+  plugin.manager.search_api_opensearch.analyser:
+    class: Drupal\search_api_opensearch\Analyser\AnalyserManager
+    parent: default_plugin_manager
+
   logger.channel.search_api_opensearch:
     parent: logger.channel_base
     arguments: [ 'search_api_opensearch' ]
@@ -54,3 +58,4 @@ services:
       - '@search_api.fields_helper'
       - '@search_api_opensearch.field_mapper'
       - '@logger.channel.search_api_opensearch'
+      - '@plugin.manager.search_api_opensearch.analyser'

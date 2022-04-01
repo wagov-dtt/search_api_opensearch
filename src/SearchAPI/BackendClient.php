@@ -2,6 +2,7 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI;
 
+use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Utility\Error;
 use Drupal\search_api\IndexInterface;
@@ -9,6 +10,8 @@ use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSetInterface;
 use Drupal\search_api\SearchApiException;
 use Drupal\search_api\Utility\FieldsHelperInterface;
+use Drupal\search_api_opensearch\Analyser\AnalyserInterface;
+use Drupal\search_api_opensearch\Analyser\AnalyserManager;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use OpenSearch\Client;
@@ -73,6 +76,11 @@ class BackendClient implements BackendClientInterface {
   protected $logger;
 
   /**
+   * Client settings.
+   */
+  protected array $settings = [];
+
+  /**
    * Constructs a new BackendClient.
    *
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder $queryParamBuilder
@@ -91,8 +99,10 @@ class BackendClient implements BackendClientInterface {
    *   The OpenSearch client.
    * @param array $settings
    *   The settings.
+   * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
+   *   Analyser manager.
    */
-  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $indexParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, Client $client, array $settings) {
+  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $indexParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, Client $client, array $settings, protected AnalyserManager $analyserManager) {
     $this->indexParamBuilder = $indexParamBuilder;
     $this->queryParamBuilder = $queryParamBuilder;
     $this->resultParser = $resultParser;
@@ -246,6 +256,7 @@ class BackendClient implements BackendClientInterface {
       $this->client->indices()->create([
         'index' => $indexId,
       ]);
+      $this->updateSettings($index);
       $this->updateFieldMapping($index);
     }
     catch (OpenSearchException $e) {
@@ -332,6 +343,48 @@ class BackendClient implements BackendClientInterface {
     $vars = $this->traitSleep();
     unset($vars[array_search('client', $vars)]);
     return $vars;
+  }
+
+  /**
+   * Updates index settings.
+   *
+   * @param \Drupal\search_api\IndexInterface $index_param
+   *   Index.
+   */
+  public function updateSettings(IndexInterface $index_param): void {
+    $indexId = $this->getIndexId($index_param);
+    $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index_param);
+    $analysers = array_reduce($params['body']['properties'], function (array $carry, array $field_definition) {
+      if (isset($field_definition['analyzer'])) {
+        $carry[$field_definition['analyzer']] = $field_definition['analyzer_settings'] ?? [];
+      }
+      return $carry;
+    }, []);
+    $settings = [];
+    foreach ($analysers as $analyser_id => $configuration) {
+      $analyser = $this->analyserManager->createInstance($analyser_id, $configuration);
+      assert($analyser instanceof AnalyserInterface);
+      $settings = NestedArray::mergeDeep($settings, $analyser->getSettings());
+    }
+    if (!$settings) {
+      // Nothing to push.
+      return;
+    }
+    try {
+      $index_param = [
+        'index' => $indexId,
+      ];
+      $this->client->indices()->close($index_param);
+      $this->client->indices()->putSettings($index_param + [
+        'body' => $settings,
+      ]);
+    }
+    catch (OpenSearchException $e) {
+      throw new SearchApiException(sprintf('An error occurred updating settings for index %s.', $indexId), 0, $e);
+    }
+    finally {
+      $this->client->indices()->open($index_param);
+    }
   }
 
 }
