@@ -32,7 +32,7 @@ build:
     - cd app
     - composer config platform.php ${PHP_VERSION}
     - composer install --no-interaction --no-progress --prefer-dist
-    - composer require --no-interaction --no-install makinacorpus/php-lucene:^1.0 opensearch-project/opensearch-php:^1.0 drupal/search_api:^1.23
+    - composer require --no-interaction --no-install makinacorpus/php-lucene:^1.0 opensearch-project/opensearch-php:^2.0 drupal/search_api:^1.23
     - composer require --no-interaction --no-install --dev drush/drush:^11.0
     - composer install --no-interaction --no-progress --prefer-dist
   artifacts:
