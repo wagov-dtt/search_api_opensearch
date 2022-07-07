@@ -1,5 +1,5 @@
 {
-    "name": "drupal/search_api_connector",
+    "name": "drupal/search_api_opensearch",
     "description": "Provides an OpenSearch backend for Search API.",
     "type": "drupal-module",
     "license": "GPL-2.0-or-later",
