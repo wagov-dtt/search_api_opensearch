@@ -3,15 +3,10 @@
     "description": "Provides an OpenSearch backend for Search API.",
     "type": "drupal-module",
     "license": "GPL-2.0-or-later",
-    "authors": [
-        {
-            "name": "Kim Pepper",
-            "email": "kim@previousnext.com.au"
-        }
-    ],
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "require": {
-        "php": "^8.0",
+        "php": "^8",
+        "drupal/search_api": "^1.23",
         "makinacorpus/php-lucene": "^1.1",
         "opensearch-project/opensearch-php": "^2.0"
     },
