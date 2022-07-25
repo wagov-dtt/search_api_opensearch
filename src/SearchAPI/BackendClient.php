@@ -232,6 +232,9 @@ class BackendClient implements BackendClientInterface {
    * {@inheritdoc}
    */
   public function removeIndex($index): void {
+    if (!$this->indexExists($index)) {
+      return;
+    }
     $indexId = $this->getIndexId($index);
     try {
       $this->client->indices()->delete([
