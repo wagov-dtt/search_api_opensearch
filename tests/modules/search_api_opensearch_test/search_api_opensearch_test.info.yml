@@ -4,5 +4,5 @@ description: 'Search API OpenSearch test module'
 package: 'Search'
 dependencies:
   - drupal:search_api_test
-core_version_requirement: ^8 || ^9
+core_version_requirement: ^9 || ^10
 hidden: true
