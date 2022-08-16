@@ -114,9 +114,12 @@ class IndexParamBuilder {
   public function buildFieldValues(FieldInterface $field, string $field_type): array {
     $values = [];
     foreach ($field->getValues() as $value) {
+      if ($value instanceof TextValue) {
+        $values[] = $value->toText();
+        continue;
+      }
       $values[] = match ($field_type) {
         'string' => (string) $value,
-        'text', 'search_api_opensearch_ngram', 'search_api_opensearch_edge_ngram' => $value->toText(),
         'boolean' => (boolean) $value,
         default => $value,
       };
