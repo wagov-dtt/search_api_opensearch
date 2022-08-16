@@ -5,6 +5,7 @@ namespace Drupal\search_api_opensearch\SearchAPI;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\FieldInterface;
 use Drupal\search_api\Item\ItemInterface;
+use Drupal\search_api\Plugin\search_api\data_type\value\TextValue;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Event\IndexParamsEvent;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
