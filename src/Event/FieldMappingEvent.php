@@ -11,20 +11,6 @@ use Drupal\search_api\Item\FieldInterface;
 class FieldMappingEvent extends Event {
 
   /**
-   * The field.
-   *
-   * @var \Drupal\search_api\Item\FieldInterface
-   */
-  protected $field;
-
-  /**
-   * The mapping param.
-   *
-   * @var array
-   */
-  protected $param;
-
-  /**
    * Creates a new event.
    *
    * @param \Drupal\search_api\Item\FieldInterface $field
@@ -32,9 +18,10 @@ class FieldMappingEvent extends Event {
    * @param array $param
    *   The mapping param.
    */
-  public function __construct(FieldInterface $field, array $param) {
-    $this->field = $field;
-    $this->param = $param;
+  public function __construct(
+    protected FieldInterface $field,
+    protected array $param
+  ) {
   }
 
   /**

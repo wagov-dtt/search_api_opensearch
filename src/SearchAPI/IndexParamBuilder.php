@@ -16,20 +16,6 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 class IndexParamBuilder {
 
   /**
-   * The fields helper.
-   *
-   * @var \Drupal\search_api\Utility\FieldsHelperInterface
-   */
-  protected $fieldsHelper;
-
-  /**
-   * The event dispatcher.
-   *
-   * @var \Symfony\Contracts\EventDispatcher\EventDispatcherInterface
-   */
-  protected $eventDispatcher;
-
-  /**
    * Creates a new IndexParamBuilder.
    *
    * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
@@ -37,9 +23,10 @@ class IndexParamBuilder {
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
    *   The event dispatcher.
    */
-  public function __construct(FieldsHelperInterface $fieldsHelper, EventDispatcherInterface $eventDispatcher) {
-    $this->fieldsHelper = $fieldsHelper;
-    $this->eventDispatcher = $eventDispatcher;
+  public function __construct(
+    protected FieldsHelperInterface $fieldsHelper,
+    protected EventDispatcherInterface $eventDispatcher
+  ) {
   }
 
   /**

@@ -11,20 +11,14 @@ use Drupal\search_api\Query\QueryInterface;
 class QuerySortBuilder {
 
   /**
-   * The logger.
-   *
-   * @var \Psr\Log\LoggerInterface
-   */
-  protected $logger;
-
-  /**
    * Creates a new QuerySortBuilder.
    *
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
    */
-  public function __construct(LoggerInterface $logger) {
-    $this->logger = $logger;
+  public function __construct(
+    protected LoggerInterface $logger
+  ) {
   }
 
   /**

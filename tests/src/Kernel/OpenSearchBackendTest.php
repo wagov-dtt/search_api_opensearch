@@ -21,7 +21,7 @@ class OpenSearchBackendTest extends BackendTestBase {
   /**
    * {@inheritdoc}
    */
-  public static $modules = [
+  protected static $modules = [
     'search_api_opensearch',
     'search_api_opensearch_test',
   ];

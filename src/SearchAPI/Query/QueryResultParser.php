@@ -12,20 +12,6 @@ use Drupal\search_api\Utility\FieldsHelperInterface;
 class QueryResultParser {
 
   /**
-   * The Search API fields helper.
-   *
-   * @var \Drupal\search_api\Utility\FieldsHelperInterface
-   */
-  protected $fieldsHelper;
-
-  /**
-   * The facet result parser.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser
-   */
-  protected $facetResultParser;
-
-  /**
    * Creates a new QueryResultParser.
    *
    * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
@@ -33,9 +19,10 @@ class QueryResultParser {
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser $facetResultParser
    *   The facet result parser.
    */
-  public function __construct(FieldsHelperInterface $fieldsHelper, FacetResultParser $facetResultParser) {
-    $this->fieldsHelper = $fieldsHelper;
-    $this->facetResultParser = $facetResultParser;
+  public function __construct(
+    protected FieldsHelperInterface $fieldsHelper,
+    protected FacetResultParser $facetResultParser
+  ) {
   }
 
   /**

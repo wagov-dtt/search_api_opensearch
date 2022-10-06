@@ -18,55 +18,6 @@ use Psr\Log\LoggerInterface;
 class BackendClientFactory {
 
   /**
-   * The item param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder
-   */
-  protected $itemParamBuilder;
-
-  /**
-   * The query param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder
-   */
-  protected $queryParamBuilder;
-
-  /**
-   * The delete param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder
-   */
-  protected $deleteParamBuilder;
-
-  /**
-   * The query result parser.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser
-   */
-  protected $resultParser;
-
-  /**
-   * The Search API fields helper.
-   *
-   * @var \Drupal\search_api\Utility\FieldsHelperInterface
-   */
-  protected $fieldsHelper;
-
-  /**
-   * The field mapping param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\FieldMapper
-   */
-  protected $fieldParamsBuilder;
-
-  /**
-   * The logger.
-   *
-   * @var \Psr\Log\LoggerInterface
-   */
-  protected $logger;
-
-  /**
    * Creates a backend client factory.
    *
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder $queryParamBuilder
@@ -86,14 +37,16 @@ class BackendClientFactory {
    * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
    *   Analyser manager.
    */
-  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, DeleteParamBuilder $deleteParamBuilder, IndexParamBuilder $itemParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, protected AnalyserManager $analyserManager) {
-    $this->itemParamBuilder = $itemParamBuilder;
-    $this->deleteParamBuilder = $deleteParamBuilder;
-    $this->queryParamBuilder = $queryParamBuilder;
-    $this->resultParser = $resultParser;
-    $this->fieldsHelper = $fieldsHelper;
-    $this->logger = $logger;
-    $this->fieldParamsBuilder = $fieldParamsBuilder;
+  public function __construct(
+    protected QueryParamBuilder $queryParamBuilder,
+    protected QueryResultParser $resultParser,
+    protected DeleteParamBuilder $deleteParamBuilder,
+    protected IndexParamBuilder $itemParamBuilder,
+    protected FieldsHelperInterface $fieldsHelper,
+    protected FieldMapper $fieldParamsBuilder,
+    protected LoggerInterface $logger,
+    protected AnalyserManager $analyserManager
+  ) {
   }
 
   /**
@@ -117,8 +70,8 @@ class BackendClientFactory {
       $this->fieldParamsBuilder,
       $this->logger,
       $client,
-      $settings,
       $this->analyserManager,
+      $settings,
     );
   }
 

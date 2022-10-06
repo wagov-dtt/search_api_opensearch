@@ -11,20 +11,14 @@ use Psr\Log\LoggerInterface;
 class FacetResultParser {
 
   /**
-   * The logger.
-   *
-   * @var \Psr\Log\LoggerInterface
-   */
-  protected $logger;
-
-  /**
    * Creates a new facet result parser.
    *
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
    */
-  public function __construct(LoggerInterface $logger) {
-    $this->logger = $logger;
+  public function __construct(
+    protected LoggerInterface $logger
+  ) {
   }
 
   /**

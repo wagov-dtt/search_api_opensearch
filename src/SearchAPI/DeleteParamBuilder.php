@@ -11,20 +11,14 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 class DeleteParamBuilder {
 
   /**
-   * The event dispatcher.
-   *
-   * @var \Symfony\Contracts\EventDispatcher\EventDispatcherInterface
-   */
-  protected $eventDispatcher;
-
-  /**
    * Creates a new DeleteParamsBuilder.
    *
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
    *   The event dispatcher.
    */
-  public function __construct(EventDispatcherInterface $eventDispatcher) {
-    $this->eventDispatcher = $eventDispatcher;
+  public function __construct(
+    protected EventDispatcherInterface $eventDispatcher
+  ) {
   }
 
   /**

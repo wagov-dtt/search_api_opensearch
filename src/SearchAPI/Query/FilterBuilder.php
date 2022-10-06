@@ -13,20 +13,14 @@ use Psr\Log\LoggerInterface;
 class FilterBuilder {
 
   /**
-   * The logger.
-   *
-   * @var \Psr\Log\LoggerInterface
-   */
-  protected $logger;
-
-  /**
    * Creates a new filter builder.
    *
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
    */
-  public function __construct(LoggerInterface $logger) {
-    $this->logger = $logger;
+  public function __construct(
+    protected LoggerInterface $logger
+  ) {
   }
 
   /**

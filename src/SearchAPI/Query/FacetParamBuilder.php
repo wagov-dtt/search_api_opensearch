@@ -16,20 +16,14 @@ class FacetParamBuilder {
   protected const DEFAULT_FACET_SIZE = "10";
 
   /**
-   * The logger.
-   *
-   * @var \Psr\Log\LoggerInterface
-   */
-  protected $logger;
-
-  /**
    * Creates a new Facet builder.
    *
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
    */
-  public function __construct(LoggerInterface $logger) {
-    $this->logger = $logger;
+  public function __construct(
+    protected LoggerInterface $logger
+  ) {
   }
 
   /**

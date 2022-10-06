@@ -10,20 +10,6 @@ use Symfony\Contracts\EventDispatcher\Event;
 abstract class BaseParamsEvent extends Event {
 
   /**
-   * The index name.
-   *
-   * @var string
-   */
-  protected $indexName;
-
-  /**
-   * The OpenSearch build params.
-   *
-   * @var array
-   */
-  protected $params;
-
-  /**
    * BuildSearchParamsEvent constructor.
    *
    * @param string $indexName
@@ -31,9 +17,10 @@ abstract class BaseParamsEvent extends Event {
    * @param array $params
    *   The params.
    */
-  public function __construct(string $indexName, array $params) {
-    $this->indexName = $indexName;
-    $this->params = $params;
+  public function __construct(
+    protected string $indexName,
+    protected array $params
+  ) {
   }
 
   /**

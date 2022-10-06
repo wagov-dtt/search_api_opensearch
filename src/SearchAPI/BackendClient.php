@@ -22,70 +22,23 @@ use Psr\Log\LoggerInterface;
  * Provides an OpenSearch Search API client.
  */
 class BackendClient implements BackendClientInterface {
+
   use DependencySerializationTrait {
     __sleep as traitSleep;
   }
 
   /**
-   * The item param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder
+   * {@inheritdoc}
    */
-  protected $indexParamBuilder;
-
-  /**
-   * The query param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder
-   */
-  protected $queryParamBuilder;
-
-  /**
-   * The delete param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder
-   */
-  protected $deleteParamBuilder;
-
-  /**
-   * The query result parser.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser
-   */
-  protected $resultParser;
-
-  /**
-   * The OpenSearch client.
-   *
-   * @var \OpenSearch\Client
-   */
-  protected $client;
-
-  /**
-   * The Search API fields helper.
-   *
-   * @var \Drupal\search_api\Utility\FieldsHelperInterface
-   */
-  protected $fieldsHelper;
-
-  /**
-   * The field mapping param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\FieldMapper
-   */
-  protected $fieldParamsBuilder;
-
-  /**
-   * The logger.
-   *
-   * @var \Psr\Log\LoggerInterface
-   */
-  protected $logger;
-
-  /**
-   * Client settings.
-   */
-  protected array $settings = [];
+  public function isAvailable() {
+    try {
+      return $this->client->ping();
+    }
+    catch (OpenSearchException $e) {
+      $this->logger->error('%type: @message in %function (line %line of %file).', Error::decodeException($e));
+      return FALSE;
+    }
+  }
 
   /**
    * Constructs a new BackendClient.
@@ -106,34 +59,23 @@ class BackendClient implements BackendClientInterface {
    *   The logger.
    * @param \OpenSearch\Client $client
    *   The OpenSearch client.
-   * @param array $settings
-   *   The settings.
    * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
    *   Analyser manager.
+   * @param array $settings
+   *   The settings.
    */
-  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, DeleteParamBuilder $deleteParamBuilder, IndexParamBuilder $indexParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, Client $client, array $settings, protected AnalyserManager $analyserManager) {
-    $this->indexParamBuilder = $indexParamBuilder;
-    $this->queryParamBuilder = $queryParamBuilder;
-    $this->deleteParamBuilder = $deleteParamBuilder;
-    $this->resultParser = $resultParser;
-    $this->client = $client;
-    $this->fieldsHelper = $fieldsHelper;
-    $this->logger = $logger;
-    $this->fieldParamsBuilder = $fieldParamsBuilder;
-    $this->settings = $settings;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function isAvailable() {
-    try {
-      return $this->client->ping();
-    }
-    catch (OpenSearchException $e) {
-      $this->logger->error('%type: @message in %function (line %line of %file).', Error::decodeException($e));
-      return FALSE;
-    }
+  public function __construct(
+    protected QueryParamBuilder $queryParamBuilder,
+    protected QueryResultParser $resultParser,
+    protected DeleteParamBuilder $deleteParamBuilder,
+    protected IndexParamBuilder $indexParamBuilder,
+    protected FieldsHelperInterface $fieldsHelper,
+    protected FieldMapper $fieldParamsBuilder,
+    protected LoggerInterface $logger,
+    protected Client $client,
+    protected AnalyserManager $analyserManager,
+    protected array $settings = [],
+  ) {
   }
 
   /**

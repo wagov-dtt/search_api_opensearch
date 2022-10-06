@@ -26,62 +26,6 @@ class QueryParamBuilder {
   const DEFAULT_LIMIT = 10;
 
   /**
-   * The logger.
-   *
-   * @var \Psr\Log\LoggerInterface
-   */
-  protected $logger;
-
-  /**
-   * The fields helper.
-   *
-   * @var \Drupal\search_api\Utility\FieldsHelperInterface
-   */
-  protected $fieldsHelper;
-
-  /**
-   * The event dispatcher.
-   *
-   * @var \Symfony\Contracts\EventDispatcher\EventDispatcherInterface
-   */
-  protected $eventDispatcher;
-
-  /**
-   * The MLT param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder
-   */
-  protected $mltParamBuilder;
-
-  /**
-   * The search param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\Query\SearchParamBuilder
-   */
-  protected $searchParamBuilder;
-
-  /**
-   * The sort builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\Query\QuerySortBuilder
-   */
-  protected $sortBuilder;
-
-  /**
-   * The filter builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder
-   */
-  protected $filterBuilder;
-
-  /**
-   * The facet param builder.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder
-   */
-  protected $facetBuilder;
-
-  /**
    * Creates a new QueryParamBuilder.
    *
    * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
@@ -101,15 +45,16 @@ class QueryParamBuilder {
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.
    */
-  public function __construct(FieldsHelperInterface $fieldsHelper, QuerySortBuilder $sortBuilder, FilterBuilder $filterBuilder, SearchParamBuilder $searchParamBuilder, MoreLikeThisParamBuilder $mltParamBuilder, FacetParamBuilder $facetBuilder, EventDispatcherInterface $eventDispatcher, LoggerInterface $logger) {
-    $this->fieldsHelper = $fieldsHelper;
-    $this->sortBuilder = $sortBuilder;
-    $this->filterBuilder = $filterBuilder;
-    $this->searchParamBuilder = $searchParamBuilder;
-    $this->mltParamBuilder = $mltParamBuilder;
-    $this->facetBuilder = $facetBuilder;
-    $this->eventDispatcher = $eventDispatcher;
-    $this->logger = $logger;
+  public function __construct(
+    protected FieldsHelperInterface $fieldsHelper,
+    protected QuerySortBuilder $sortBuilder,
+    protected FilterBuilder $filterBuilder,
+    protected SearchParamBuilder $searchParamBuilder,
+    protected MoreLikeThisParamBuilder $mltParamBuilder,
+    protected FacetParamBuilder $facetBuilder,
+    protected EventDispatcherInterface $eventDispatcher,
+    protected LoggerInterface $logger
+  ) {
   }
 
   /**
