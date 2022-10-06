@@ -32,6 +32,13 @@ class BackendClientFactory {
   protected $queryParamBuilder;
 
   /**
+   * The delete param builder.
+   *
+   * @var \Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder
+   */
+  protected $deleteParamBuilder;
+
+  /**
    * The query result parser.
    *
    * @var \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser
@@ -66,6 +73,8 @@ class BackendClientFactory {
    *   The query param builder.
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser $resultParser
    *   The query result parser.
+   * @param \Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder $deleteParamBuilder
+   *   The delete param builder.
    * @param \Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder $itemParamBuilder
    *   The index param builder.
    * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
@@ -77,8 +86,9 @@ class BackendClientFactory {
    * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
    *   Analyser manager.
    */
-  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $itemParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, protected AnalyserManager $analyserManager) {
+  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, DeleteParamBuilder $deleteParamBuilder, IndexParamBuilder $itemParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, protected AnalyserManager $analyserManager) {
     $this->itemParamBuilder = $itemParamBuilder;
+    $this->deleteParamBuilder = $deleteParamBuilder;
     $this->queryParamBuilder = $queryParamBuilder;
     $this->resultParser = $resultParser;
     $this->fieldsHelper = $fieldsHelper;
@@ -101,6 +111,7 @@ class BackendClientFactory {
     return new BackendClient(
       $this->queryParamBuilder,
       $this->resultParser,
+      $this->deleteParamBuilder,
       $this->itemParamBuilder,
       $this->fieldsHelper,
       $this->fieldParamsBuilder,

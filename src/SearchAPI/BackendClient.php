@@ -41,6 +41,13 @@ class BackendClient implements BackendClientInterface {
   protected $queryParamBuilder;
 
   /**
+   * The delete param builder.
+   *
+   * @var \Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder
+   */
+  protected $deleteParamBuilder;
+
+  /**
    * The query result parser.
    *
    * @var \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser
@@ -87,6 +94,8 @@ class BackendClient implements BackendClientInterface {
    *   The query param builder.
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser $resultParser
    *   The query result parser.
+   * @param \Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder $deleteParamsBuilder
+   *   The delete param builder.
    * @param \Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder $indexParamBuilder
    *   The index param builder.
    * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
@@ -102,9 +111,10 @@ class BackendClient implements BackendClientInterface {
    * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
    *   Analyser manager.
    */
-  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, IndexParamBuilder $indexParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, Client $client, array $settings, protected AnalyserManager $analyserManager) {
+  public function __construct(QueryParamBuilder $queryParamBuilder, QueryResultParser $resultParser, DeleteParamBuilder $deleteParamBuilder, IndexParamBuilder $indexParamBuilder, FieldsHelperInterface $fieldsHelper, FieldMapper $fieldParamsBuilder, LoggerInterface $logger, Client $client, array $settings, protected AnalyserManager $analyserManager) {
     $this->indexParamBuilder = $indexParamBuilder;
     $this->queryParamBuilder = $queryParamBuilder;
+    $this->deleteParamBuilder = $deleteParamBuilder;
     $this->resultParser = $resultParser;
     $this->client = $client;
     $this->fieldsHelper = $fieldsHelper;
@@ -170,18 +180,7 @@ class BackendClient implements BackendClientInterface {
     }
 
     $indexId = $this->getIndexId($index);
-    $params = [
-      'index' => $indexId,
-    ];
-
-    foreach ($item_ids as $id) {
-      $params['body'][] = [
-        'delete' => [
-          '_index' => $params['index'],
-          '_id' => $id,
-        ],
-      ];
-    }
+    $params = $this->deleteParamBuilder->buildDeleteParams($indexId, $item_ids);
     try {
       $this->client->bulk($params);
     }

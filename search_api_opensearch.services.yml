@@ -39,6 +39,9 @@ services:
       - '@search_api_opensearch.facet_builder'
       - '@event_dispatcher'
       - '@logger.channel.search_api_opensearch'
+  search_api_opensearch.delete_param_builder:
+    class: Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder
+    arguments: [ '@event_dispatcher' ]
   search_api_opensearch.facet_result_parser:
     class: Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser
     arguments: [ '@logger.channel.search_api_opensearch' ]
@@ -54,6 +57,7 @@ services:
     arguments:
       - '@search_api_opensearch.query_param_builder'
       - '@search_api_opensearch.query_result_parser'
+      - '@search_api_opensearch.delete_param_builder'
       - '@search_api_opensearch.index_param_builder'
       - '@search_api.fields_helper'
       - '@search_api_opensearch.field_mapper'
