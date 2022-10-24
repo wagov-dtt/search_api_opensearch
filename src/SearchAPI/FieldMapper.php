@@ -145,6 +145,10 @@ class FieldMapper {
         'type' => 'date',
         'format' => 'strict_date_optional_time||epoch_second',
       ],
+      'search_api_opensearch_date_range' => [
+        'type' => 'date_range',
+        'format' => 'strict_date_optional_time||epoch_second',
+      ],
       'attachment' => ['type' => 'attachment'],
       'object' => ['type' => 'nested'],
       'location' => ['type' => 'geo_point'],
