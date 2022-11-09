@@ -4,10 +4,13 @@ namespace Drupal\search_api_opensearch\Plugin\OpenSearch\Connector;
 
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
 use Drupal\search_api_opensearch\Connector\OpenSearchConnectorInterface;
 use OpenSearch\Client;
 use OpenSearch\ClientBuilder;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a standard OpenSearch connector.
@@ -18,7 +21,40 @@ use OpenSearch\ClientBuilder;
  *   description = @Translation("A standard connector without authentication")
  * )
  */
-class StandardConnector extends PluginBase implements OpenSearchConnectorInterface {
+class StandardConnector extends PluginBase implements OpenSearchConnectorInterface, ContainerFactoryPluginInterface {
+
+  /**
+   * Constructs a new StandardConnector.
+   *
+   * @param array $configuration
+   *   A configuration array containing information about the plugin instance.
+   * @param string $plugin_id
+   *   The plugin_id for the plugin instance.
+   * @param mixed $plugin_definition
+   *   The plugin implementation definition.
+   * @param \Psr\Log\LoggerInterface $logger
+   *   The logger.
+   */
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected LoggerInterface $logger
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('logger.channel.search_api_opensearch')
+    );
+  }
 
   /**
    * {@inheritdoc}
@@ -62,6 +98,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
     // We only support one host.
     return ClientBuilder::create()
       ->setHosts([$this->configuration['url']])
+      ->setLogger($this->logger)
       ->build();
   }
 

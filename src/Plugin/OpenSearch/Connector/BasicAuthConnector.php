@@ -25,6 +25,7 @@ class BasicAuthConnector extends StandardConnector {
     return ClientBuilder::create()
       ->setHosts([$this->configuration['url']])
       ->setBasicAuthentication($this->configuration['username'], $this->configuration['password'])
+      ->setLogger($this->logger)
       ->build();
   }
 
