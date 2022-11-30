@@ -52,7 +52,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
       $configuration,
       $plugin_id,
       $plugin_definition,
-      $container->get('logger.channel.search_api_opensearch')
+      $container->get('logger.channel.search_api_opensearch_client')
     );
   }
 

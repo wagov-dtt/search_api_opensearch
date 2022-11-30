@@ -12,6 +12,10 @@ services:
     parent: logger.channel_base
     arguments: [ 'search_api_opensearch' ]
 
+  logger.channel.search_api_opensearch_client:
+    parent: logger.channel_base
+    arguments: [ 'search_api_opensearch_client' ]
+
   search_api_opensearch.index_param_builder:
     class: Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder
     arguments: [ '@search_api.fields_helper', '@event_dispatcher' ]
