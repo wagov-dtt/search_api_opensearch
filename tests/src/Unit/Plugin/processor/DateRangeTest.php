@@ -67,6 +67,90 @@ class DateRangeTest extends UnitTestCase {
   }
 
   /**
+   * Test item values are isolated.
+   *
+   * @link https://www.drupal.org/project/search_api_opensearch/issues/3324701
+   * @covers ::preprocessIndexItems
+   */
+  public function testProcessingMultipleItems(): void {
+
+    $dataSource = $this->prophesize(DatasourceInterface::class);
+    $dataSource->getPluginId()->willReturn('entity:node');
+
+    $index = $this->prophesize(IndexInterface::class);
+    $indexId = "index_" . $this->randomMachineName();
+    $index->id()->willReturn($indexId);
+
+    $item1Id = "item1_" . $this->randomMachineName();
+    $item2Id = "item2_" . $this->randomMachineName();
+
+    $item1 = (new Item($index->reveal(), $item1Id, $dataSource->reveal()))
+      ->setFieldsExtracted(TRUE)
+      ->setField(
+        'event_date_range',
+        (new Field($index->reveal(), 'event_date_range'))
+          ->setType("search_api_opensearch_date_range")
+          ->setPropertyPath('field_event_instance')
+      );
+
+    $item2 = (new Item($index->reveal(), $item2Id, $dataSource->reveal()))
+      ->setFieldsExtracted(TRUE)
+      ->setField(
+        'event_date_range',
+        (new Field($index->reveal(), 'event_date_range'))
+          ->setType("search_api_opensearch_date_range")
+          ->setPropertyPath('field_event_instance')
+      );
+
+    $fieldsHelper = $this->prophesize(FieldsHelper::class);
+    $fieldsHelper->extractItemValues([$item1], [
+      'entity:node' => [
+        'field_event_instance:value' => 'start',
+        'field_event_instance:end_value' => 'end',
+      ],
+    ])->willReturn([
+      [
+        'start' => [
+          '2022-07-01T09:30:00',
+        ],
+        'end' => [
+          '2022-07-01T13:00:00',
+        ],
+      ],
+    ]);
+
+    $fieldsHelper->extractItemValues([$item2], [
+      'entity:node' => [
+        'field_event_instance:value' => 'start',
+        'field_event_instance:end_value' => 'end',
+      ],
+    ])->willReturn([
+      [
+        'start' => [],
+        'end' => [],
+      ],
+    ]);
+
+    $dateRange = new DateRange([], 'search_api_opensearch_date_range', []);
+    $dateRange->setFieldsHelper($fieldsHelper->reveal());
+
+    $dateRange->preprocessIndexItems([$item1, $item2]);
+
+    $item1FieldValues = $item1->getField('event_date_range')->getValues();
+    $item2FieldValues = $item2->getField('event_date_range')->getValues();
+
+    $this->assertEquals([
+      [
+        'gte' => '2022-07-01T09:30:00',
+        'lte' => '2022-07-01T13:00:00',
+      ],
+    ], $item1FieldValues);
+
+    $this->assertEmpty($item2FieldValues);
+
+  }
+
+  /**
    * Provides dummy date range data.
    */
   public function dateValueDataProvider(): array {

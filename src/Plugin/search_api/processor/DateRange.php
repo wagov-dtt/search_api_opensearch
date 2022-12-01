@@ -27,6 +27,7 @@ class DateRange extends ProcessorPluginBase {
     foreach ($items as $item) {
       foreach ($item->getFields() as $field) {
         if ('search_api_opensearch_date_range' == $field->getType()) {
+          $values = [];
           $required_properties = [
             $item->getDatasourceId() => [
               $field->getPropertyPath() . ':value' => 'start',
