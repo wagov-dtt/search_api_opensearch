@@ -16,10 +16,12 @@ use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\Connector\ConnectorPluginManager;
 use Drupal\search_api_opensearch\Connector\InvalidConnectorException;
 use Drupal\search_api_opensearch\Connector\OpenSearchConnectorInterface;
+use Drupal\search_api_opensearch\Event\SupportsDataTypeEvent;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientFactory;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientInterface;
 use OpenSearch\Client;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides an OpenSearch backend for Search API.
@@ -75,7 +77,14 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
   /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $plugin_id, array $plugin_definition, ConnectorPluginManager $connectorPluginManager, BackendClientFactory $sapiClientFactory) {
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    array $plugin_definition,
+    ConnectorPluginManager $connectorPluginManager,
+    BackendClientFactory $sapiClientFactory,
+    protected EventDispatcherInterface $eventDispatcher
+  ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->connectorPluginManager = $connectorPluginManager;
     $this->backendClientFactory = $sapiClientFactory;
@@ -90,7 +99,8 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       $plugin_id,
       $plugin_definition,
       $container->get('plugin.manager.search_api_opensearch.connector'),
-      $container->get('search_api_opensearch.backend_client_factory')
+      $container->get('search_api_opensearch.backend_client_factory'),
+      $container->get('event_dispatcher')
     );
   }
 
@@ -449,7 +459,12 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    * {@inheritdoc}
    */
   public function supportsDataType($type) {
-    return parent::supportsDataType($type) || str_starts_with($type, 'search_api_opensearch_');
+    if (str_starts_with($type, 'search_api_opensearch_')) {
+      return TRUE;
+    }
+    $event = new SupportsDataTypeEvent($type);
+    $this->eventDispatcher->dispatch($event);
+    return $event->isSupported() || parent::supportsDataType($type);
   }
 
 }

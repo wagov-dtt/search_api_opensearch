@@ -10,8 +10,12 @@
         "makinacorpus/php-lucene": "^1.1",
         "opensearch-project/opensearch-php": "^2.0"
     },
+    "suggest": {
+        "drupal/geofield": "Required when using search_api_opensearch_location."
+    },
     "require-dev": {
         "drush/drush": "^11.0",
-        "drupal/coder": "^8.3"
+        "drupal/coder": "^8.3",
+        "drupal/geofield": "^1.46"
     }
 }
