@@ -2,13 +2,13 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
-use Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Query\Condition;
 use Drupal\search_api\Query\ConditionGroup;
+use Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder;
 use Drupal\Tests\UnitTestCase;
-use Psr\Log\Test\TestLogger;
+use Psr\Log\LoggerInterface;
 
 /**
  * Tests the filter builder.
@@ -38,8 +38,8 @@ class FilterBuilderTest extends UnitTestCase {
       'whiz' => $field2,
     ];
 
-    $logger = new TestLogger();
-    $filterBuilder = new FilterBuilder($logger);
+    $logger = $this->prophesize(LoggerInterface::class);
+    $filterBuilder = new FilterBuilder($logger->reveal());
     $filters = $filterBuilder->buildFilters($conditionGroup, $fields);
 
     $this->assertNotEmpty($filters);
@@ -62,8 +62,8 @@ class FilterBuilderTest extends UnitTestCase {
    * @dataProvider filterTermProvider
    */
   public function testBuildFilterTerm($value, $operator, $expected) {
-    $logger = new TestLogger();
-    $filterBuilder = new FilterBuilder($logger);
+    $logger = $this->prophesize(LoggerInterface::class);
+    $filterBuilder = new FilterBuilder($logger->reveal());
     $condition = new Condition('foo', $value, $operator);
     $filterTerm = $filterBuilder->buildFilterTerm($condition);
     $this->assertEquals($expected, $filterTerm);

@@ -7,11 +7,14 @@ use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
+use Drupal\search_api\Item\FieldInterface;
 use Drupal\search_api\Item\Item;
 use Drupal\search_api\Utility\DataTypeHelperInterface;
 use Drupal\search_api\Utility\FieldsHelper;
+use Drupal\search_api_opensearch\Event\IndexParamsEvent;
 use Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder;
 use Drupal\Tests\UnitTestCase;
+use Prophecy\Argument;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -37,7 +40,10 @@ class IndexParamBuilderTest extends UnitTestCase {
     $dataTypeHelper = $this->prophesize(DataTypeHelperInterface::class);
     $fieldsHelper = new FieldsHelper($entityTypeManager->reveal(), $entityFieldManager->reveal(), $entityTypeBundleInfo->reveal(), $dataTypeHelper->reveal());
 
+    $event = $this->prophesize(IndexParamsEvent::class);
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
+    $eventDispatcher->dispatch(Argument::any())->willReturn($event->reveal());
+
     $paramBuilder = new IndexParamBuilder($fieldsHelper, $eventDispatcher->reveal());
 
     $index = $this->prophesize(IndexInterface::class);

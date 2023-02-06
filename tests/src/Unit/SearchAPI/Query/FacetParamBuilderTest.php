@@ -5,7 +5,7 @@ namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder;
 use Drupal\Tests\UnitTestCase;
-use Psr\Log\Test\TestLogger;
+use Psr\Log\LoggerInterface;
 
 /**
  * Tests the facet param builder.
@@ -19,8 +19,8 @@ class FacetParamBuilderTest extends UnitTestCase {
    * @covers ::buildFacetParams
    */
   public function testBuildFacetParams() {
-    $logger = new TestLogger();
-    $builder = new FacetParamBuilder($logger);
+    $logger = $this->prophesize(LoggerInterface::class);
+    $builder = new FacetParamBuilder($logger->reveal());
 
     $query = $this->prophesize(QueryInterface::class);
     $query->getOption('search_api_facets', [])

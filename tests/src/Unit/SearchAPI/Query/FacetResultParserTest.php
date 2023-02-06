@@ -5,7 +5,7 @@ namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser;
 use Drupal\Tests\UnitTestCase;
-use Psr\Log\Test\TestLogger;
+use Psr\Log\LoggerInterface;
 
 /**
  * Tests the facets result parser.
@@ -19,8 +19,8 @@ class FacetResultParserTest extends UnitTestCase {
    * @covers ::parseFacetResult
    */
   public function testParseFacetResult() {
-    $logger = new TestLogger();
-    $parser = new FacetResultParser($logger);
+    $logger = $this->prophesize(LoggerInterface::class);
+    $parser = new FacetResultParser($logger->reveal());
 
     $query = $this->prophesize(QueryInterface::class);
     $query->getOption('search_api_facets', [])

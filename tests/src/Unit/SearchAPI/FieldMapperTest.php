@@ -9,8 +9,10 @@ use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Utility\DataTypeHelperInterface;
 use Drupal\search_api\Utility\FieldsHelper;
+use Drupal\search_api_opensearch\Event\FieldMappingEvent;
 use Drupal\search_api_opensearch\SearchAPI\FieldMapper;
 use Drupal\Tests\UnitTestCase;
+use Prophecy\Argument;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -32,7 +34,9 @@ class FieldMapperTest extends UnitTestCase {
     $dataTypeHelper = $this->prophesize(DataTypeHelperInterface::class);
     $fieldsHelper = new FieldsHelper($entityTypeManager->reveal(), $entityFieldManager->reveal(), $entityTypeBundleInfo->reveal(), $dataTypeHelper->reveal());
 
+    $event = $this->prophesize(FieldMappingEvent::class);
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
+    $eventDispatcher->dispatch(Argument::any())->willReturn($event->reveal());
     $fieldMapper = new FieldMapper($fieldsHelper, $eventDispatcher->reveal());
 
     $index = $this->prophesize(IndexInterface::class);

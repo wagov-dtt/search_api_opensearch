@@ -7,6 +7,7 @@ use Drupal\search_api\Item\FieldInterface;
 use Drupal\search_api\Query\ConditionGroupInterface;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Utility\FieldsHelperInterface;
+use Drupal\search_api_opensearch\Event\QueryParamsEvent;
 use Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder;
@@ -30,6 +31,7 @@ class QueryParamBuilderTest extends UnitTestCase {
    * @covers ::
    */
   public function testBuildQueryParams() {
+    $indexId = "foo";
 
     $fieldsHelper = $this->prophesize(FieldsHelperInterface::class);
 
@@ -48,14 +50,14 @@ class QueryParamBuilderTest extends UnitTestCase {
     $mltParamBuilder = $this->prophesize(MoreLikeThisParamBuilder::class);
     $facetParamBuilder = $this->prophesize(FacetParamBuilder::class);
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
+    $event = new QueryParamsEvent($indexId, []);
+    $eventDispatcher->dispatch(Argument::any())->willReturn($event);
     $logger = new NullLogger();
 
     $queryParamBuilder = new QueryParamBuilder($fieldsHelper->reveal(), $sortBuilder->reveal(), $filterBuilder->reveal(), $searchParamBuilder->reveal(), $mltParamBuilder->reveal(), $facetParamBuilder->reveal(), $eventDispatcher->reveal(), $logger);
 
-    $indexId = "foo";
     $index = $this->prophesize(IndexInterface::class);
-    $index->id()
-      ->willReturn($indexId);
+    $index->id()->willReturn($indexId);
 
     $field1 = $this->prophesize(FieldInterface::class);
 
@@ -89,7 +91,6 @@ class QueryParamBuilderTest extends UnitTestCase {
     $settings = ['fuzziness' => 'auto'];
     $queryParams = $queryParamBuilder->buildQueryParams($indexId, $query->reveal(), $settings);
 
-    $expected = ['index' => 'foo', 'body' => ['from' => 0, 'size' => 10]];
     $this->assertEquals($expected, $queryParams);
 
   }
