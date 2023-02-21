@@ -93,6 +93,7 @@ class IndexParamBuilderTest extends UnitTestCase {
           'search_api_id' => [$item1Id],
           'search_api_datasource' => [''],
           'search_api_language' => ['en'],
+          'search_api_boost' => [1.0],
         ],
         [
           'index' => ['_id' => $item2Id, '_index' => $indexId],
@@ -102,6 +103,7 @@ class IndexParamBuilderTest extends UnitTestCase {
           'search_api_id' => [$item2Id],
           'search_api_datasource' => [''],
           'search_api_language' => ['en'],
+          'search_api_boost' => [1.0],
         ],
       ],
     ];

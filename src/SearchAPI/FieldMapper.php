@@ -99,6 +99,7 @@ class FieldMapper {
     foreach ($this->getSpecialFieldNames() as $fieldName) {
       $fields[$fieldName] = $this->fieldsHelper->createField($index, $fieldName, ['type' => 'string']);
     }
+    $fields['search_api_boost'] = $this->fieldsHelper->createField($index, $fieldName, ['type' => 'search_api_opensearch_rank_feature']);
     return $fields;
   }
 
@@ -124,6 +125,9 @@ class FieldMapper {
             'ignore_above' => 256,
           ],
         ],
+      ],
+      'search_api_opensearch_rank_feature' => [
+        'type' => 'rank_feature',
       ],
       'search_api_opensearch_ngram' => [
         'type' => 'text',

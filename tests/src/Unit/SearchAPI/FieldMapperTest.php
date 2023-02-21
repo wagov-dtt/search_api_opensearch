@@ -88,6 +88,9 @@ class FieldMapperTest extends UnitTestCase {
           'search_api_language' => [
             "type" => "keyword",
           ],
+          'search_api_boost' => [
+            "type" => "rank_feature",
+          ],
         ],
       ],
     ];

@@ -86,6 +86,11 @@ class IndexParamBuilder {
     $item->setField('search_api_language', $this->fieldsHelper
       ->createField($index, 'search_api_language', ['type' => 'string'])
       ->setValues([$item->getLanguage()]));
+    // Boost value, default to minimum of 0.1 to remain valid. Zero is not
+    // allowed.
+    $item->setField('search_api_boost', $this->fieldsHelper
+      ->createField($index, 'search_api_boost', ['type' => 'search_api_opensearch_rank_feature'])
+      ->setValues([max(floatval($item->getBoost()), 0.1)]));
   }
 
   /**
