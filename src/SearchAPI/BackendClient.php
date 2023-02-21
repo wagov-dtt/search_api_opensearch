@@ -106,7 +106,7 @@ class BackendClient implements BackendClientInterface {
       }
     }
     catch (OpenSearchException $e) {
-      throw new SearchApiException(sprintf('An error occurred indexing items in index %s.', $indexId), 0, $e);
+      throw new SearchApiException(sprintf('%s when indexing items in index %s.', $e->getMessage(), $indexId), 0, $e);
     }
 
     return array_keys($items);
