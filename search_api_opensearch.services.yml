@@ -67,3 +67,4 @@ services:
       - '@search_api_opensearch.field_mapper'
       - '@logger.channel.search_api_opensearch'
       - '@plugin.manager.search_api_opensearch.analyser'
+      - '@event_dispatcher'

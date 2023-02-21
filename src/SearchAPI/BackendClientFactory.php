@@ -8,6 +8,7 @@ use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use OpenSearch\Client;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides a factory for creating a backend client.
@@ -36,6 +37,8 @@ class BackendClientFactory {
    *   The logger.
    * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
    *   Analyser manager.
+   * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
+   *   The event dispatcher.
    */
   public function __construct(
     protected QueryParamBuilder $queryParamBuilder,
@@ -45,7 +48,8 @@ class BackendClientFactory {
     protected FieldsHelperInterface $fieldsHelper,
     protected FieldMapper $fieldParamsBuilder,
     protected LoggerInterface $logger,
-    protected AnalyserManager $analyserManager
+    protected AnalyserManager $analyserManager,
+    protected EventDispatcherInterface $eventDispatcher
   ) {
   }
 
@@ -71,6 +75,7 @@ class BackendClientFactory {
       $this->logger,
       $client,
       $this->analyserManager,
+      $this->eventDispatcher,
       $settings,
     );
   }

@@ -12,11 +12,13 @@ use Drupal\search_api\SearchApiException;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Analyser\AnalyserInterface;
 use Drupal\search_api_opensearch\Analyser\AnalyserManager;
+use Drupal\search_api_opensearch\Event\AlterSettingsEvent;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use OpenSearch\Client;
 use OpenSearch\Common\Exceptions\OpenSearchException;
 use Psr\Log\LoggerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides an OpenSearch Search API client.
@@ -61,6 +63,8 @@ class BackendClient implements BackendClientInterface {
    *   The OpenSearch client.
    * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
    *   Analyser manager.
+   * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
+   *   The event dispatcher.
    * @param array $settings
    *   The settings.
    */
@@ -74,6 +78,7 @@ class BackendClient implements BackendClientInterface {
     protected LoggerInterface $logger,
     protected Client $client,
     protected AnalyserManager $analyserManager,
+    protected EventDispatcherInterface $eventDispatcher,
     protected array $settings = [],
   ) {
   }
@@ -310,6 +315,10 @@ class BackendClient implements BackendClientInterface {
       assert($analyser instanceof AnalyserInterface);
       $settings = NestedArray::mergeDeep($settings, $analyser->getSettings());
     }
+    $event = new AlterSettingsEvent($settings);
+    $this->eventDispatcher->dispatch($event);
+    $settings = $event->getSettings();
+
     if (!$settings) {
       // Nothing to push.
       return;
