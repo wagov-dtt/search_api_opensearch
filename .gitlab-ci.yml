@@ -3,8 +3,8 @@ include:
   - template: 'Workflows/Branch-Pipelines.gitlab-ci.yml'
 
 variables:
-  PHP_VERSION: "8.0"
-  DRUPAL_BRANCH: "9.3.x"
+  PHP_VERSION: "8.1"
+  DRUPAL_BRANCH: "10.0.x"
 
 default:
   image: skpr/php-circleci:${PHP_VERSION}-1.x
