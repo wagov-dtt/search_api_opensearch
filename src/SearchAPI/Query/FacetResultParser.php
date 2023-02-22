@@ -42,10 +42,14 @@ class FacetResultParser {
       // Handle 'and' operator.
       if ($facet['operator'] === 'and') {
         $buckets = $response['aggregations'][$facet_id]['buckets'];
-        array_walk($buckets, function ($value) use (&$terms) {
+        array_walk($buckets, function ($value) use (&$terms, $facet) {
+          $filter = $value['key'];
+          if ($facet['query_type'] == 'search_api_date' && strlen($value['key']) == 13) {
+            $filter = floor($value['key'] / 1000);
+          }
           $terms[] = [
             'count' => $value['doc_count'],
-            'filter' => '"' . $value['key'] . '"',
+            'filter' => '"' . $filter . '"',
           ];
         });
         $facetData[$facet_id] = $terms;
@@ -57,12 +61,17 @@ class FacetResultParser {
           continue;
         }
         $buckets = $response['aggregations'][$facet_id . '_global'][$facet_id]['buckets'];
-        array_walk($buckets, function ($value) use (&$terms) {
+        array_walk($buckets, function ($value) use (&$terms, $facet) {
+          $filter = $value['key'];
+          if ($facet['query_type'] == 'search_api_date' && strlen($value['key']) == 13) {
+            $filter = floor($value['key'] / 1000);
+          }
           $terms[] = [
             'count' => $value['doc_count'],
-            'filter' => '"' . $value['key'] . '"',
+            'filter' => '"' . $filter . '"',
           ];
         });
+
         $facetData[$facet_id] = $terms;
         continue;
       }
