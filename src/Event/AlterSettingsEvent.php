@@ -14,8 +14,10 @@ class AlterSettingsEvent extends Event {
    *
    * @param array $settings
    *   OpenSearch settings that can be altered..
+   * @param array $backendConfig
+   *   The server backend config.
    */
-  public function __construct(protected array $settings) {}
+  public function __construct(protected array $settings, protected array $backendConfig) {}
 
   /**
    * Alter the settings.
@@ -32,6 +34,16 @@ class AlterSettingsEvent extends Event {
    */
   public function getSettings(): array {
     return $this->settings;
+  }
+
+  /**
+   * Get the backend config.
+   *
+   * @return array
+   *   The backend config.
+   */
+  public function getBackendConfig(): array {
+    return $this->backendConfig;
   }
 
 }

@@ -122,8 +122,11 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
     return [
       'connector' => 'standard',
       'connector_config' => [],
-      'fuzziness' => self::FUZZINESS_AUTO,
-      'prefix' => NULL,
+      'advanced' => [
+        'fuzziness' => self::FUZZINESS_AUTO,
+        'prefix' => NULL,
+        'synonyms' => [],
+      ],
     ];
   }
 
@@ -173,6 +176,14 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       '#title' => $this->t('Index prefix'),
       '#description' => $this->t('Using an index prefix can be useful for using the same server for different projects or environments.'),
       '#default_value' => $this->configuration['advanced']['prefix'] ?? '',
+    ];
+    $form['advanced']['synonyms'] = [
+      '#type' => 'textarea',
+      '#title' => $this->t('Synonyms'),
+      '#description' => $this->t('Enter synonyms in <a href=":url">Solr synonyms.txt format</a>', [
+        ':url' => 'https://www.elastic.co/guide/en/elasticsearch/reference/current/analysis-synonym-tokenfilter.html#_solr_synonyms',
+      ]),
+      '#default_value' => implode(\PHP_EOL, (array) $this->configuration['advanced']['synonyms'] ?? []),
     ];
 
     return $form;
@@ -269,7 +280,9 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    * {@inheritdoc}
    */
   public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
-    $this->setConfiguration($form_state->getValues());
+    $values = $form_state->getValues();
+    $values['advanced']['synonyms'] = explode(\PHP_EOL, $form_state->getValue(['advanced', 'synonyms'], ''));
+    $this->setConfiguration($values);
     $this->configuration['connector'] = $form_state->getValue('connector');
     $connector = $this->getConnector();
     if ($connector instanceof PluginFormInterface) {

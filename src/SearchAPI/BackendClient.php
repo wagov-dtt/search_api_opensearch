@@ -315,7 +315,10 @@ class BackendClient implements BackendClientInterface {
       assert($analyser instanceof AnalyserInterface);
       $settings = NestedArray::mergeDeep($settings, $analyser->getSettings());
     }
-    $event = new AlterSettingsEvent($settings);
+
+    $backendConfig = $index_param->getServerInstance()->getBackendConfig();
+
+    $event = new AlterSettingsEvent($settings, $backendConfig);
     $this->eventDispatcher->dispatch($event);
     $settings = $event->getSettings();
 

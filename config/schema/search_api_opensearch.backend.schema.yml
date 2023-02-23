@@ -16,3 +16,9 @@ plugin.plugin_configuration.search_api_backend.opensearch:
         prefix:
           type: string
           label: The index prefix
+        synonyms:
+          type: sequence
+          label: Synonyms
+          sequence:
+            type: string
+            label: Synonyms
