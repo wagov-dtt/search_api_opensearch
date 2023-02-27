@@ -29,6 +29,7 @@ services:
     class: Drupal\search_api_opensearch\SearchAPI\Query\SearchParamBuilder
   search_api_opensearch.more_like_this_param_builder:
     class: Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder
+    arguments: [ '@entity_type.manager', '@logger.channel.search_api_opensearch' ]
   search_api_opensearch.facet_builder:
     class: Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder
     arguments: [ '@logger.channel.search_api_opensearch' ]

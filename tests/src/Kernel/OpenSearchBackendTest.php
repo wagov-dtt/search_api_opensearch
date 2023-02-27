@@ -2,12 +2,9 @@
 
 namespace Drupal\Tests\search_api_opensearch\Kernel;
 
-use Drupal\search_api\Entity\Index;
-use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\Tests\search_api\Kernel\BackendTestBase;
-use OpenSearch\Common\Exceptions\NoNodesAvailableException;
 
 /**
  * Tests the end-to-end functionality of the backend.
@@ -16,6 +13,7 @@ use OpenSearch\Common\Exceptions\NoNodesAvailableException;
  */
 class OpenSearchBackendTest extends BackendTestBase {
 
+  use OpenSearchTestTrait;
   use ExampleContentTrait;
 
   /**
@@ -51,23 +49,6 @@ class OpenSearchBackendTest extends BackendTestBase {
   }
 
   /**
-   * Check if the server is available.
-   */
-  protected function serverAvailable(): bool {
-    try {
-      /** @var \Drupal\search_api\Entity\Server $server */
-      $server = Server::load($this->serverId);
-      if ($server->getBackend()->isAvailable()) {
-        return TRUE;
-      }
-    }
-    catch (NoNodesAvailableException $e) {
-      // Ignore.
-    }
-    return FALSE;
-  }
-
-  /**
    * Tests various indexing scenarios for the search backend.
    *
    * Uses a single method to save time.
@@ -86,22 +67,6 @@ class OpenSearchBackendTest extends BackendTestBase {
     $this->searchSuccess();
   }
 
-  /**
-   * Re-creates the index.
-   *
-   * @throws \Drupal\search_api\SearchApiException
-   */
-  protected function recreateIndex() {
-    $server = Server::load($this->serverId);
-    /** @var \Drupal\search_api_opensearch\Plugin\search_api\backend\OpenSearchBackend $backend */
-    $backend = $server->getBackend();
-    $index = Index::load($this->indexId);
-    $client = $backend->getBackendClient();
-    if ($client->indexExists($index)) {
-      $client->removeIndex($index);
-    }
-    $client->addIndex($index);
-  }
 
   /**
    * Tests whether some test searches have the correct results.

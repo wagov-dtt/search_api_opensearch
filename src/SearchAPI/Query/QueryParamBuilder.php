@@ -140,7 +140,7 @@ class QueryParamBuilder {
 
     // More Like This.
     if (!empty($query->getOption('search_api_mlt'))) {
-      $body['query']['bool']['must'][] = $this->mltParamBuilder->buildMoreLikeThisQuery($query->getOption('search_api_mlt'));
+      $body['query']['bool']['must'][] = $this->mltParamBuilder->buildMoreLikeThisQuery($query->getOption('search_api_mlt'), $index);
     }
 
     if (!empty($query->getOption('search_api_facets'))) {
