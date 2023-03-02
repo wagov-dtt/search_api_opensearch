@@ -3,6 +3,7 @@
 namespace Drupal\Tests\search_api_opensearch\Kernel;
 
 use Drupal\search_api\Query\QueryInterface;
+use Drupal\search_api_opensearch_test\EventSubscriber\OpenSearchEventSubscribers;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\Tests\search_api\Kernel\BackendTestBase;
 
@@ -67,6 +68,23 @@ class OpenSearchBackendTest extends BackendTestBase {
     $this->searchSuccess();
   }
 
+  /**
+   * Re-creates the index.
+   *
+   * @throws \Drupal\search_api\SearchApiException
+   */
+  protected function recreateIndex() {
+    $server = Server::load($this->serverId);
+    /** @var \Drupal\search_api_opensearch\Plugin\search_api\backend\OpenSearchBackend $backend */
+    $backend = $server->getBackend();
+    $index = Index::load($this->indexId);
+    $client = $backend->getBackendClient();
+    if ($client->indexExists($index)) {
+      $client->removeIndex($index);
+    }
+    $client->addIndex($index);
+    $this->assertEquals($this->indexId, OpenSearchEventSubscribers::getIndex()->id());
+  }
 
   /**
    * Tests whether some test searches have the correct results.

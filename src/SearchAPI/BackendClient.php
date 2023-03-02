@@ -12,6 +12,7 @@ use Drupal\search_api\SearchApiException;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Analyser\AnalyserInterface;
 use Drupal\search_api_opensearch\Analyser\AnalyserManager;
+use Drupal\search_api_opensearch\Event\IndexCreatedEvent;
 use Drupal\search_api_opensearch\Event\AlterSettingsEvent;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
@@ -207,6 +208,8 @@ class BackendClient implements BackendClientInterface {
       ]);
       $this->updateSettings($index);
       $this->updateFieldMapping($index);
+      $event = new IndexCreatedEvent($index);
+      $this->eventDispatcher->dispatch($event);
     }
     catch (OpenSearchException $e) {
       throw new SearchApiException(sprintf('An error occurred creating the index %s.', $indexId), 0, $e);
