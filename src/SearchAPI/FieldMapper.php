@@ -126,6 +126,17 @@ class FieldMapper {
           ],
         ],
       ],
+      'uri', 'string', 'token' => ['type' => 'keyword'],
+      'integer', 'duration' => ['type' => 'integer'],
+      'boolean' => ['type' => 'boolean'],
+      'decimal' => ['type' => 'float'],
+      'date' => [
+        'type' => 'date',
+        'format' => 'strict_date_optional_time||epoch_second',
+      ],
+      'attachment' => ['type' => 'attachment'],
+      'object' => ['type' => 'nested'],
+      'location' => ['type' => 'geo_point'],
       'search_api_opensearch_rank_feature' => [
         'type' => 'rank_feature',
       ],
@@ -141,21 +152,13 @@ class FieldMapper {
         'boost' => $field->getBoost(),
         'analyzer' => EdgeNgram::PLUGIN_ID,
       ],
-      'uri', 'string', 'token' => ['type' => 'keyword'],
-      'integer', 'duration' => ['type' => 'integer'],
-      'boolean' => ['type' => 'boolean'],
-      'decimal' => ['type' => 'float'],
-      'date' => [
-        'type' => 'date',
-        'format' => 'strict_date_optional_time||epoch_second',
-      ],
       'search_api_opensearch_date_range' => [
         'type' => 'date_range',
         'format' => 'strict_date_optional_time||epoch_second',
       ],
-      'attachment' => ['type' => 'attachment'],
-      'object' => ['type' => 'nested'],
-      'location' => ['type' => 'geo_point'],
+      'search_api_opensearch_search_as_you_type' => [
+        'type' => 'search_as_you_type',
+      ],
       default => [],
     };
 
