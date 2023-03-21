@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\search_api_opensearch\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\search_api\DataType\DataTypeInterface;
 use Drupal\search_api\DataType\DataTypePluginManager;
 
 /**
@@ -36,35 +37,31 @@ class DataTypeTest extends KernelTestBase {
 
   /**
    * Tests the data types.
+   *
+   * @dataProvider provideDataTypes
    */
-  public function testHasObjectDataType() {
+  public function testDataType(string $pluginId) {
     $definitions = $this->pluginManager->getDefinitions();
-    $this->assertArrayHasKey('object', $definitions);
-    $definition = $definitions['object'];
-    $this->assertEquals('object', $definition['id']);
+    $this->assertArrayHasKey($pluginId, $definitions);
+    $definition = $definitions[$pluginId];
+    $this->assertEquals($pluginId, $definition['id']);
     $this->assertEquals('search_api_opensearch', $definition['provider']);
+    $plugin = $this->pluginManager->createInstance($pluginId);
+    $this->assertInstanceOf(DataTypeInterface::class, $plugin);
   }
 
   /**
-   * Tests the date range type is found.
+   * Data provider for data types.
    */
-  public function testHasDateRangeDataType() {
-    $definitions = $this->pluginManager->getDefinitions();
-    $this->assertArrayHasKey('search_api_opensearch_date_range', $definitions);
-    $definition = $definitions['search_api_opensearch_date_range'];
-    $this->assertEquals('search_api_opensearch_date_range', $definition['id']);
-    $this->assertEquals('search_api_opensearch', $definition['provider']);
-  }
-
-  /**
-   * Tests the search as you type data type is found.
-   */
-  public function testHasSearchAsYouTypeDataType() {
-    $definitions = $this->pluginManager->getDefinitions();
-    $this->assertArrayHasKey('search_api_opensearch_search_as_you_type', $definitions);
-    $definition = $definitions['search_api_opensearch_search_as_you_type'];
-    $this->assertEquals('search_api_opensearch_search_as_you_type', $definition['id']);
-    $this->assertEquals('search_api_opensearch', $definition['provider']);
+  protected function provideDataTypes(): array {
+    return [
+      ['object'],
+      ['search_api_opensearch_date_range'],
+      ['search_api_opensearch_date_range'],
+      ['search_api_opensearch_edge_ngram'],
+      ['search_api_opensearch_ngram'],
+      ['search_api_opensearch_search_as_you_type'],
+    ];
   }
 
 }
