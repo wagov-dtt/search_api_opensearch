@@ -23,9 +23,9 @@ final class EdgeNgram extends AnalyserBase {
   public const PLUGIN_ID = 'edge_ngram_analyzer';
 
   /**
-   * The filter ID.
+   * The tokenizer ID.
    */
-  public const FILTER_ID = 'edge_ngram_filter';
+  public const TOKENIZER_ID = 'edge_ngram_tokenizer';
 
   /**
    * {@inheritdoc}
@@ -33,18 +33,24 @@ final class EdgeNgram extends AnalyserBase {
   public function getSettings(): array {
     return [
       'analysis' => [
-        'filter' => [
-          self::FILTER_ID => [
+        'tokenizer' => [
+          self::TOKENIZER_ID => [
             'type' => 'edge_ngram',
             'min_gram' => 1,
             'max_gram' => 20,
+            'token_chars' => [
+              'letter',
+              'digit',
+              'punctuation',
+              'symbol',
+            ],
           ],
         ],
         'analyzer' => [
           self::PLUGIN_ID => [
             'type' => 'custom',
-            'tokenizer' => 'standard',
-            'filter' => ['lowercase', 'asciifolding', self::FILTER_ID],
+            'tokenizer' => self::TOKENIZER_ID,
+            'filter' => ['lowercase', 'asciifolding'],
           ],
         ],
       ],
