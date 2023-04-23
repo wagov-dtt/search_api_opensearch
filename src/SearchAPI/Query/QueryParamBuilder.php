@@ -137,8 +137,8 @@ class QueryParamBuilder {
     $body = [];
 
     // Set the size and from parameters.
-    $body['from'] = $query->getOption('offset', self::DEFAULT_OFFSET);
-    $body['size'] = $query->getOption('limit', self::DEFAULT_LIMIT);
+    $body['from'] = $query->getOption('offset') ?? self::DEFAULT_OFFSET;
+    $body['size'] = $query->getOption('limit') ?? self::DEFAULT_LIMIT;
 
     // Sort.
     $sort = $this->sortBuilder->getSortSearchQuery($query);

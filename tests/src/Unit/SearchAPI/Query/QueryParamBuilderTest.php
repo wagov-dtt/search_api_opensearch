@@ -65,9 +65,9 @@ class QueryParamBuilderTest extends UnitTestCase {
       ->willReturn($fields);
 
     $query = $this->prophesize(QueryInterface::class);
-    $query->getOption('offset', Argument::any())
+    $query->getOption('offset')
       ->willReturn(0);
-    $query->getOption('limit', Argument::any())
+    $query->getOption('limit')
       ->willReturn(10);
     $query->getOption('opensearch_exclude_source_fields', Argument::any())
       ->willReturn([]);
