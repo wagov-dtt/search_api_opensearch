@@ -53,17 +53,11 @@ variables:
   _TARGET_CORE: "$CORE_MAJOR_DEVELOPMENT"
   CI_DEBUG_SERVICES: "true"
 
-services:
-  - name: $_CONFIG_DOCKERHUB_ROOT/$_TARGET_DB_TYPE-$_TARGET_DB_VERSION:production
-    alias: database
-  - name: $_CONFIG_DOCKERHUB_ROOT/chromedriver:production
-    alias: chrome
-    entrypoint:
-      - chromedriver
-      - "--no-sandbox"
-      - "--log-path=/tmp/chromedriver.log"
-      - "--verbose"
-      - "--whitelisted-ips="
-  - name: opensearchproject/opensearch:latest
-    alias: opensearch
-    command: [ "opensearch -Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
+phpunit:
+  extends: .phpunit-base
+  services:
+    - !reference [.with-database]
+    - !reference [.with-chrome]
+    - name: opensearchproject/opensearch:latest
+      alias: opensearch
+      command: [ "opensearch -Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
