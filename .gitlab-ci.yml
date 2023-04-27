@@ -48,3 +48,12 @@ include:
 ################
 # variables:
 #   SKIP_ESLINT: '1'
+variables:
+  _TARGET_PHP: "$CORE_NEXT_PHP_MIN"
+  _TARGET_CORE: "$CORE_MAJOR_DEVELOPMENT"
+  CI_DEBUG_SERVICES: "true"
+
+services:
+  - name: opensearchproject/opensearch:latest
+    alias: opensearch
+    command: [ "opensearch -Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
