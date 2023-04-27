@@ -51,7 +51,6 @@ include:
 variables:
   _TARGET_PHP: "$CORE_NEXT_PHP_MIN"
   _TARGET_CORE: "$CORE_MAJOR_DEVELOPMENT"
-  CI_DEBUG_SERVICES: "true"
 
 phpunit:
   extends: .phpunit-base
