@@ -61,3 +61,5 @@ phpunit:
     - name: opensearchproject/opensearch:latest
       alias: opensearch
       command: [ "opensearch -Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
+      script:
+        - curl -fsSlv http://127.0.0.1:9200
