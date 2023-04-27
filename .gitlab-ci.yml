@@ -53,7 +53,11 @@ variables:
   _TARGET_CORE: "$CORE_MAJOR_DEVELOPMENT"
   CI_DEBUG_SERVICES: "true"
 
-services:
-  - name: opensearchproject/opensearch:latest
-    alias: opensearch
-    command: [ "opensearch -Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
+phpunit:
+  extends: .phpunit-base
+  services:
+    - !reference [.with-database]
+    - !reference [.with-chrome]
+    - name: opensearchproject/opensearch:latest
+      alias: opensearch
+      command: [ "opensearch -Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
