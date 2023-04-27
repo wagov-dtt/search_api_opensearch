@@ -7,7 +7,6 @@ namespace Drupal\search_api_opensearch\Analyser;
 use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\Component\Plugin\PluginInspectionInterface;
 use Drupal\Core\Plugin\PluginFormInterface;
-use OpenSearch\Client;
 
 /**
  * Defines an interface for analyser plugins.

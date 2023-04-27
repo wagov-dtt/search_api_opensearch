@@ -165,7 +165,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
     $fuzzinessOptions += array_combine(range(1, 5), range(1, 5));
     $form['advanced']['fuzziness'] = [
       '#type' => 'select',
-      '#title' => t('Fuzziness'),
+      '#title' => $this->t('Fuzziness'),
       '#required' => TRUE,
       '#options' => $fuzzinessOptions,
       '#default_value' => $this->configuration['advanced']['fuzziness'] ?? 0,
@@ -281,7 +281,10 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    */
   public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
     $values = $form_state->getValues();
-    $values['advanced']['synonyms'] = explode(\PHP_EOL, $form_state->getValue(['advanced', 'synonyms'], ''));
+    $values['advanced']['synonyms'] = explode(\PHP_EOL, $form_state->getValue([
+      'advanced',
+      'synonyms',
+    ], ''));
     $this->setConfiguration($values);
     $this->configuration['connector'] = $form_state->getValue('connector');
     $connector = $this->getConnector();

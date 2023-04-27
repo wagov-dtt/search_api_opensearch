@@ -101,7 +101,7 @@ class SearchParamBuilder {
     }
 
     // Add a TermQuery for each key, recurse on arrays.
-    foreach ($keys as $name => $key) {
+    foreach ($keys as $key) {
       $termQuery = NULL;
 
       if (is_array($key)) {

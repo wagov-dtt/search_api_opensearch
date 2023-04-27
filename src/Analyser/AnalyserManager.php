@@ -31,4 +31,5 @@ final class AnalyserManager extends DefaultPluginManager {
 
     parent::__construct('Plugin/OpenSearch/Analyser', $namespaces, $module_handler, AnalyserInterface::class, OpenSearchAnalyser::class);
   }
+
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser;
 
 use Drupal\search_api_opensearch\Analyser\AnalyserBase;
-use Drupal\search_api_opensearch\Annotation\OpenSearchAnalyser;
 
 /**
  * Defines an Edge N-gram analyser.

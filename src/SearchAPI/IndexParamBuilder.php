@@ -49,7 +49,7 @@ class IndexParamBuilder {
       $data = [];
       $this->addSpecialFields($index, $item);
       /** @var \Drupal\search_api\Item\FieldInterface $field */
-      foreach ($item as $name => $field) {
+      foreach ($item as $field) {
         $field_type = $field->getType();
         if (!empty($field->getValues())) {
           $values = $this->buildFieldValues($field, $field_type);

@@ -50,7 +50,7 @@ class BackendClient implements BackendClientInterface {
    *   The query param builder.
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser $resultParser
    *   The query result parser.
-   * @param \Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder $deleteParamsBuilder
+   * @param \Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder $deleteParamBuilder
    *   The delete param builder.
    * @param \Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder $indexParamBuilder
    *   The index param builder.
