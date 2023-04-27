@@ -1,82 +1,50 @@
-# https://docs.gitlab.com/ee/ci/yaml/README.html#workflowrules-templates
+################
+# DrupalCI GitLabCI template
+#
+# Gitlab-ci.yml to replicate DrupalCI testing for Contrib
+#
+# With thanks to:
+#   * The GitLab Acceleration Initiative participants
+#   * DrupalSpoons
+################
+
+################
+# Guidelines
+#
+# This template is designed to give any Contrib maintainer everything they need to test, without requiring modification. It is also designed to keep up to date with Core Development automatically through the use of include files that can be centrally maintained.
+#
+# However, you can modify this template if you have additional needs for your project.
+################
+
+################
+# Includes
+#
+# Additional configuration can be provided through includes.
+# One advantage of include files is that if they are updated upstream, the changes affect all pipelines using that include.
+#
+# Includes can be overridden by re-declaring anything provided in an include, here in gitlab-ci.yml
+# https://docs.gitlab.com/ee/ci/yaml/includes.html#override-included-configuration-values
+################
+
 include:
-  - template: 'Workflows/Branch-Pipelines.gitlab-ci.yml'
+  ################
+  # DrupalCI includes:
+  # As long as you include this, any future includes added by the Drupal Association will be accessible to your pipelines automatically.
+  # View these include files at https://git.drupalcode.org/project/gitlab_templates/
+  ################
+  - project: 'project/gitlab_templates'
+    ref: $_GITLAB_TEMPLATES_REF
+    file:
+      - '/includes/include.drupalci.main.yml'
+      - '/includes/include.drupalci.variables.yml'
+      - '/includes/include.drupalci.workflows.yml'
 
-variables:
-  PHP_VERSION: "8.0"
-  DRUPAL_BRANCH: "9.3.x"
-
-default:
-  image: skpr/php-circleci:${PHP_VERSION}-1.x
-
-stages:
-  - build
-  - lint
-  - test
-
-build:
-  stage: build
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}-composer
-    paths:
-      - app/vendor/
-  script:
-    - echo "Moving module files to temp dir"
-    - mkdir -p /tmp/${CI_PROJECT_NAME}
-    - cp -r . /tmp/${CI_PROJECT_NAME}/
-    - echo "Checking out Drupal ${DRUPAL_BRANCH}"
-    - git clone --depth 1 --branch ${DRUPAL_BRANCH} https://git.drupal.org/project/drupal.git app
-    - echo "Move module to app/modules dir"
-    - mv /tmp/${CI_PROJECT_NAME} app/modules/
-    - echo "Install composer deps"
-    - cd app
-    - composer config platform.php ${PHP_VERSION}
-    - composer install --no-interaction --no-progress --prefer-dist
-    - composer require --no-interaction --no-install makinacorpus/php-lucene:^1.1 opensearch-project/opensearch-php:^2.0 drupal/search_api:^1.23
-    - composer require --no-interaction --no-install --dev drush/drush:^11.0
-    - composer install --no-interaction --no-progress --prefer-dist
-  artifacts:
-    paths:
-      - app
-
-lint:
-  stage: lint
-  needs: [ build ]
-  dependencies:
-    - build
-  script:
-    - cd app
-    - vendor/bin/phpcs --config-set installed_paths vendor/drupal/coder/coder_sniffer
-    - vendor/bin/phpcs --standard=Drupal --extensions=php,module,inc,install,test,profile,theme,css,info,txt,md,yml modules/$CI_PROJECT_NAME
-
-test:
-  stage: test
-  needs: [ build ]
-  dependencies:
-    - build
-  services:
-    - name: skpr/mtk-mysql-empty:latest
-      alias: mysql
-    - name: opensearchproject/opensearch:latest
-      alias: opensearch
-      command: [ "opensearch -Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
-  variables:
-    SIMPLETEST_DB: "mysql://local:local@mysql/local"
-    SIMPLETEST_BASE_URL: "http://127.0.0.1:8080"
-    BROWSERTEST_OUTPUT_DIRECTORY: "sites/simpletest/browser_output"
-    BROWSERTEST_OUTPUT_FILE: "test-output.html"
-    MINK_DRIVER_ARGS_WEBDRIVER: '["chrome", {"chromeOptions": { "args": [ "--disable-gpu", "--headless" ] } }, "http://127.0.0.1:4444/wd/hub" ]'
-    SYMFONY_DEPRECATIONS_HELPER: "max[self]=0"
-  before_script:
-    - cd app
-    - mkdir -p sites/default/files/tmp sites/default/private sites/simpletest/browser_output
-    - chmod -R 2775 sites/default/files sites/default/private sites/simpletest
-    - php-fpm -F &
-    - nginx &
-    - vendor/bin/drush site-install --db-su-pw=${MYSQL_ROOT_PASSWORD} --db-url=${SIMPLETEST_DB}
-  script:
-    - vendor/bin/phpunit -c core/phpunit.xml.dist --log-junit phpunit-report.xml modules/$CI_PROJECT_NAME
-  artifacts:
-    when: always
-    reports:
-      junit: app/phpunit-report.xml
+################
+# Pipeline configuration variables
+#
+# These are the variables provided to the Run Pipeline form that a user may want to override.
+#
+# Docs at https://git.drupalcode.org/project/gitlab_templates/-/blob/1.0.x/includes/include.drupalci.variables.yml
+################
+# variables:
+#   SKIP_ESLINT: '1'
