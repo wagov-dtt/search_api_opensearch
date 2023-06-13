@@ -2,11 +2,11 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI\Query;
 
-use Drupal\search_api_opensearch\Event\QueryParamsEvent;
-use Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Utility\FieldsHelperInterface;
+use Drupal\search_api_opensearch\Event\QueryParamsEvent;
+use Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 

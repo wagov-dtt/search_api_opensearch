@@ -2,10 +2,10 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI;
 
+use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Analyser\AnalyserManager;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
-use Drupal\search_api\Utility\FieldsHelperInterface;
 use OpenSearch\Client;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
