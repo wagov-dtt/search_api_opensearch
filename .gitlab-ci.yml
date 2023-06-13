@@ -49,8 +49,8 @@ include:
 # variables:
 #   SKIP_ESLINT: '1'
 variables:
-  _TARGET_PHP: "$CORE_NEXT_PHP_MIN"
-  _TARGET_CORE: "$CORE_MAJOR_DEVELOPMENT"
+  _TARGET_PHP: "$CORE_PHP_MAX"
+  _TARGET_CORE: "$CORE_STABLE"
 
 phpunit:
   extends: .phpunit-base
