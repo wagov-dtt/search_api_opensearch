@@ -5,7 +5,7 @@
 build:
   assessment:
     validate_codebase:
-      phplint:
+      phplint: ~
       csslint:
         halt-on-fail: false
       eslint:
@@ -23,7 +23,7 @@ build:
       host_command:
         commands:
           - "docker run -d --rm --name opensearch -p 9200:9200 -p 9600:9600 -e 'discovery.type=single-node' -e 'DISABLE_SECURITY_PLUGIN=true' -e 'OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g' opensearchproject/opensearch:latest"
-          - "docker network connect --alias opensearch drupalci_nw opensearch"
+          - 'docker network connect --alias opensearch drupalci_nw opensearch'
         halt-on-fail: false
       run_tests.phpunit:
         types: 'PHPUnit-Unit'

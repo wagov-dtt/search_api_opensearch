@@ -92,13 +92,13 @@ datasource_settings:
   'entity:entity_test_mulrev_changed':
     bundles:
       default: true
-      selected: {  }
+      selected: {}
     languages:
       default: true
-      selected: {  }
+      selected: {}
 processor_settings:
-  add_url: {  }
-  aggregated_field: {  }
+  add_url: {}
+  aggregated_field: {}
   highlight:
     weights:
       postprocess_query: 0
@@ -106,11 +106,11 @@ processor_settings:
     suffix: '</strong>'
     excerpt: true
     excerpt_length: 256
-    exclude_fields: {  }
+    exclude_fields: {}
     highlight: always
     highlight_partial: false
-  language_with_fallback: {  }
-  rendered_item: {  }
+  language_with_fallback: {}
+  rendered_item: {}
 tracker_settings:
   default:
     indexing_order: fifo
