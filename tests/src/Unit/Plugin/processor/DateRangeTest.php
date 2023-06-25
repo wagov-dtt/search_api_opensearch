@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\Plugin\processor;
 
+use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\search_api\Datasource\DatasourceInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
@@ -17,6 +18,8 @@ use Drupal\Tests\UnitTestCase;
  * @group search_api_opensearch
  */
 class DateRangeTest extends UnitTestCase {
+
+  use ProphecyTrait;
 
   /**
    * Test making date range field types compatible with OS.

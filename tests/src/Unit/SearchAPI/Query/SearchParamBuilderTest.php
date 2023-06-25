@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
@@ -18,6 +19,8 @@ use MakinaCorpus\Lucene\Query;
  * @group search_api_opensearch
  */
 class SearchParamBuilderTest extends UnitTestCase {
+
+  use ProphecyTrait;
 
   /**
    * @covers ::buildSearchParams

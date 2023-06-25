@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI;
 
+use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -20,6 +21,8 @@ use Psr\Log\LoggerInterface;
  * @coversDefaultClass \Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder
  */
 class MoreLikeThisParamBuilderTest extends UnitTestCase {
+
+  use ProphecyTrait;
 
   /**
    * @covers ::buildMoreLikeThisQuery

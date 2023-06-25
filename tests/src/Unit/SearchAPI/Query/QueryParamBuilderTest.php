@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\FieldInterface;
 use Drupal\search_api\Query\ConditionGroupInterface;
@@ -26,6 +27,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * @group search_api_opensearch
  */
 class QueryParamBuilderTest extends UnitTestCase {
+
+  use ProphecyTrait;
 
   /**
    * @covers ::

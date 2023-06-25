@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser;
 use Drupal\Tests\UnitTestCase;
@@ -14,6 +15,8 @@ use Psr\Log\LoggerInterface;
  * @group search_api_opensearch
  */
 class FacetResultParserTest extends UnitTestCase {
+
+  use ProphecyTrait;
 
   /**
    * @covers ::parseFacetResult

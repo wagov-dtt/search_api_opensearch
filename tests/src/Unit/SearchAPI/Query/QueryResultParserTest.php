@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Item\Item;
@@ -20,6 +21,8 @@ use Prophecy\Argument;
  * @group search_api_opensearch
  */
 class QueryResultParserTest extends UnitTestCase {
+
+  use ProphecyTrait;
 
   /**
    * @covers ::parseResult

@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI;
 
+use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -22,6 +23,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * @group search_api_opensearch
  */
 class FieldMapperTest extends UnitTestCase {
+
+  use ProphecyTrait;
 
   /**
    * @covers ::mapFieldParams
