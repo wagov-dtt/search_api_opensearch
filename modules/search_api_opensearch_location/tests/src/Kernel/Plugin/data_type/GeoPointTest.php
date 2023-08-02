@@ -2,10 +2,10 @@
 
 namespace Drupal\Tests\search_api_opensearch_location\Kernel\Plugin\data_type;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\geofield\GeoPHP\GeoPHPInterface;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api_opensearch_location\Plugin\search_api\data_type\GeoPointDataType;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
  * Tests the geo point data type.

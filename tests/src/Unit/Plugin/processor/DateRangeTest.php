@@ -2,7 +2,6 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\Plugin\processor;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\search_api\Datasource\DatasourceInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
@@ -10,6 +9,7 @@ use Drupal\search_api\Item\Item;
 use Drupal\search_api\Utility\FieldsHelper;
 use Drupal\search_api_opensearch\Plugin\search_api\processor\DateRange;
 use Drupal\Tests\UnitTestCase;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
  * Tests the date range processor.

@@ -2,11 +2,11 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api_opensearch\Event\DeleteParamsEvent;
 use Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder;
 use Drupal\Tests\UnitTestCase;
+use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
