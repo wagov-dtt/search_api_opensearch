@@ -11,7 +11,8 @@
         "opensearch-project/opensearch-php": "^2.0"
     },
     "suggest": {
-        "drupal/geofield": "Required when using search_api_opensearch_location."
+        "drupal/geofield": "Required when using search_api_opensearch_location.",
+        "aws/aws-sdk-php": "Required when using search_api_aws_signature_connector."
     },
     "require-dev": {
         "drush/drush": "^11.0",

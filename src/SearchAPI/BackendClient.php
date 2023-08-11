@@ -37,7 +37,7 @@ class BackendClient implements BackendClientInterface {
     try {
       return $this->client->ping();
     }
-    catch (OpenSearchException $e) {
+    catch (\Exception $e) {
       $this->logger->error('%type: @message in %function (line %line of %file).', Error::decodeException($e));
       return FALSE;
     }
@@ -103,7 +103,7 @@ class BackendClient implements BackendClientInterface {
           if (!empty($item['index']['status']) && $item['index']['status'] == '400') {
             $this->logger->error('%reason. %caused_by for index: %id', [
               '%reason' => $item['index']['error']['reason'],
-              '%caused_by' => $item['index']['error']['caused_by']['reason'],
+              '%caused_by' => $item['index']['error']['caused_by']['reason'] ?? '',
               '%id' => $item['index']['_id'],
             ]);
           }
