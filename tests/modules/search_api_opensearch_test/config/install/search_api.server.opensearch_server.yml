@@ -11,7 +11,7 @@ backend_config:
   connector: standard
   connector_config:
     url: 'http://opensearch:9200'
-    ssl_verification: 1
+    ssl_verification: true
   advanced:
     fuzziness: auto
     prefix: test_
