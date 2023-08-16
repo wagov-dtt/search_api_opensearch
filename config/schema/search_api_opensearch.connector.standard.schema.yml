@@ -5,3 +5,6 @@ plugin.plugin_configuration.opensearch_connector.standard:
     url:
       type: string
       label: 'The URL to the OpenSearch cluster.'
+    ssl_verification:
+      type: boolean
+      label: 'Whether to verify the SSL certificate of the OpenSearch cluster.'
