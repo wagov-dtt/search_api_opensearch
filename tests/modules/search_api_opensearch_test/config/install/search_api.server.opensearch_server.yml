@@ -11,6 +11,7 @@ backend_config:
   connector: standard
   connector_config:
     url: 'http://localhost:9200'
+    ssl_verification: 1
   advanced:
     fuzziness: auto
     prefix: test_
