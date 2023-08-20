@@ -74,4 +74,5 @@ services:
 
   search_api_opensearch.synonyms_subscriber:
     class: Drupal\search_api_opensearch\Event\SynonymsSubscriber
-    tags: ['event_subscriber']
+    tags:
+      - { name: 'event_subscriber' }
