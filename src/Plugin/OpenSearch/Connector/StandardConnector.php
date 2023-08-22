@@ -139,7 +139,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
    * {@inheritdoc}
    */
   public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
-    $this->configuration['url'] = rtrim($form_state->getValue('url'), '/');
+    $this->configuration['url'] = trim($form_state->getValue('url'), '/ ');
   }
 
 }
