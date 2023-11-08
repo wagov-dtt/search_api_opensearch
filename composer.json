@@ -3,7 +3,6 @@
     "description": "Provides an OpenSearch backend for Search API.",
     "type": "drupal-module",
     "license": "GPL-2.0-or-later",
-    "minimum-stability": "stable",
     "require": {
         "php": "^8",
         "drupal/search_api": "^1.23",
