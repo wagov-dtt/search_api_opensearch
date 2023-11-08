@@ -10,6 +10,7 @@ use Drupal\search_api\Item\Field;
 use Drupal\search_api\Item\Item;
 use Drupal\search_api\Utility\DataTypeHelperInterface;
 use Drupal\search_api\Utility\FieldsHelper;
+use Drupal\search_api\Utility\ThemeSwitcherInterface;
 use Drupal\search_api_opensearch\Event\IndexParamsEvent;
 use Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder;
 use Drupal\Tests\UnitTestCase;
@@ -39,7 +40,8 @@ class IndexParamBuilderTest extends UnitTestCase {
     $entityFieldManager = $this->prophesize(EntityFieldManagerInterface::class);
     $entityTypeBundleInfo = $this->prophesize(EntityTypeBundleInfoInterface::class);
     $dataTypeHelper = $this->prophesize(DataTypeHelperInterface::class);
-    $fieldsHelper = new FieldsHelper($entityTypeManager->reveal(), $entityFieldManager->reveal(), $entityTypeBundleInfo->reveal(), $dataTypeHelper->reveal());
+    $themeSwitcher = $this->prophesize(ThemeSwitcherInterface::class);
+    $fieldsHelper = new FieldsHelper($entityTypeManager->reveal(), $entityFieldManager->reveal(), $entityTypeBundleInfo->reveal(), $dataTypeHelper->reveal(), $themeSwitcher->reveal());
 
     $event = $this->prophesize(IndexParamsEvent::class);
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);

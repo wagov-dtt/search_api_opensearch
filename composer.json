@@ -16,6 +16,7 @@
     "require-dev": {
         "drush/drush": "^11.0",
         "drupal/coder": "^8.3",
-        "drupal/geofield": "^1.46"
+        "drupal/geofield": "^1.46",
+        "aws/aws-sdk-php": "^3.0"
     }
 }
