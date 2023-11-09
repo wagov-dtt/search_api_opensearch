@@ -10,7 +10,7 @@ use Drupal\geofield\GeoPHP\GeoPHPWrapper;
 /**
  * Implements hook_requirements().
  */
-function search_api_opensearch_location_requirements($phase) {
+function search_api_opensearch_location_requirements(string $phase): array {
   if ($phase === 'install') {
     if (!class_exists(GeoPHPWrapper::class)) {
       return [

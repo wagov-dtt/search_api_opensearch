@@ -10,7 +10,7 @@ use Aws\Credentials\Credentials;
 /**
  * Implements hook_requirements().
  */
-function search_api_aws_signature_connector_requirements($phase) {
+function search_api_aws_signature_connector_requirements(string $phase): array {
   if ($phase === 'install') {
     if (!class_exists(Credentials::class)) {
       return [
