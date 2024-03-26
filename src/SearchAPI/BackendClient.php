@@ -100,11 +100,12 @@ class BackendClient implements BackendClientInterface {
       // If there were any errors, log them and throw an exception.
       if (!empty($response['errors'])) {
         foreach ($response['items'] as $item) {
-          if (!empty($item['index']['status']) && $item['index']['status'] == '400') {
-            $this->logger->error('%reason. %caused_by for index: %id', [
+          if (!empty($item['index']['status']) && $item['index']['status'] >= 400) {
+            $this->logger->error('%reason %caused_by for id: %id. Status code: %code', [
               '%reason' => $item['index']['error']['reason'],
               '%caused_by' => $item['index']['error']['caused_by']['reason'] ?? '',
               '%id' => $item['index']['_id'],
+              '%code' => $item['index']['status'],
             ]);
           }
         }
