@@ -44,9 +44,6 @@ class OpenSearchBackendTest extends BackendTestBase {
       'search_api_opensearch',
       'search_api_opensearch_test',
     ]);
-    if (!$this->serverAvailable()) {
-      $this->markTestSkipped("OpenSearch server not available");
-    }
   }
 
   /**
