@@ -43,7 +43,7 @@ class FacetParamBuilderTest extends UnitTestCase {
       'field2' => [],
     ];
 
-    $aggs = $builder->buildFacetParams($query->reveal(), $indexFields);
+    $params = $builder->buildFacetParams($query->reveal(), $indexFields);
 
     $expected = [
       'facet1' => ['terms' => ['field' => 'field1', 'size' => '10']],
@@ -56,8 +56,8 @@ class FacetParamBuilderTest extends UnitTestCase {
       ],
     ];
 
-    $this->assertNotEmpty($aggs);
-    $this->assertEquals($expected, $aggs);
+    $this->assertNotEmpty($params);
+    $this->assertEquals($expected, $params);
   }
 
 }

@@ -307,15 +307,15 @@ class BackendClient implements BackendClientInterface {
   public function updateSettings(IndexInterface $index_param): void {
     $indexId = $this->getIndexId($index_param);
     $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index_param);
-    $analysers = array_reduce($params['body']['properties'], function (array $carry, array $field_definition) {
+    $analyzers = array_reduce($params['body']['properties'], function (array $carry, array $field_definition) {
       if (isset($field_definition['analyzer'])) {
         $carry[$field_definition['analyzer']] = $field_definition['analyzer_settings'] ?? [];
       }
       return $carry;
     }, []);
     $settings = [];
-    foreach ($analysers as $analyser_id => $configuration) {
-      $analyser = $this->analyserManager->createInstance($analyser_id, $configuration);
+    foreach ($analyzers as $analyzer_id => $configuration) {
+      $analyser = $this->analyserManager->createInstance($analyzer_id, $configuration);
       assert($analyser instanceof AnalyserInterface);
       $settings = NestedArray::mergeDeep($settings, $analyser->getSettings());
     }

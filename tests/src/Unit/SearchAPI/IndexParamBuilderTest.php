@@ -35,7 +35,7 @@ class IndexParamBuilderTest extends UnitTestCase {
   /**
    * @covers ::buildIndexParams
    */
-  public function testbuildIndexParams() {
+  public function testBuildIndexParams() {
     $entityTypeManager = $this->prophesize(EntityTypeManagerInterface::class);
     $entityFieldManager = $this->prophesize(EntityFieldManagerInterface::class);
     $entityTypeBundleInfo = $this->prophesize(EntityTypeBundleInfoInterface::class);

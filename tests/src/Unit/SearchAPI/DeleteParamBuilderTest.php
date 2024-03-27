@@ -26,7 +26,7 @@ class DeleteParamBuilderTest extends UnitTestCase {
   /**
    * @covers ::buildDeleteParams
    */
-  public function testbuildDeleteParams() {
+  public function testBuildDeleteParams() {
     $index = $this->prophesize(IndexInterface::class);
     $indexId = "index_" . $this->randomMachineName();
     $index->id()->willReturn($indexId);

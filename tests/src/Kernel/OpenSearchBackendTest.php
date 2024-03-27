@@ -126,6 +126,7 @@ class OpenSearchBackendTest extends BackendTestBase {
         '#conjunction' => 'OR',
         '#negation' => TRUE,
         'bar',
+        // cspell:ignore fooblob
         'fooblob',
       ],
     ];

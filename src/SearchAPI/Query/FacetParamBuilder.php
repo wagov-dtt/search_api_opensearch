@@ -38,10 +38,10 @@ class FacetParamBuilder {
    *   The facets params.
    */
   public function buildFacetParams(QueryInterface $query, array $indexFields) {
-    $aggs = [];
+    $params = [];
     $facets = $query->getOption('search_api_facets', []);
     if (empty($facets)) {
-      return $aggs;
+      return $params;
     }
 
     foreach ($facets as $facet_id => $facet) {
@@ -51,10 +51,10 @@ class FacetParamBuilder {
         continue;
       }
       // Default to term bucket aggregation.
-      $aggs += $this->buildTermBucketAgg($facet_id, $facet);
+      $params += $this->buildTermBucketAgg($facet_id, $facet);
     }
 
-    return $aggs;
+    return $params;
   }
 
   /**
@@ -69,25 +69,25 @@ class FacetParamBuilder {
    *   The bucket aggregation.
    */
   protected function buildTermBucketAgg(string $facet_id, array $facet): array {
-    $agg = [
+    $param = [
       $facet_id => ["terms" => ["field" => $facet['field']]],
     ];
     $size = $facet['limit'] ?? self::DEFAULT_FACET_SIZE;
     if ($size > 0) {
-      $agg[$facet_id]["terms"]["size"] = $size;
+      $param[$facet_id]["terms"]["size"] = $size;
     }
 
     // If operator is OR we need to set to global and nest the agg.
     if (isset($facet['operator']) && $facet['operator'] === 'or') {
-      $agg = [
+      $param = [
         $facet_id . '_global' => [
           'global' => (object) NULL,
-          'aggs' => $agg,
+          'aggs' => $param,
         ],
       ];
     }
 
-    return $agg;
+    return $param;
   }
 
 }

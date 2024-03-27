@@ -25,7 +25,7 @@ class GeoPointTest extends KernelTestBase {
   ];
 
   /**
-   * Test behaviour when valid geometry object is returned.
+   * Test behavior when valid geometry object is returned.
    *
    * @covers ::getValue
    */
@@ -39,7 +39,7 @@ class GeoPointTest extends KernelTestBase {
   }
 
   /**
-   * Test behaviour when invalid geometry object is returned.
+   * Test behavior when invalid geometry object is returned.
    *
    * @covers ::getValue
    */

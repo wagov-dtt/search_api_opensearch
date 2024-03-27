@@ -144,9 +144,9 @@ class QueryParamBuilder {
     }
 
     if (!empty($query->getOption('search_api_facets'))) {
-      $aggs = $this->facetBuilder->buildFacetParams($query, $index_fields);
-      if (!empty($aggs)) {
-        $body['aggs'] = $aggs;
+      $facetParams = $this->facetBuilder->buildFacetParams($query, $index_fields);
+      if (!empty($facetParams)) {
+        $body['aggs'] = $facetParams;
       }
     }
 
@@ -157,9 +157,8 @@ class QueryParamBuilder {
     // Allow modification of search params via an event.
     $event = new QueryParamsEvent($indexId, $params);
     $this->eventDispatcher->dispatch($event);
-    $params = $event->getParams();
 
-    return $params;
+    return $event->getParams();
   }
 
   /**

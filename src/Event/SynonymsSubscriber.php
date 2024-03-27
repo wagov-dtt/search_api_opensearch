@@ -6,6 +6,8 @@ namespace Drupal\search_api_opensearch\Event;
 
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
+// cspell:ignore asciifolding querytime
+
 /**
  * Subscribes to AlterSettingsEvents to add synonym settings.
  */
