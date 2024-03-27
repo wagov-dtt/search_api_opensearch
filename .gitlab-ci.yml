@@ -56,6 +56,10 @@ phpunit:
   services:
     - !reference [.with-database]
     - !reference [.with-chrome]
-    - name: opensearchproject/opensearch:latest
+    - name: opensearchproject/opensearch:2
       alias: opensearch
-      command: [ "opensearch -Ediscovery.type=single-node -EDISABLE_SECURITY_PLUGIN=true" ]
+      variables:
+        _SHOW_ENVIRONMENT_VARIABLES: 1
+        'discovery.type': 'single-node'
+        DISABLE_SECURITY_PLUGIN: 'true'
+        OPENSEARCH_JAVA_OPTS: '-Xms1g -Xmx1g'

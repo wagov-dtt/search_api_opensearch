@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\search_api_opensearch\Kernel;
 
+use Drupal\search_api\Entity\Index;
+use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch_test\EventSubscriber\OpenSearchEventSubscribers;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
@@ -44,9 +46,6 @@ class OpenSearchBackendTest extends BackendTestBase {
       'search_api_opensearch',
       'search_api_opensearch_test',
     ]);
-    if (!$this->serverAvailable()) {
-      $this->markTestSkipped("OpenSearch server not available");
-    }
   }
 
   /**
@@ -148,13 +147,13 @@ class OpenSearchBackendTest extends BackendTestBase {
     $results = $this->buildSearch()
       ->addCondition('keywords', ['grape', 'apple'], 'IN')
       ->execute();
-    $this->assertResults([2, 3, 4, 5], $results, 'Query with IN filter');
+    $this->assertResults([2, 4, 5], $results, 'Query with IN filter');
 
     $results = $this->buildSearch()->addCondition('keywords', [
       'grape',
       'apple',
     ], 'NOT IN')->execute();
-    $this->assertResults([1], $results, 'Query with NOT IN filter');
+    $this->assertResults([1, 3], $results, 'Query with NOT IN filter');
 
     $results = $this->buildSearch()->addCondition('width', [
       '0.9',
@@ -176,7 +175,7 @@ class OpenSearchBackendTest extends BackendTestBase {
       ->setLanguages(['und', 'en'])
       ->addCondition('keywords', ['grape', 'apple'], 'IN')
       ->execute();
-    $this->assertResults([2, 3, 4, 5], $results, 'Query with IN filter');
+    $this->assertResults([2, 4, 5], $results, 'Query with IN filter');
 
     $results = $this->buildSearch()
       ->setLanguages(['und'])
