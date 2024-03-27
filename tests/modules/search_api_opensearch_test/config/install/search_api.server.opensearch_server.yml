@@ -10,7 +10,7 @@ backend: opensearch
 backend_config:
   connector: standard
   connector_config:
-    url: 'http://localhost:9200'
+    url: 'http://opensearch:9200'
   advanced:
     fuzziness: auto
     prefix: test_
