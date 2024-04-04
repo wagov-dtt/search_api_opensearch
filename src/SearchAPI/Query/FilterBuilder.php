@@ -47,7 +47,7 @@ class FilterBuilder {
       'search_api_language' => TRUE,
     ];
 
-    if (!empty($condition_group->__toString())) {
+    if (!empty($condition_group->getConditions())) {
       $conjunction = $condition_group->getConjunction();
 
       foreach ($condition_group->getConditions() as $condition) {
