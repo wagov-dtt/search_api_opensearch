@@ -465,7 +465,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    *
    * Make sure that the client does not get serialized.
    */
-  public function __sleep() {
+  public function __sleep(): array {
     $vars = $this->traitSleep();
     unset($vars[array_search('client', $vars)]);
     return $vars;
