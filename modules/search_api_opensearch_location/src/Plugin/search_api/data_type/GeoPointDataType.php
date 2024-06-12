@@ -24,7 +24,7 @@ class GeoPointDataType extends DataTypePluginBase {
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    protected GeoPHPInterface $geoPHP
+    protected GeoPHPInterface $geoPHP,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }

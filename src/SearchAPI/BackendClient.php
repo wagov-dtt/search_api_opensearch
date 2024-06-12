@@ -254,7 +254,7 @@ class BackendClient implements BackendClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function clearIndex(IndexInterface $index, string $datasource_id = NULL): void {
+  public function clearIndex(IndexInterface $index, ?string $datasource_id = NULL): void {
     $this->removeIndex($index);
     $this->addIndex($index);
   }

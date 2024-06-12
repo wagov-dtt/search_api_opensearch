@@ -39,7 +39,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    protected LoggerInterface $logger
+    protected LoggerInterface $logger,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }

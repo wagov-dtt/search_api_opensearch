@@ -29,7 +29,7 @@ class MoreLikeThisParamBuilder {
    */
   public function __construct(
     protected EntityTypeManagerInterface $entityTypeManager,
-    protected LoggerInterface $logger
+    protected LoggerInterface $logger,
   ) {
   }
 

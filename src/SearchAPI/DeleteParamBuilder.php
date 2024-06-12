@@ -17,7 +17,7 @@ class DeleteParamBuilder {
    *   The event dispatcher.
    */
   public function __construct(
-    protected EventDispatcherInterface $eventDispatcher
+    protected EventDispatcherInterface $eventDispatcher,
   ) {
   }
 

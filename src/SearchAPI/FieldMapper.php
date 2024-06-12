@@ -25,7 +25,7 @@ class FieldMapper {
    */
   public function __construct(
     protected FieldsHelperInterface $fieldsHelper,
-    protected EventDispatcherInterface $eventDispatcher
+    protected EventDispatcherInterface $eventDispatcher,
   ) {
   }
 
