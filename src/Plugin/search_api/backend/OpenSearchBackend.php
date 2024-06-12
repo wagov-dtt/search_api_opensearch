@@ -112,6 +112,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       'search_api_facets',
       'search_api_facets_operator_or',
       'search_api_mlt',
+      'search_api_spellcheck',
     ];
   }
 

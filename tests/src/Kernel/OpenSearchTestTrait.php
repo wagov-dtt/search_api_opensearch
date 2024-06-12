@@ -33,7 +33,7 @@ trait OpenSearchTestTrait {
   /**
    * Retrieves the search index used by this test.
    *
-   * @return \Drupal\search_api\IndexInterface
+   * @return \Drupal\search_api\IndexInterface|null
    *   The search index.
    */
   protected function getIndex() {
@@ -58,6 +58,21 @@ trait OpenSearchTestTrait {
       $client->removeIndex($index);
     }
     $client->addIndex($index);
+  }
+
+  /**
+   * Refreshes the indices on the server.
+   *
+   * This ensures all indexed data is available to searches.
+   */
+  protected function refreshIndices(): void {
+    $this->getIndex()
+      ->getServerInstance()
+      ->getBackend()
+      ->getConnector()
+      ->getClient()
+      ->indices()
+      ->refresh();
   }
 
 }

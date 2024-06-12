@@ -18,10 +18,13 @@ class QueryResultParser {
    *   The fields helper.
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser $facetResultParser
    *   The facet result parser.
+   * @param \Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckResultParser $spellCheckResultParser
+   *   The spellcheck result parser.
    */
   public function __construct(
     protected FieldsHelperInterface $fieldsHelper,
     protected FacetResultParser $facetResultParser,
+    protected SpellCheckResultParser $spellCheckResultParser,
   ) {
   }
 
@@ -69,6 +72,14 @@ class QueryResultParser {
     if (!empty($response['aggregations'])) {
       $facets = $this->facetResultParser->parseFacetResult($query, $response);
       $results->setExtraData('search_api_facets', $facets);
+    }
+
+    if (!empty($response['suggest'])) {
+      $candidates = $this->spellCheckResultParser->parseSpellCheckResult($query, $response);
+      // Set under the search_api_spellcheck->suggestions key.
+      $results->setExtraData('search_api_spellcheck', [
+        'suggestions' => $candidates,
+      ]);
     }
 
     return $results;

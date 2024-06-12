@@ -16,6 +16,7 @@ use Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QuerySortBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\SearchParamBuilder;
+use Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckBuilder;
 use Drupal\Tests\UnitTestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -54,12 +55,13 @@ class QueryParamBuilderTest extends UnitTestCase {
 
     $mltParamBuilder = $this->prophesize(MoreLikeThisParamBuilder::class);
     $facetParamBuilder = $this->prophesize(FacetParamBuilder::class);
+    $spellCheckBuilder = $this->prophesize(SpellCheckBuilder::class);
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
     $event = new QueryParamsEvent($indexId, []);
     $eventDispatcher->dispatch(Argument::any())->willReturn($event);
     $logger = new NullLogger();
 
-    $queryParamBuilder = new QueryParamBuilder($fieldsHelper->reveal(), $sortBuilder->reveal(), $filterBuilder->reveal(), $searchParamBuilder->reveal(), $mltParamBuilder->reveal(), $facetParamBuilder->reveal(), $eventDispatcher->reveal(), $logger);
+    $queryParamBuilder = new QueryParamBuilder($fieldsHelper->reveal(), $sortBuilder->reveal(), $filterBuilder->reveal(), $searchParamBuilder->reveal(), $mltParamBuilder->reveal(), $facetParamBuilder->reveal(), $spellCheckBuilder->reveal(), $eventDispatcher->reveal(), $logger);
 
     $index = $this->prophesize(IndexInterface::class);
     $index->id()->willReturn($indexId);
@@ -81,6 +83,8 @@ class QueryParamBuilderTest extends UnitTestCase {
     $query->getOption('search_api_mlt')
       ->willReturn(NULL);
     $query->getOption('search_api_facets')
+      ->willReturn(NULL);
+    $query->getOption('search_api_spellcheck')
       ->willReturn(NULL);
     $query->getLanguages()
       ->willReturn(NULL);

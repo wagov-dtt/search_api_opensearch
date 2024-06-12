@@ -40,6 +40,8 @@ class QueryParamBuilder {
    *   The More Like This param builder.
    * @param \Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder $facetBuilder
    *   The facet param builder.
+   * @param \Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckBuilder $spellCheckBuilder
+   *   The spell check query builder.
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
    *   The event dispatcher.
    * @param \Psr\Log\LoggerInterface $logger
@@ -52,6 +54,7 @@ class QueryParamBuilder {
     protected SearchParamBuilder $searchParamBuilder,
     protected MoreLikeThisParamBuilder $mltParamBuilder,
     protected FacetParamBuilder $facetBuilder,
+    protected SpellCheckBuilder $spellCheckBuilder,
     protected EventDispatcherInterface $eventDispatcher,
     protected LoggerInterface $logger,
   ) {
@@ -147,6 +150,14 @@ class QueryParamBuilder {
       $facetParams = $this->facetBuilder->buildFacetParams($query, $index_fields);
       if (!empty($facetParams)) {
         $body['aggs'] = $facetParams;
+      }
+    }
+
+    // Spellcheck.
+    if (!empty($query->getOption('search_api_spellcheck'))) {
+      $suggest = $this->spellCheckBuilder->setSpellCheckQuery($query);
+      if (!empty($suggest)) {
+        $body['suggest'] = $suggest;
       }
     }
 
