@@ -64,8 +64,7 @@ class OpenSearchBackendTest extends BackendTestBase {
     $this->updateIndex();
     $this->searchNoResults();
     $this->indexItems($this->indexId);
-    // Wait for the items to index.
-    sleep(6);
+    $this->refreshIndices();
     $this->searchSuccess();
   }
 

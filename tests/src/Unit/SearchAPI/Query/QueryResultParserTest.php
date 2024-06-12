@@ -12,6 +12,7 @@ use Drupal\search_api\Query\ResultSet;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
+use Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckResultParser;
 use Drupal\Tests\UnitTestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -86,8 +87,9 @@ class QueryResultParserTest extends UnitTestCase {
     ];
 
     $facetResultParser = $this->prophesize(FacetResultParser::class);
+    $spellCheckResultParser = $this->prophesize(SpellCheckResultParser::class);
 
-    $parser = new QueryResultParser($fieldsHelper->reveal(), $facetResultParser->reveal());
+    $parser = new QueryResultParser($fieldsHelper->reveal(), $facetResultParser->reveal(), $spellCheckResultParser->reveal());
 
     $results = $parser->parseResult($query->reveal(), $response);
 

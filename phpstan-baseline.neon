@@ -39,8 +39,3 @@ parameters:
 			message: "#^Variable \\$fields in empty\\(\\) is never defined\\.$#"
 			count: 1
 			path: src/SearchAPI/Query/QueryParamBuilder.php
-
-		-
-			message: "#^Variable \\$index in isset\\(\\) always exists and is not nullable\\.$#"
-			count: 1
-			path: tests/src/Kernel/MoreLikeThisParamBuilderKernelTest.php

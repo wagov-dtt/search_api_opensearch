@@ -32,6 +32,9 @@ services:
   search_api_opensearch.facet_builder:
     class: Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder
     arguments: ['@logger.channel.search_api_opensearch']
+  search_api_opensearch.spell_check_builder:
+    class: Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckBuilder
+    arguments: []
   search_api_opensearch.query_param_builder:
     class: Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder
     arguments:
@@ -41,6 +44,7 @@ services:
       - '@search_api_opensearch.search_param_builder'
       - '@search_api_opensearch.more_like_this_param_builder'
       - '@search_api_opensearch.facet_builder'
+      - '@search_api_opensearch.spell_check_builder'
       - '@event_dispatcher'
       - '@logger.channel.search_api_opensearch'
   search_api_opensearch.delete_param_builder:
@@ -49,11 +53,15 @@ services:
   search_api_opensearch.facet_result_parser:
     class: Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser
     arguments: ['@logger.channel.search_api_opensearch']
+  search_api_opensearch.spell_check_result_parser:
+    class: Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckResultParser
+    arguments: []
   search_api_opensearch.query_result_parser:
     class: Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser
     arguments:
       - '@search_api.fields_helper'
       - '@search_api_opensearch.facet_result_parser'
+      - '@search_api_opensearch.spell_check_result_parser'
 
   search_api_opensearch.field_mapper:
     class: Drupal\search_api_opensearch\SearchAPI\FieldMapper
