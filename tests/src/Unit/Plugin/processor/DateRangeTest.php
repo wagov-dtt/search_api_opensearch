@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\search_api_opensearch\Unit\Plugin\processor;
 
 use Drupal\search_api\Datasource\DatasourceInterface;
@@ -29,7 +31,7 @@ class DateRangeTest extends UnitTestCase {
    */
   public function testPreProcessingDateRangeItems(
     array $extractItemResult,
-    array $expectedResult
+    array $expectedResult,
   ): void {
 
     $dataSource = $this->prophesize(DatasourceInterface::class);

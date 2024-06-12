@@ -20,7 +20,7 @@ class FieldMappingEvent extends Event {
    */
   public function __construct(
     protected FieldInterface $field,
-    protected array $param
+    protected array $param,
   ) {
   }
 

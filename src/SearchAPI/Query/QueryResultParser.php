@@ -21,7 +21,7 @@ class QueryResultParser {
    */
   public function __construct(
     protected FieldsHelperInterface $fieldsHelper,
-    protected FacetResultParser $facetResultParser
+    protected FacetResultParser $facetResultParser,
   ) {
   }
 

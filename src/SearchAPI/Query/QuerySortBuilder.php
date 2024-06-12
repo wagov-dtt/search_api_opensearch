@@ -17,7 +17,7 @@ class QuerySortBuilder {
    *   The logger.
    */
   public function __construct(
-    protected LoggerInterface $logger
+    protected LoggerInterface $logger,
   ) {
   }
 

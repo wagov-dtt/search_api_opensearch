@@ -83,7 +83,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
     array $plugin_definition,
     ConnectorPluginManager $connectorPluginManager,
     BackendClientFactory $sapiClientFactory,
-    protected EventDispatcherInterface $eventDispatcher
+    protected EventDispatcherInterface $eventDispatcher,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->connectorPluginManager = $connectorPluginManager;

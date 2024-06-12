@@ -49,7 +49,7 @@ class BackendClientFactory {
     protected FieldMapper $fieldParamsBuilder,
     protected LoggerInterface $logger,
     protected AnalyserManager $analyserManager,
-    protected EventDispatcherInterface $eventDispatcher
+    protected EventDispatcherInterface $eventDispatcher,
   ) {
   }
 

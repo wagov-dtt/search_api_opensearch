@@ -53,7 +53,7 @@ class QueryParamBuilder {
     protected MoreLikeThisParamBuilder $mltParamBuilder,
     protected FacetParamBuilder $facetBuilder,
     protected EventDispatcherInterface $eventDispatcher,
-    protected LoggerInterface $logger
+    protected LoggerInterface $logger,
   ) {
   }
 

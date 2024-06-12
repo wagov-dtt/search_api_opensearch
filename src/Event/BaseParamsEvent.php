@@ -19,7 +19,7 @@ abstract class BaseParamsEvent extends Event {
    */
   public function __construct(
     protected string $indexName,
-    protected array $params
+    protected array $params,
   ) {
   }
 
