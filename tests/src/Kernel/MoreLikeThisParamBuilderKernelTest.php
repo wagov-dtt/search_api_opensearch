@@ -6,6 +6,7 @@ namespace Drupal\Tests\search_api_opensearch\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Utility\Utility;
+use Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 
 /**
@@ -78,7 +79,9 @@ class MoreLikeThisParamBuilderKernelTest extends KernelTestBase {
    */
   public function testBuild(): void {
     $mltBuilder = $this->container->get('search_api_opensearch.more_like_this_param_builder');
+    assert($mltBuilder instanceof MoreLikeThisParamBuilder);
     $id = array_key_first($this->ids);
+    $this->assertNotNull($id);
     $params = $mltBuilder->buildMoreLikeThisQuery([
       'id' => $id,
       'fields' => ['*'],

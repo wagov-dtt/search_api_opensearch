@@ -1,7 +1,7 @@
 name: Search API OpenSearch Location
 description: Provides location related functionality for OpenSearch.
 php: 8.0
-core_version_requirement: ^9 || ^10
+core_version_requirement: ^9 || ^10 || ^11
 package: Search
 type: module
 dependencies:
