@@ -57,8 +57,7 @@ class QueryParamBuilderTest extends UnitTestCase {
     $facetParamBuilder = $this->prophesize(FacetParamBuilder::class);
     $spellCheckBuilder = $this->prophesize(SpellCheckBuilder::class);
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
-    $event = new QueryParamsEvent($indexId, []);
-    $eventDispatcher->dispatch(Argument::any())->willReturn($event);
+
     $logger = new NullLogger();
 
     $queryParamBuilder = new QueryParamBuilder($fieldsHelper->reveal(), $sortBuilder->reveal(), $filterBuilder->reveal(), $searchParamBuilder->reveal(), $mltParamBuilder->reveal(), $facetParamBuilder->reveal(), $spellCheckBuilder->reveal(), $eventDispatcher->reveal(), $logger);
@@ -97,6 +96,10 @@ class QueryParamBuilderTest extends UnitTestCase {
     $expected = ['index' => 'foo', 'body' => ['from' => 0, 'size' => 10]];
     $query->setOption('OpenSearchParams', Argument::exact($expected))
       ->willReturn(Argument::any());
+
+    $event = new QueryParamsEvent($indexId, [], $query->reveal());
+    $eventDispatcher->dispatch(Argument::any())->willReturn($event);
+
     $settings = ['fuzziness' => 'auto'];
     $queryParams = $queryParamBuilder->buildQueryParams($indexId, $query->reveal(), $settings);
 

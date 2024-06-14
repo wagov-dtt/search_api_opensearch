@@ -10,7 +10,7 @@ use Symfony\Contracts\EventDispatcher\Event;
 abstract class BaseParamsEvent extends Event {
 
   /**
-   * BuildSearchParamsEvent constructor.
+   * BaseParamsEvent constructor.
    *
    * @param string $indexName
    *   The index name.
