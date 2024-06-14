@@ -36,4 +36,5 @@ class QueryParamsEvent extends BaseParamsEvent {
   public function getQuery(): QueryInterface {
     return $this->query;
   }
+
 }
