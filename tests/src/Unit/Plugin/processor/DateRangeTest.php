@@ -158,7 +158,7 @@ class DateRangeTest extends UnitTestCase {
   /**
    * Provides dummy date range data.
    */
-  public function dateValueDataProvider(): array {
+  public static function dateValueDataProvider(): array {
     return [
       'Single date range' => [
         [
