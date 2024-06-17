@@ -44,6 +44,7 @@ class SpellCheckTest extends KernelTestBase {
   public function setUp(): void {
     parent::setUp();
 
+    $this->installSchema('search_api', ['search_api_item']);
     $this->installEntitySchema('entity_test_mulrev_changed');
     $this->installEntitySchema('search_api_task');
 
