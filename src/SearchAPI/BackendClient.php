@@ -222,9 +222,15 @@ class BackendClient implements BackendClientInterface {
    */
   public function updateIndex(IndexInterface $index): void {
     if ($this->indexExists($index)) {
-      $index->clear();
+      $result = $this->indexNeedsClearing($index);
+      if ($result) {
+        $index->clear();
+      }
       $this->updateSettings($index);
       $this->updateFieldMapping($index);
+      if (!$result) {
+        $index->reindex();
+      }
     }
     else {
       $this->addIndex($index);
@@ -345,6 +351,71 @@ class BackendClient implements BackendClientInterface {
     finally {
       $this->client->indices()->open($index_param);
     }
+  }
+
+  /**
+   * Determine whether the index needs clearing.
+   *
+   * OpenSearch does not allow changing existing field
+   * mappings with data but does allow adding new fields.
+   * OpenSearch has dynamic mappings which means it will automatically
+   * add types to fields based on the indexed data if no mapping
+   * is explicitly provided. It will also override the mapping
+   * if it is wrong, e.g. if you provide a string type but
+   * the indexed data for the field is a float it will override the
+   * mapping. In order to make sure the index is not cleared for minor
+   * changes It's important to make sure the types for fields are correct
+   * and that any custom fields are explicitly mapped.
+   */
+  private function indexNeedsClearing(IndexInterface $index): bool {
+    $openSearchMapping = $this->client->indices()->getMapping([
+      'index' => $this->getIndexId($index),
+    ]);
+    $drupalMapping = $this->fieldParamsBuilder->mapFieldParams($this->getIndexId($index), $index);
+
+    // If mappings have yet to be set no need to clear.
+    if (!isset($openSearchMapping[$this->getIndexId($index)]['mappings']['properties'])) {
+      return FALSE;
+    }
+    // Recursively check for differences in the mappings between the
+    // $openSearchMapping and $drupalMapping arrays. Before comparing,
+    // convert $drupalMapping to a json format returned as an
+    // associative array, so it is in the same format as the openSearchMapping.
+    // For example the putMappings method on the OS client expects an empty
+    // object but getMapping returns an empty array. Ensure float values are
+    // preserved as json_encode doesn't preserve them by default.
+    return $this->mappingsHaveDifferences(
+      $openSearchMapping[$this->getIndexId($index)]['mappings']['properties'],
+      json_decode(
+        json_encode($drupalMapping['body']['properties'], JSON_PRESERVE_ZERO_FRACTION),
+        TRUE
+      )
+    );
+  }
+
+  /**
+   * Recursively diff an associative array to find differences.
+   *
+   * If any difference is found bail early.
+   */
+  private function mappingsHaveDifferences(array $array1, array $array2): bool {
+    foreach ($array1 as $key => $value) {
+      if (is_array($value)) {
+        if (!isset($array2[$key]) || !is_array($array2[$key])) {
+          return TRUE;
+        }
+        else {
+          $newDiff = $this->mappingsHaveDifferences($value, $array2[$key]);
+          if (!empty($newDiff)) {
+            return TRUE;
+          }
+        }
+      }
+      elseif (!array_key_exists($key, $array2) || $array2[$key] !== $value) {
+        return TRUE;
+      }
+    }
+    return FALSE;
   }
 
 }

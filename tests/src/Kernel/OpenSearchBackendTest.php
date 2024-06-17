@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api_opensearch\Kernel;
 
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch_test\EventSubscriber\OpenSearchEventSubscribers;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\Tests\search_api\Kernel\BackendTestBase;
+use OpenSearch\Client;
 
 /**
  * Tests the end-to-end functionality of the backend.
@@ -40,6 +43,11 @@ class OpenSearchBackendTest extends BackendTestBase {
   protected $indexId = 'test_opensearch_index';
 
   /**
+   * The index prefix.
+   */
+  protected string $prefix = 'test_';
+
+  /**
    * {@inheritdoc}
    */
   public function setUp(): void {
@@ -66,6 +74,129 @@ class OpenSearchBackendTest extends BackendTestBase {
     $this->indexItems($this->indexId);
     $this->refreshIndices();
     $this->searchSuccess();
+  }
+
+  /**
+   * Tests making changes to fields on the index.
+   *
+   * Adding a new field should not clear the index
+   * but changing an existing field mapping should.
+   */
+  public function testUpdatingIndex(): void {
+    $server = Server::load($this->serverId);
+    /** @var \Drupal\search_api_opensearch\Plugin\search_api\backend\OpenSearchBackend $backend */
+    $backend = $server->getBackend();
+    $osClient = $backend->getClient();
+    $this->recreateIndex();
+    $this->insertExampleContent();
+    $this->indexItems($this->indexId);
+    $this->refreshIndices();
+
+    // Check that all our items are indexed both
+    // by tracker and on server.
+    $index = Index::load($this->indexId);
+    $tracker = $index->getTrackerInstance();
+    $this->assertEquals(5, $tracker->getIndexedItemsCount());
+    $result = $this->queryAllResults($osClient);
+    $this->assertEquals(5, $result['hits']['total']['value']);
+
+    // Add a new field to the index.
+    FieldStorageConfig::create([
+      'field_name' => 'new_field',
+      'entity_type' => 'entity_test_mulrev_changed',
+      'type' => 'string',
+    ])->save();
+    FieldConfig::create([
+      'entity_type' => 'entity_test_mulrev_changed',
+      'field_name' => 'new_field',
+      'bundle' => 'item',
+    ])->save();
+    /** @var \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper */
+    $fieldsHelper = \Drupal::getContainer()->get('search_api.fields_helper');
+    $field = $fieldsHelper->createField($index, 'new_field', [
+      'label' => 'New field',
+      'type' => 'string',
+      'property_path' => 'new_field',
+      'datasource_id' => 'entity:entity_test_mulrev_changed',
+    ]);
+    $index->addField($field);
+    $index->save();
+
+    // Now check that the tracker is reset but items remain on
+    // server.
+    $this->assertEquals(0, $tracker->getIndexedItemsCount());
+    $result = $this->queryAllResults($osClient);
+    $this->assertEquals(5, $result['hits']['total']['value']);
+
+    // Re-index the items for next test.
+    $this->indexItems($this->indexId);
+    $this->refreshIndices();
+    $this->assertEquals(5, $tracker->getIndexedItemsCount());
+    $result = $this->queryAllResults($osClient);
+    $this->assertEquals(5, $result['hits']['total']['value']);
+
+    // Changing the fields type should clear the index completely
+    // as OS doesn't allow changes to existing fields with data.
+    $field = $index->getField('new_field');
+    $field->setType('text');
+    $index->addField($field);
+    $index->save();
+    $this->assertEquals(0, $tracker->getIndexedItemsCount());
+    $result = $this->queryAllResults($osClient);
+    $this->assertEquals(0, $result['hits']['total']['value']);
+
+    // Re-index the items for next test.
+    $this->indexItems($this->indexId);
+    $this->refreshIndices();
+    $this->assertEquals(5, $tracker->getIndexedItemsCount());
+    $result = $this->queryAllResults($osClient);
+    $this->assertEquals(5, $result['hits']['total']['value']);
+
+    // Add another new field and change the first field
+    // back to its original type.
+    FieldStorageConfig::create([
+      'field_name' => 'new_field_2',
+      'entity_type' => 'entity_test_mulrev_changed',
+      'type' => 'string',
+    ])->save();
+    FieldConfig::create([
+      'entity_type' => 'entity_test_mulrev_changed',
+      'field_name' => 'new_field_2',
+      'bundle' => 'item',
+    ])->save();
+    $fieldsHelper = \Drupal::getContainer()->get('search_api.fields_helper');
+    $field = $fieldsHelper->createField($index, 'new_field_2', [
+      'label' => 'New field 2',
+      'type' => 'string',
+      'property_path' => 'new_field_2',
+      'datasource_id' => 'entity:entity_test_mulrev_changed',
+    ]);
+    $index->addField($field);
+    $existingField = $index->getField('new_field');
+    $existingField->setType('string');
+    $index->addField($existingField);
+    $index->save();
+
+    // The index should be completely cleared because we have both
+    // a new field and a changed field.
+    $this->assertEquals(0, $tracker->getIndexedItemsCount());
+    $result = $this->queryAllResults($osClient);
+    $this->assertEquals(0, $result['hits']['total']['value']);
+  }
+
+  /**
+   * Returns the OS response for all documents.
+   */
+  protected function queryAllResults(Client $client): array {
+    return $client->search([
+      'index' => $this->prefix . $this->indexId,
+      'body' => [
+        'query' => [
+          'match_all' => new \StdClass(),
+        ],
+      ],
+      'track_total_hits' => TRUE,
+    ]);
   }
 
   /**
