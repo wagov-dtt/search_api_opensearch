@@ -474,6 +474,17 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
 
   /**
    * {@inheritdoc}
+   *
+   * @todo Method overriding is to support return types in 10.x. Remove
+   * once drupal:10.x support is dropped.
+   */
+  // phpcs:ignore
+  public function __wakeup(): void {
+    parent::__wakeup();
+  }
+
+  /**
+   * {@inheritdoc}
    */
   public function supportsDataType($type) {
     if (str_starts_with($type, 'search_api_opensearch_')) {
