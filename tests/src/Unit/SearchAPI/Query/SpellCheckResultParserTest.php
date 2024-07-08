@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
 use Drupal\search_api\Query\QueryInterface;
@@ -20,7 +22,7 @@ class SpellCheckResultParserTest extends UnitTestCase {
   /**
    * @covers ::parseSpellCheckResult
    */
-  public function testParseSpellCheckResult() {
+  public function testParseSpellCheckResult(): void {
     $parser = new SpellCheckResultParser();
 
     $query = $this->prophesize(QueryInterface::class);
@@ -70,7 +72,29 @@ class SpellCheckResultParserTest extends UnitTestCase {
       ],
     ];
 
-    $this->assertEquals($expected, $parser->parseSpellCheckResult($query->reveal(), $response));
+    $result = $parser->parseSpellCheckResult(
+      $query->reveal(),
+      $response
+    );
+    $this->assertEquals($expected, $result);
+
+    // Check when count is not specified.
+    $query->getOption('search_api_spellcheck')->willReturn([
+      'keys' => ['keys1', 'keys2'],
+    ]);
+
+    $expected = [
+      'cyclong' => [
+        'cyclone',
+        'cycling',
+      ],
+    ];
+
+    $result = $parser->parseSpellCheckResult(
+      $query->reveal(),
+      $response
+    );
+    $this->assertEquals($expected, $result);
   }
 
 }
