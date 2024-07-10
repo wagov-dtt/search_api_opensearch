@@ -368,9 +368,15 @@ class BackendClient implements BackendClientInterface {
    * and that any custom fields are explicitly mapped.
    */
   private function indexNeedsClearing(IndexInterface $index): bool {
-    $openSearchMapping = $this->client->indices()->getMapping([
-      'index' => $this->getIndexId($index),
-    ]);
+    try {
+      $openSearchMapping = $this->client->indices()->getMapping([
+        'index' => $this->getIndexId($index),
+      ]);
+    }
+    catch (OpenSearchException) {
+      // If we can't get mappings for some reason, then return early.
+      return TRUE;
+    }
     $drupalMapping = $this->fieldParamsBuilder->mapFieldParams($this->getIndexId($index), $index);
 
     // If mappings have yet to be set no need to clear.
