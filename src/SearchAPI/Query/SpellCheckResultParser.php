@@ -25,7 +25,7 @@ class SpellCheckResultParser {
       return [];
     }
     $result = [];
-    $max_count = $query->getOption('search_api_spellcheck')['count'];
+    $max_count = $query->getOption('search_api_spellcheck')['count'] ?? NULL;
     foreach ($this->flattenSuggestions($response['suggest']) as $key => $suggestions) {
 
       // Now the suggestions are in one list, we can sort them all.
