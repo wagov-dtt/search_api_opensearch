@@ -3,6 +3,8 @@ name: 'Search API OpenSearch Test'
 description: 'Search API OpenSearch test module'
 package: 'Search'
 dependencies:
-  - drupal:search_api_test
-core_version_requirement: ^9 || ^10
+  - search_api_opensearch:search_api_opensearch
+  - search_api:search_api_test
+  - search_api:search_api_test_example_content
+core_version_requirement: ^9 || ^10 || ^11
 hidden: true
