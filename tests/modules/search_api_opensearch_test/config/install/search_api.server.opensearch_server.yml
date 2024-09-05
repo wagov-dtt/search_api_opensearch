@@ -2,7 +2,7 @@ langcode: en
 status: true
 dependencies:
   module:
-    - opensearch
+    - search_api_opensearch
 id: opensearch_server
 name: opensearch_server
 description: 'Local test server'

@@ -149,11 +149,15 @@ class BackendClient implements BackendClientInterface {
     $params = [
       'index' => $indexId,
     ];
-
-    // Check index exists.
-    if (!$this->client->indices()->exists($params)) {
-      $this->logger->warning('Index "%index" does not exist.', ["%index" => $indexId]);
-      return $resultSet;
+    try {
+      // Check index exists.
+      if (!$this->client->indices()->exists($params)) {
+        $this->logger->warning('Index "%index" does not exist.', ["%index" => $indexId]);
+        return $resultSet;
+      }
+    }
+    catch (\Exception $e) {
+      throw new SearchApiException(sprintf('Error: %s', $e->getMessage()), 0, $e);
     }
 
     // Build OpenSearch query.
