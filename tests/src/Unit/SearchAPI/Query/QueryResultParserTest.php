@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Drupal\Tests\UnitTestCase;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Item\Item;
@@ -13,7 +14,6 @@ use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckResultParser;
-use Drupal\Tests\UnitTestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 

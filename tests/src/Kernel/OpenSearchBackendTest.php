@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api_opensearch\Kernel;
 
+use Drupal\Tests\search_api\Functional\ExampleContentTrait;
+use Drupal\Tests\search_api\Kernel\BackendTestBase;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch_test\EventSubscriber\OpenSearchEventSubscribers;
-use Drupal\Tests\search_api\Functional\ExampleContentTrait;
-use Drupal\Tests\search_api\Kernel\BackendTestBase;
 use OpenSearch\Client;
 
 /**

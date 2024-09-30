@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Drupal\Tests\UnitTestCase;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\Plugin\search_api\backend\OpenSearchBackend;
 use Drupal\search_api_opensearch\SearchAPI\Query\SearchParamBuilder;
-use Drupal\Tests\UnitTestCase;
 use MakinaCorpus\Lucene\Query;
 use Prophecy\PhpUnit\ProphecyTrait;
 

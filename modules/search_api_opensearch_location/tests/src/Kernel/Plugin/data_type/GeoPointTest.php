@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api_opensearch_location\Kernel\Plugin\data_type;
 
-use Drupal\geofield\GeoPHP\GeoPHPInterface;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\geofield\GeoPHP\GeoPHPInterface;
 use Drupal\search_api_opensearch_location\Plugin\search_api\data_type\GeoPointDataType;
 use Prophecy\PhpUnit\ProphecyTrait;
 

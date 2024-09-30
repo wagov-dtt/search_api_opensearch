@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Drupal\Tests\search_api_opensearch\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\search_api\Utility\Utility;
 use Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder;
-use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 
 /**
  * Tests the more like this param builder.
