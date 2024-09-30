@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Drupal\Tests\UnitTestCase;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\FieldInterface;
 use Drupal\search_api\Query\ConditionGroupInterface;
@@ -17,7 +18,6 @@ use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QuerySortBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\SearchParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckBuilder;
-use Drupal\Tests\UnitTestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Log\NullLogger;

@@ -2,9 +2,9 @@
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Drupal\Tests\UnitTestCase;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckBuilder;
-use Drupal\Tests\UnitTestCase;
 
 /**
  * Tests the spell check builder.
