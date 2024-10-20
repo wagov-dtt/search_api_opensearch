@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
 use Drupal\Tests\UnitTestCase;
+use Drupal\search_api\IndexInterface;
+use Drupal\search_api\Item\FieldInterface;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -38,7 +40,27 @@ class FacetResultParserTest extends UnitTestCase {
           'field' => 'field1',
           'operator' => 'or',
         ],
+        'facet3' => [
+          'field' => 'field3',
+          'operator' => 'and',
+        ],
       ]);
+
+    $index = $this->prophesize(IndexInterface::class);
+    $query->getIndex()->willReturn($index);
+
+    $field1 = $this->prophesize(FieldInterface::class);
+    $field1->getType()->willReturn('string');
+    $field2 = $this->prophesize(FieldInterface::class);
+    $field2->getType()->willReturn('string');
+    $field3 = $this->prophesize(FieldInterface::class);
+    $field3->getType()->willReturn('date');
+
+    $index->getFields()->willReturn([
+      'facet1' => $field1,
+      'facet2' => $field2,
+      'facet3' => $field3,
+    ]);
 
     $response = [
       'aggregations' => [
@@ -66,6 +88,22 @@ class FacetResultParserTest extends UnitTestCase {
             ],
           ],
         ],
+        'facet3' => [
+          'doc_count_error_upper_bound' => 0,
+          'sum_other_doc_count' => 0,
+          'buckets' => [
+            [
+              'key' => 1704974400000,
+              'key_as_string' => '2024-01-11T12:00:00.000Z',
+              'doc_count' => 3,
+            ],
+            [
+              'key' => 1706184000000,
+              'key_as_string' => '2024-01-25T12:00:00.000Z',
+              'doc_count' => 2,
+            ],
+          ],
+        ],
       ],
     ];
 
@@ -88,10 +126,19 @@ class FacetResultParserTest extends UnitTestCase {
           'filter' => '"whizz"',
         ],
       ],
+      'facet3' => [
+        [
+          'count' => 3,
+          'filter' => '"1704974400"',
+        ],
+        [
+          'count' => 2,
+          'filter' => '"1706184000"',
+        ],
+      ],
     ];
     $this->assertNotEmpty($facetData);
     $this->assertEquals($expected, $facetData);
-
   }
 
 }

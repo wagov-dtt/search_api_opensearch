@@ -35,20 +35,15 @@ class FacetResultParser {
   public function parseFacetResult(QueryInterface $query, array $response): array {
     $facetData = [];
     $facets = $query->getOption('search_api_facets', []);
+    $indexFields = $query->getIndex()->getFields();
 
     foreach ($facets as $facet_id => $facet) {
-      $terms = [];
+      $type = $indexFields[$facet_id]->getType();
 
       // Handle 'and' operator.
       if ($facet['operator'] === 'and') {
         $buckets = $response['aggregations'][$facet_id]['buckets'];
-        array_walk($buckets, function ($value) use (&$terms) {
-          $terms[] = [
-            'count' => $value['doc_count'],
-            'filter' => '"' . $value['key'] . '"',
-          ];
-        });
-        $facetData[$facet_id] = $terms;
+        $facetData[$facet_id] = $this->getFacetValues($buckets, $type);
         continue;
       }
       if ($facet['operator'] === 'or') {
@@ -57,19 +52,37 @@ class FacetResultParser {
           continue;
         }
         $buckets = $response['aggregations'][$facet_id . '_global'][$facet_id]['buckets'];
-        array_walk($buckets, function ($value) use (&$terms) {
-          $terms[] = [
-            'count' => $value['doc_count'],
-            'filter' => '"' . $value['key'] . '"',
-          ];
-        });
-        $facetData[$facet_id] = $terms;
+        $facetData[$facet_id] = $this->getFacetValues($buckets, $type);
         continue;
       }
-
       $this->logger->warning("Invalid operator: %operator", ['%operator' => $facet['operator']]);
     }
+
     return $facetData;
+  }
+
+  /**
+   * Transform the aggregation response into an array of values for Facets.
+   */
+  protected function getFacetValues(array $buckets, string $type): array {
+    $terms = [];
+    foreach ($buckets as $bucket) {
+      if ($type === 'date') {
+        // key_as_string is an ISO 8601 date with millisecond precision.
+        // EG: 2016-03-04T12:00:00.000Z.
+        $datetime = new \DateTimeImmutable($bucket['key_as_string']);
+        $filter = $datetime->getTimestamp();
+      }
+      else {
+        $filter = $bucket['key'];
+      }
+
+      $terms[] = [
+        'count' => $bucket['doc_count'],
+        'filter' => '"' . $filter . '"',
+      ];
+    }
+    return $terms;
   }
 
 }
