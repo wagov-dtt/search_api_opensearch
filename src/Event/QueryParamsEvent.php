@@ -16,7 +16,7 @@ class QueryParamsEvent extends BaseParamsEvent {
    *   The index name.
    * @param array $params
    *   The params.
-   * @param Drupal\search_api\Query\QueryInterface $query
+   * @param \Drupal\search_api\Query\QueryInterface $query
    *   Query object.
    */
   public function __construct(
