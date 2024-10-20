@@ -9,20 +9,10 @@ use Drupal\search_api\Query\QueryInterface;
  */
 class QueryParamsEvent extends BaseParamsEvent {
 
-  /**
-   * QueryParamsEvent constructor.
-   *
-   * @param string $indexName
-   *   The index name.
-   * @param array $params
-   *   The params.
-   * @param \Drupal\search_api\Query\QueryInterface $query
-   *   Query object.
-   */
   public function __construct(
     string $indexName,
     array $params,
-    protected QueryInterface $query,
+    protected readonly QueryInterface $query,
   ) {
     parent::__construct($indexName, $params);
   }
