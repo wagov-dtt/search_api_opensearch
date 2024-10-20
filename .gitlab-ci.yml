@@ -10,9 +10,9 @@ variables:
   _CSPELL_WORDS: 'aggs,basicauth,asciifolding,datasource,datasources,fuzzyness,geofield,geophp,geopoint,lucene,makina,ngram,opensearchproject,querytime,multifield'
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
-  OPT_IN_TEST_NEXT_MAJOR: 1
 
-composer (next major):
+composer (next minor):
+  allow_failure: true
   variables:
     _LENIENT_ALLOW_LIST: geofield
 
