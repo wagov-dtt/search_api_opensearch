@@ -98,7 +98,6 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
     // We only support one host.
     return ClientBuilder::create()
       ->setHosts([$this->configuration['url']])
-      ->setSSLVerification((bool) $this->configuration['ssl_verification'])
       ->setLogger($this->logger)
       ->build();
   }
@@ -109,7 +108,6 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
   public function defaultConfiguration(): array {
     return [
       'url' => '',
-      'ssl_verification' => TRUE,
     ];
   }
 
@@ -123,13 +121,6 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
       '#description' => $this->t('The URL of your OpenSearch server, e.g. <code>http://127.0.0.1:9200</code> or <code>https://www.example.com:443</code>. The port defaults to <code>9200</code> if not specified. <strong>Do not include a trailing slash.</strong>'),
       '#default_value' => $this->configuration['url'] ?? '',
       '#required' => TRUE,
-    ];
-
-    $form['ssl_verification'] = [
-      '#type' => 'checkbox',
-      '#title' => $this->t('SSL Verification'),
-      '#description' => $this->t('Whether to verify the SSL certificate of the OpenSearch server. This should be enabled in production environments.'),
-      '#default_value' => $this->configuration['ssl_verification'] ?? '',
     ];
     return $form;
   }
@@ -149,7 +140,6 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
    */
   public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
     $this->configuration['url'] = trim($form_state->getValue('url'), '/ ');
-    $this->configuration['ssl_verification'] = (bool) $form_state->getValue('ssl_verification');
   }
 
 }
