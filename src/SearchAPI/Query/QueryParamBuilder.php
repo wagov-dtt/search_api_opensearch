@@ -166,7 +166,8 @@ class QueryParamBuilder {
     $query->setOption('OpenSearchParams', $params);
 
     // Allow modification of search params via an event.
-    $event = new QueryParamsEvent($indexId, $params);
+    $event = new QueryParamsEvent($indexId, $params, $query);
+
     $this->eventDispatcher->dispatch($event);
 
     return $event->getParams();
