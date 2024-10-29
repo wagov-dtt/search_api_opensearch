@@ -21,11 +21,12 @@ class BasicAuthConnector extends StandardConnector {
    * {@inheritdoc}
    */
   public function getClient(): Client {
+    $configuration = $this->getConfiguration();
     // We only support one host.
     return ClientBuilder::create()
-      ->setHosts([$this->configuration['url']])
-      ->setBasicAuthentication($this->configuration['username'], $this->configuration['password'])
-      ->setSSLVerification((bool) $this->configuration['ssl_verification'])
+      ->setHosts([$configuration['url']])
+      ->setBasicAuthentication($configuration['username'], $configuration['password'])
+      ->setSSLVerification((bool) $configuration['ssl_verification'])
       ->setLogger($this->logger)
       ->build();
   }
@@ -45,10 +46,11 @@ class BasicAuthConnector extends StandardConnector {
    */
   public function buildConfigurationForm(array $form, FormStateInterface $form_state): array {
     $form = parent::buildConfigurationForm($form, $form_state);
+    $configuration = $this->getConfiguration();
     $form['username'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Username'),
-      '#default_value' => $this->configuration['username'] ?? '',
+      '#default_value' => $configuration['username'] ?? '',
       '#required' => TRUE,
     ];
 
@@ -58,7 +60,7 @@ class BasicAuthConnector extends StandardConnector {
       '#description' => $this->t('If this field is left blank and the HTTP username is filled out, the current password will not be changed.'),
     ];
 
-    $form_state->set('previous_password', $this->configuration['password']);
+    $form_state->set('previous_password', $configuration['password']);
 
     return $form;
   }
