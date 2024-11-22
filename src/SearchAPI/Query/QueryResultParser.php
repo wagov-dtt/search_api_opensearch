@@ -31,8 +31,6 @@ class QueryResultParser {
   /**
    * Parse a OpenSearch response into a ResultSetInterface.
    *
-   * @todo Add excerpt handling.
-   *
    * @param \Drupal\search_api\Query\QueryInterface $query
    *   Search API query.
    * @param array $response
@@ -63,6 +61,13 @@ class QueryResultParser {
           $field = $this->fieldsHelper->createField($index, $id, ['property_path' => $id]);
           $field->setValues($values);
           $result_item->setField($id, $field);
+        }
+
+        // If we see that OpenSearch highlighted matching excerpts in the search
+        // results, then store those matches in the result set so that
+        // OpenSearchHighlighter can process them.
+        if (isset($result['highlight'])) {
+          $result_item->setExtraData('highlight', $result['highlight']);
         }
 
         $results->addResultItem($result_item);

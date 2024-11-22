@@ -85,6 +85,8 @@ class QueryParamBuilderTest extends UnitTestCase {
       ->willReturn(NULL);
     $query->getOption('search_api_spellcheck')
       ->willReturn(NULL);
+    $query->getOption('highlight')
+      ->willReturn(NULL);
     $query->getLanguages()
       ->willReturn(NULL);
     $query->getIndex()

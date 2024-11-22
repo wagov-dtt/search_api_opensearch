@@ -161,6 +161,11 @@ class QueryParamBuilder {
       }
     }
 
+    // Add highlighting configuration, if configured.
+    if (!empty($query->getOption('highlight'))) {
+      $body['highlight'] = $query->getOption('highlight');
+    }
+
     $params['body'] = $body;
     // Preserve the options for further manipulation if necessary.
     $query->setOption('OpenSearchParams', $params);
