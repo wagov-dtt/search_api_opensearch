@@ -4,10 +4,10 @@ namespace Drupal\Tests\search_api_opensearch\Kernel\Plugin\processor;
 
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\KernelTests\KernelTestBase;
-use Drupal\search_api_opensearch\Plugin\search_api\processor\OpenSearchHighlighter;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Query\Query;
+use Drupal\search_api_opensearch\Plugin\search_api\processor\OpenSearchHighlighter;
 
 /**
  * Tests how the OpenSearch Highlight processor builds highlight queries.

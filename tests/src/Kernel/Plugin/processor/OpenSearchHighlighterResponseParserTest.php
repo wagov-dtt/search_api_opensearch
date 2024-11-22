@@ -4,10 +4,10 @@ namespace Drupal\Tests\search_api_opensearch\Kernel\Plugin\processor;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\TestTools\Random;
-use Drupal\search_api_opensearch\Plugin\search_api\processor\OpenSearchHighlighter;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\ItemInterface;
 use Drupal\search_api\Query\Query;
+use Drupal\search_api_opensearch\Plugin\search_api\processor\OpenSearchHighlighter;
 use Prophecy\PhpUnit\ProphecyTrait;
 
 /**

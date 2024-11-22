@@ -256,8 +256,8 @@ class OpenSearchHighlighter extends ProcessorPluginBase implements PluginFormInt
           // Collect all the snippets into an array for combining at the end.
           $excerptArray = [];
 
-          // Loop through each field. Only use the snippets from that field if we
-          // were supposed to highlight from it.
+          // Loop through each field. Only use the snippets from that field if
+          // we were supposed to highlight from it.
           foreach ($highlightData as $fieldName => $fieldHighlights) {
             if (\in_array($fieldName, $highlightingFields)) {
               foreach ($fieldHighlights as $highlight) {
@@ -289,7 +289,7 @@ class OpenSearchHighlighter extends ProcessorPluginBase implements PluginFormInt
   /**
    * {@inheritdoc}
    */
-  public function requiresReindexing(array $old_settings = NULL, array $new_settings = NULL) {
+  public function requiresReindexing(?array $old_settings = NULL, ?array $new_settings = NULL) {
     return FALSE;
   }
 
