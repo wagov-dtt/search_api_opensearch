@@ -76,6 +76,7 @@ class OpenSearchHighlighterConfigFormTest extends SearchApiBrowserTestBase {
           'connector' => 'standard',
           'connector_config' => [
             'url' => 'http://opensearch:9200',
+            'ssl_verification' => FALSE,
           ],
           'advanced' => [
             'fuzziness' => 'auto',
