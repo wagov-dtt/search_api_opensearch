@@ -70,7 +70,17 @@ class SearchParamBuilder {
       return $params;
     }
 
+    $query = [
+      'query' => (string) $luceneQuery,
+      'fields' => $queryFields,
+    ];
+
     $processors = $index->getProcessors();
+
+    if ($processors === NULL) {
+      $params['query_string'] = $query;
+      return $params;
+    }
 
     $typeBoostProcessor = array_filter($processors, function (ProcessorInterface $processor) {
       return $processor->getPluginId() === 'type_boost';
@@ -78,19 +88,13 @@ class SearchParamBuilder {
 
     if (count($typeBoostProcessor) === 0) {
       // Do a normal query.
-      $params['query_string'] = [
-        'query' => (string) $luceneQuery,
-        'fields' => $queryFields,
-      ];
+      $params['query_string'] = $query;
     }
     else {
       // Do a rank feature query.
       $params['bool'] = [];
       $params['bool']['must'] = [
-        'query_string' => [
-          'query' => (string) $luceneQuery,
-          'fields' => $queryFields,
-        ],
+        'query_string' => $query,
       ];
       $params['bool']['should'] = [
         'rank_feature' => [
