@@ -66,7 +66,7 @@ class SearchParamBuilder {
 
     $params = [];
 
-    if ($luceneQuery->isEmpty()){
+    if ($luceneQuery->isEmpty()) {
       return $params;
     }
 
@@ -77,13 +77,14 @@ class SearchParamBuilder {
     });
 
     if (count($typeBoostProcessor) === 0) {
-      // Do a normal query
+      // Do a normal query.
       $params['query_string'] = [
         'query' => (string) $luceneQuery,
-        'fields' => $queryFields
+        'fields' => $queryFields,
       ];
-    } else {
-      // Do a rank feature query
+    }
+    else {
+      // Do a rank feature query.
       $params['bool'] = [];
       $params['bool']['must'] = [
         'query_string' => [
