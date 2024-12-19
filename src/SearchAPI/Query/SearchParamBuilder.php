@@ -70,7 +70,7 @@ class SearchParamBuilder {
       return $params;
     }
 
-    $processors = $query->getIndex()->getProcessors();
+    $processors = $index->getProcessors();
 
     $typeBoostProcessor = array_filter($processors, function (ProcessorInterface $processor) {
       return $processor->getPluginId() === 'type_boost';
