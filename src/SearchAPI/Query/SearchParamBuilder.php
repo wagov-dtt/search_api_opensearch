@@ -100,7 +100,6 @@ class SearchParamBuilder {
           'field' => 'search_api_boost',
         ],
       ];
-
     }
 
     return $params;

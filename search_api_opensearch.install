@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Search API OpenSearch.
+ */
+
+use Drupal\search_api_opensearch\Plugin\OpenSearch\Connector\StandardConnector;
+
+/**
+ * Set default value of ssl_verification option.
+ */
+function search_api_opensearch_update_9201() {
+  $search_api_servers = \Drupal::entityTypeManager()->getStorage('search_api_server')->loadMultiple();
+  foreach ($search_api_servers as $search_api_server) {
+    $connector = $search_api_server->getBackend()->getConnector();
+    if ($connector instanceof StandardConnector) {
+      $backend_config = $search_api_server->getBackendConfig();
+      $backend_config['connector_config']['ssl_verification'] = TRUE;
+      $search_api_server->set('backend_config', $backend_config);
+      $search_api_server->save();
+    }
+  }
+}
