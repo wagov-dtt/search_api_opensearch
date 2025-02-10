@@ -186,6 +186,13 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       ]),
       '#default_value' => implode(\PHP_EOL, (array) $this->configuration['advanced']['synonyms'] ?? []),
     ];
+    $form['advanced']['max_ngram_diff'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Max ngram diff'),
+      '#description' => $this->t('The maximum allowed difference between min_gram and max_gram for ngram tokenizers.'),
+      '#default_value' => $this->configuration['advanced']['max_ngram_diff'] ?? 1,
+      '#min' => 1,
+    ];
 
     return $form;
   }

@@ -5,6 +5,7 @@
  * Install, update and uninstall functions for the Search API OpenSearch.
  */
 
+use Drupal\search_api\Entity\Server;
 use Drupal\search_api_opensearch\Plugin\OpenSearch\Connector\StandardConnector;
 
 /**
@@ -19,6 +20,24 @@ function search_api_opensearch_update_9201() {
       $backend_config['connector_config']['ssl_verification'] = TRUE;
       $search_api_server->set('backend_config', $backend_config);
       $search_api_server->save();
+    }
+  }
+}
+
+/**
+ * Update module configuration and and populate values for new settings.
+ */
+function search_api_opensearch_update_10201(&$sandbox) {
+  $servers = Server::loadMultiple();
+  foreach ($servers as $server) {
+    if ($server->getBackend()->getPluginId() === 'opensearch') {
+      $backend_config = $server->getBackendConfig();
+      if (!isset($backend_config['advanced']['max_ngram_diff'])) {
+        // Set a default value for max_ngram_diff.
+        $backend_config['advanced']['max_ngram_diff'] = 1;
+        $server->setBackendConfig($backend_config);
+        $server->save();
+      }
     }
   }
 }

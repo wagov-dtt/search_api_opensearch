@@ -332,6 +332,8 @@ class BackendClient implements BackendClientInterface {
 
     $backendConfig = $index_param->getServerInstance()->getBackendConfig();
 
+    $settings['max_ngram_diff'] = $backendConfig['advanced']['max_ngram_diff'] ?? 1;
+
     $event = new AlterSettingsEvent($settings, $backendConfig);
     $this->eventDispatcher->dispatch($event);
     $settings = $event->getSettings();
@@ -340,6 +342,7 @@ class BackendClient implements BackendClientInterface {
       // Nothing to push.
       return;
     }
+
     try {
       $index_param = [
         'index' => $indexId,
