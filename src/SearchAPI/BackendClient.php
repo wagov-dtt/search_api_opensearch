@@ -18,6 +18,8 @@ use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use OpenSearch\Client;
 use OpenSearch\Common\Exceptions\OpenSearchException;
+use OpenSearch\Exception\OpenSearchExceptionInterface;
+use Psr\Http\Client\NetworkExceptionInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -156,8 +158,8 @@ class BackendClient implements BackendClientInterface {
         return $resultSet;
       }
     }
-    catch (\Exception $e) {
-      throw new SearchApiException(sprintf('Error: %s', $e->getMessage()), 0, $e);
+    catch (NetworkExceptionInterface $e) {
+      throw new SearchApiException(sprintf('Network error: %s', $e->getMessage()), 0, $e);
     }
 
     // Build OpenSearch query.
@@ -175,7 +177,7 @@ class BackendClient implements BackendClientInterface {
 
       return $resultSet;
     }
-    catch (OpenSearchException $e) {
+    catch (OpenSearchExceptionInterface $e) {
       throw new SearchApiException(sprintf('Error querying index %s', $indexId), 0, $e);
     }
   }

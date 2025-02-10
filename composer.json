@@ -7,7 +7,7 @@
         "php": "^8",
         "drupal/search_api": "^1.34",
         "makinacorpus/php-lucene": "^1.1",
-        "opensearch-project/opensearch-php": "^2.0"
+        "opensearch-project/opensearch-php": "^2.4"
     },
     "suggest": {
         "drupal/geofield": "Required when using search_api_opensearch_location.",
@@ -16,5 +16,8 @@
     "require-dev": {
         "drupal/geofield": "^1.46",
         "aws/aws-sdk-php": "^3.0"
+    },
+    "replace": {
+        "ezimuel/ringphp": "*"
     }
 }
