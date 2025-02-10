@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Installation hooks for search_api_opensearch module.
+ */
+
+use Drupal\search_api\Entity\Server;
+
+/**
+ * Update module configuration and and populate values for new settings.
+ */
+function search_api_opensearch_update_10201(&$sandbox) {
+  $servers = Server::loadMultiple();
+  foreach ($servers as $server) {
+    if ($server->getBackend()->getPluginId() === 'opensearch') {
+      $backend_config = $server->getBackendConfig();
+      if (!isset($backend_config['advanced']['max_ngram_diff'])) {
+        // Set a default value for max_ngram_diff.
+        $backend_config['advanced']['max_ngram_diff'] = 1;
+        $server->setBackendConfig($backend_config);
+        $server->save();
+      }
+    }
+  }
+}
