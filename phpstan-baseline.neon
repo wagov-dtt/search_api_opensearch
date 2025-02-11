@@ -2,30 +2,6 @@ parameters:
 	ignoreErrors:
 		-
 			message: """
-				#^Call to method create\\(\\) of deprecated class OpenSearch\\\\ClientBuilder\\:
-				in 2\\.4\\.0 and will be removed in 3\\.0\\.0\\.$#
-			"""
-			count: 1
-			path: modules/search_api_aws_signature_connector/src/Plugin/OpenSearch/Connector/AwsSignatureConnector.php
-
-		-
-			message: """
-				#^Call to method create\\(\\) of deprecated class OpenSearch\\\\ClientBuilder\\:
-				in 2\\.4\\.0 and will be removed in 3\\.0\\.0\\.$#
-			"""
-			count: 1
-			path: src/Plugin/OpenSearch/Connector/BasicAuthConnector.php
-
-		-
-			message: """
-				#^Call to method create\\(\\) of deprecated class OpenSearch\\\\ClientBuilder\\:
-				in 2\\.4\\.0 and will be removed in 3\\.0\\.0\\.$#
-			"""
-			count: 1
-			path: src/Plugin/OpenSearch/Connector/StandardConnector.php
-
-		-
-			message: """
 				#^Call to deprecated method calculatePluginDependencies\\(\\) of class Drupal\\\\search_api_opensearch\\\\Plugin\\\\search_api\\\\backend\\\\OpenSearchBackend\\:
 				in search_api\\:8\\.x\\-1\\.16 and is removed from search_api\\:2\\.0\\.0\\.
 				  Add \\\\Drupal\\\\Core\\\\Plugin\\\\PluginDependencyTrait manually for your class if

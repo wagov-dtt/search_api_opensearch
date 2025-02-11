@@ -7,8 +7,13 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
 use Drupal\search_api_opensearch\Connector\OpenSearchConnectorInterface;
+use Drupal\search_api_opensearch\Event\ClientOptionsEvent;
 use OpenSearch\Client;
-use OpenSearch\ClientBuilder;
+use OpenSearch\EndpointFactory;
+use OpenSearch\HttpClient\HttpClientFactoryInterface;
+use OpenSearch\RequestFactoryInterface;
+use OpenSearch\TransportFactory;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -23,23 +28,14 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class StandardConnector extends PluginBase implements OpenSearchConnectorInterface, ContainerFactoryPluginInterface {
 
-  /**
-   * Constructs a new StandardConnector.
-   *
-   * @param array $configuration
-   *   A configuration array containing information about the plugin instance.
-   * @param string $plugin_id
-   *   The plugin_id for the plugin instance.
-   * @param mixed $plugin_definition
-   *   The plugin implementation definition.
-   * @param \Psr\Log\LoggerInterface $logger
-   *   The logger.
-   */
   public function __construct(
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    protected LoggerInterface $logger,
+    protected readonly LoggerInterface $logger,
+    protected readonly HttpClientFactoryInterface $httpClientFactory,
+    protected readonly RequestFactoryInterface $requestFactory,
+    protected readonly EventDispatcherInterface $eventDispatcher,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -52,7 +48,10 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
       $configuration,
       $plugin_id,
       $plugin_definition,
-      $container->get('logger.channel.search_api_opensearch_client')
+      $container->get('logger.channel.search_api_opensearch_client'),
+      $container->get(HttpClientFactoryInterface::class),
+      $container->get(RequestFactoryInterface::class),
+      $container->get(EventDispatcherInterface::class),
     );
   }
 
@@ -95,12 +94,11 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
    * {@inheritdoc}
    */
   public function getClient(): Client {
-    // We only support one host.
-    return ClientBuilder::create()
-      ->setHosts([$this->configuration['url']])
-      ->setSSLVerification((bool) $this->configuration['ssl_verification'])
-      ->setLogger($this->logger)
-      ->build();
+    $options = [
+      'base_uri' => $this->configuration['url'],
+      'verify_ssl' => (bool) $this->configuration['ssl_verification'],
+    ];
+    return $this->createClient($options);
   }
 
   /**
@@ -150,6 +148,23 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
   public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
     $this->configuration['url'] = trim($form_state->getValue('url'), '/ ');
     $this->configuration['ssl_verification'] = (bool) $form_state->getValue('ssl_verification');
+  }
+
+  /**
+   * Creates an OpenSearch client.
+   *
+   * @param array<string,mixed> $options
+   *   The HTTP client options.
+   */
+  protected function createClient(array $options): Client {
+    $event = new ClientOptionsEvent($options);
+    $this->eventDispatcher->dispatch($event);
+    $httpClient = $this->httpClientFactory->create($options);
+    $transport = (new TransportFactory())
+      ->setHttpClient($httpClient)
+      ->setRequestFactory($this->requestFactory)
+      ->create();
+    return new Client($transport, new EndpointFactory(), []);
   }
 
 }

@@ -24,7 +24,7 @@ trait OpenSearchTestTrait {
         return TRUE;
       }
     }
-    catch (NoNodesAvailableException $e) {
+    catch (NoNodesAvailableException) {
       // Ignore.
     }
     return FALSE;

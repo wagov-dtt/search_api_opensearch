@@ -1,3 +1,6 @@
+parameters:
+  max_retries: 0
+
 services:
   plugin.manager.search_api_opensearch.connector:
     class: Drupal\search_api_opensearch\Connector\ConnectorPluginManager
@@ -84,3 +87,22 @@ services:
     class: Drupal\search_api_opensearch\Event\SynonymsSubscriber
     tags:
       - { name: 'event_subscriber' }
+
+  OpenSearch\HttpClient\HttpClientFactoryInterface:
+    class: OpenSearch\HttpClient\GuzzleHttpClientFactory
+    arguments:
+      - '%max_retries%'
+      - '@logger.channel.search_api_opensearch_client'
+
+  OpenSearch\RequestFactoryInterface:
+    class: OpenSearch\RequestFactory
+    arguments:
+      - '@GuzzleHttp\Psr7\HttpFactory'
+      - '@GuzzleHttp\Psr7\HttpFactory'
+      - '@GuzzleHttp\Psr7\HttpFactory'
+      - '@OpenSearch\Serializers\SerializerInterface'
+
+  OpenSearch\Serializers\SerializerInterface:
+    class: OpenSearch\Serializers\SmartSerializer
+
+  GuzzleHttp\Psr7\HttpFactory: ~

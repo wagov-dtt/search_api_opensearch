@@ -2,12 +2,9 @@
 
 namespace Drupal\search_api_aws_signature_connector\Plugin\OpenSearch\Connector;
 
-use Aws\Credentials\CredentialProvider;
-use Aws\Credentials\Credentials;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\search_api_opensearch\Plugin\OpenSearch\Connector\StandardConnector;
 use OpenSearch\Client;
-use OpenSearch\ClientBuilder;
 
 /**
  * Provides an OpenSearch connector using AWS Signature.
@@ -15,7 +12,8 @@ use OpenSearch\ClientBuilder;
  * @OpenSearchConnector(
  *   id = "aws_signature",
  *   label = @Translation("AWS Signature"),
- *   description = @Translation("OpenSearch connector with AWS Signature.")
+ *   description = @Translation("OpenSearch connector with AWS Signature."),
+ *   depends = { "search_api_opensearch" }
  * )
  */
 class AwsSignatureConnector extends StandardConnector {
@@ -24,23 +22,14 @@ class AwsSignatureConnector extends StandardConnector {
    * {@inheritdoc}
    */
   public function getClient(): Client {
-
-    if ($this->configuration['api_key'] && $this->configuration['api_secret']) {
-      $provider = CredentialProvider::fromCredentials(
-        new Credentials($this->configuration['api_key'], $this->configuration['api_secret'])
-      );
-    }
-    else {
-      // Use the defaultProvider to get all paths in home, env, etc.
-      $provider = CredentialProvider::defaultProvider();
-    }
-
-    // We only support one host.
-    return ClientBuilder::create()
-      ->setHosts([$this->configuration['url']])
-      ->setSigV4Region($this->configuration['aws_region'])
-      ->setSigV4CredentialProvider($provider)
-      ->build();
+    $options = [
+      'base_uri' => $this->configuration['url'],
+      'verify_ssl' => (bool) $this->configuration['ssl_verification'],
+      'api_key' => $this->configuration['api_key'],
+      'api_secret' => $this->configuration['api_secret'],
+      'aws_region' => $this->configuration['aws_region'],
+    ];
+    return $this->createClient($options);
   }
 
   /**
