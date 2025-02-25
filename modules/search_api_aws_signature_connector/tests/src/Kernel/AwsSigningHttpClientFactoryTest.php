@@ -51,6 +51,7 @@ class AwsSigningHttpClientFactoryTest extends KernelTestBase {
       'api_key' => 'test',
       'api_secret' => 'test',
       'aws_region' => 'us-east-1',
+      'aws_service' => 'es',
     ]);
     $client = $connector->getClient();
     $this->assertInstanceOf(Client::class, $client);

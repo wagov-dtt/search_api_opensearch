@@ -28,6 +28,7 @@ class AwsSignatureConnector extends StandardConnector {
       'api_key' => $this->configuration['api_key'],
       'api_secret' => $this->configuration['api_secret'],
       'aws_region' => $this->configuration['aws_region'],
+      'aws_service' => $this->configuration['aws_service'],
     ];
     return $this->createClient($options);
   }
@@ -40,6 +41,7 @@ class AwsSignatureConnector extends StandardConnector {
       'api_key' => '',
       'api_secret' => '',
       'aws_region' => '',
+      'aws_service' => '',
     ];
   }
 
@@ -91,6 +93,17 @@ class AwsSignatureConnector extends StandardConnector {
       ),
     ];
 
+    $form['aws_service'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('AWS Service'),
+      '#default_value' => $this->configuration['aws_service'] ?? '',
+      '#required' => FALSE,
+      '#description' => $this->t(
+        "If you don't set this field, you must set it in your settings.php \$config['search_api.server.@machine-name']['backend_config']['connector_config']['aws_service'].",
+        ['@machine-name' => $machine_name ?: '{machine_name}']
+      ),
+    ];
+
     return $form;
   }
 
@@ -103,6 +116,7 @@ class AwsSignatureConnector extends StandardConnector {
     $this->configuration['api_key'] = trim($form_state->getValue('api_key'));
     $this->configuration['api_secret'] = trim($form_state->getValue('api_secret'));
     $this->configuration['aws_region'] = trim($form_state->getValue('aws_region'));
+    $this->configuration['aws_service'] = trim($form_state->getValue('aws_service'));
   }
 
 }
