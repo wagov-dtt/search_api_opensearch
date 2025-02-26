@@ -19,6 +19,16 @@ use OpenSearch\Client;
 class AwsSignatureConnector extends StandardConnector {
 
   /**
+   * Machine name of open search service.
+   */
+  const OPEN_SEARCH_SERVICE = 'es';
+
+  /**
+   * Machine name of open search serverless.
+   */
+  const OPEN_SEARCH_SERVERLESS = 'aoss';
+
+  /**
    * {@inheritdoc}
    */
   public function getClient(): Client {
@@ -41,7 +51,7 @@ class AwsSignatureConnector extends StandardConnector {
       'api_key' => '',
       'api_secret' => '',
       'aws_region' => '',
-      'aws_service' => '',
+      'aws_service' => self::OPEN_SEARCH_SERVICE,
     ];
   }
 
@@ -94,9 +104,13 @@ class AwsSignatureConnector extends StandardConnector {
     ];
 
     $form['aws_service'] = [
-      '#type' => 'textfield',
+      '#type' => 'select',
       '#title' => $this->t('AWS Service'),
-      '#default_value' => $this->configuration['aws_service'] ?? '',
+      '#default_value' => $this->configuration['aws_service'] ?? self::OPEN_SEARCH_SERVICE,
+      '#options' => [
+        self::OPEN_SEARCH_SERVICE => t('OpenSearch'),
+        self::OPEN_SEARCH_SERVERLESS => t('OpenSearch Serverless'),
+      ],
       '#required' => FALSE,
       '#description' => $this->t(
         "If you don't set this field, you must set it in your settings.php \$config['search_api.server.@machine-name']['backend_config']['connector_config']['aws_service'].",
