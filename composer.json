@@ -16,8 +16,5 @@
     "require-dev": {
         "drupal/geofield": "^1.46",
         "aws/aws-sdk-php": "^3.288"
-    },
-    "replace": {
-        "ezimuel/ringphp": "*"
     }
 }
