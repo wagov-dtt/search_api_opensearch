@@ -23,3 +23,21 @@ function search_api_aws_signature_connector_requirements(string $phase): array {
   }
   return [];
 }
+
+/**
+ * Update server configuration with value for server new settings.
+ */
+function search_api_aws_signature_connector_update_10201(&$sandbox) {
+  $servers = Server::loadMultiple();
+  foreach ($servers as $server) {
+    if ($server->getBackend()->getPluginId() === 'opensearch') {
+      $backend_config = $server->getBackendConfig();
+      if (!isset($backend_config['connector_config']['aws_service'])) {
+        // Set a default value for aws_service.
+        $backend_config['advanced']['aws_service'] = 'es';
+        $server->setBackendConfig($backend_config);
+        $server->save();
+      }
+    }
+  }
+}
