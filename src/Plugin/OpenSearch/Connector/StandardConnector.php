@@ -9,12 +9,8 @@ use Drupal\Core\Plugin\PluginBase;
 use Drupal\search_api_opensearch\Connector\OpenSearchConnectorInterface;
 use Drupal\search_api_opensearch\Event\ClientOptionsEvent;
 use OpenSearch\Client;
-use OpenSearch\EndpointFactory;
-use OpenSearch\HttpClient\HttpClientFactoryInterface;
-use OpenSearch\RequestFactoryInterface;
-use OpenSearch\TransportFactory;
+use OpenSearch\ClientFactoryInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -32,9 +28,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    protected readonly LoggerInterface $logger,
-    protected readonly HttpClientFactoryInterface $httpClientFactory,
-    protected readonly RequestFactoryInterface $requestFactory,
+    protected readonly ClientFactoryInterface $clientFactory,
     protected readonly EventDispatcherInterface $eventDispatcher,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
@@ -48,9 +42,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
       $configuration,
       $plugin_id,
       $plugin_definition,
-      $container->get('logger.channel.search_api_opensearch_client'),
-      $container->get(HttpClientFactoryInterface::class),
-      $container->get(RequestFactoryInterface::class),
+      $container->get(ClientFactoryInterface::class),
       $container->get(EventDispatcherInterface::class),
     );
   }
@@ -94,10 +86,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
    * {@inheritdoc}
    */
   public function getClient(): Client {
-    $options = [
-      'base_uri' => $this->configuration['url'],
-      'verify_ssl' => (bool) $this->configuration['ssl_verification'],
-    ];
+    $options = $this->getClientOptions();
     return $this->createClient($options);
   }
 
@@ -159,12 +148,21 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
   protected function createClient(array $options): Client {
     $event = new ClientOptionsEvent($options);
     $this->eventDispatcher->dispatch($event);
-    $httpClient = $this->httpClientFactory->create($options);
-    $transport = (new TransportFactory())
-      ->setHttpClient($httpClient)
-      ->setRequestFactory($this->requestFactory)
-      ->create();
-    return new Client($transport, new EndpointFactory(), []);
+    $options = $event->getOptions();
+    return $this->clientFactory->create($options);
+  }
+
+  /**
+   * Get the client options.
+   *
+   * @return array<string,mixed>
+   *   The client options.
+   */
+  protected function getClientOptions(): array {
+    return [
+      'base_uri' => $this->configuration['url'],
+      'verify_ssl' => $this->configuration['ssl_verification'],
+    ];
   }
 
 }
