@@ -3,7 +3,6 @@
 namespace Drupal\search_api_opensearch\Plugin\OpenSearch\Connector;
 
 use Drupal\Core\Form\FormStateInterface;
-use OpenSearch\Client;
 
 /**
  * Provides an OpenSearch connector with basic auth.
@@ -19,16 +18,13 @@ class BasicAuthConnector extends StandardConnector {
   /**
    * {@inheritdoc}
    */
-  public function getClient(): Client {
-    $options = [
-      'base_uri' => $this->configuration['url'],
-      'verify_ssl' => (bool) $this->configuration['ssl_verification'],
+  protected function getClientOptions(): array {
+    return parent::getClientOptions() + [
       'auth' => [
         $this->configuration['username'],
         $this->configuration['password'],
       ],
     ];
-    return $this->createClient($options);
   }
 
   /**

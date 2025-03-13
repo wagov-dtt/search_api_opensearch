@@ -5,6 +5,7 @@ services:
   plugin.manager.search_api_opensearch.connector:
     class: Drupal\search_api_opensearch\Connector\ConnectorPluginManager
     parent: default_plugin_manager
+  Drupal\search_api_opensearch\Connector\ConnectorPluginManager: '@plugin.manager.search_api_opensearch.connector'
 
   plugin.manager.search_api_opensearch.analyser:
     class: Drupal\search_api_opensearch\Analyser\AnalyserManager
@@ -88,21 +89,8 @@ services:
     tags:
       - { name: 'event_subscriber' }
 
-  OpenSearch\HttpClient\HttpClientFactoryInterface:
-    class: OpenSearch\HttpClient\GuzzleHttpClientFactory
+  OpenSearch\ClientFactoryInterface:
+    class: OpenSearch\GuzzleClientFactory
     arguments:
       - '%max_retries%'
       - '@logger.channel.search_api_opensearch_client'
-
-  OpenSearch\RequestFactoryInterface:
-    class: OpenSearch\RequestFactory
-    arguments:
-      - '@GuzzleHttp\Psr7\HttpFactory'
-      - '@GuzzleHttp\Psr7\HttpFactory'
-      - '@GuzzleHttp\Psr7\HttpFactory'
-      - '@OpenSearch\Serializers\SerializerInterface'
-
-  OpenSearch\Serializers\SerializerInterface:
-    class: OpenSearch\Serializers\SmartSerializer
-
-  GuzzleHttp\Psr7\HttpFactory: ~

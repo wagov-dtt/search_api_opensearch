@@ -4,7 +4,6 @@ namespace Drupal\search_api_aws_signature_connector\Plugin\OpenSearch\Connector;
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\search_api_opensearch\Plugin\OpenSearch\Connector\StandardConnector;
-use OpenSearch\Client;
 
 /**
  * Provides an OpenSearch connector using AWS Signature.
@@ -21,15 +20,21 @@ class AwsSignatureConnector extends StandardConnector {
   /**
    * {@inheritdoc}
    */
-  public function getClient(): Client {
-    $options = [
-      'base_uri' => $this->configuration['url'],
-      'verify_ssl' => (bool) $this->configuration['ssl_verification'],
-      'api_key' => $this->configuration['api_key'],
-      'api_secret' => $this->configuration['api_secret'],
-      'aws_region' => $this->configuration['aws_region'],
+  public function getClientOptions(): array {
+    $options = parent::getClientOptions() + [
+      'auth_aws' => [
+        'region' => $this->configuration['aws_region'] ?? 'us-east-1',
+      ],
     ];
-    return $this->createClient($options);
+
+    // Set credentials if provided, otherwise fall back to defaults.
+    if ('' !== $this->configuration['api_key'] && '' !== $this->configuration['api_secret']) {
+      $options['auth_aws']['credentials'] = [
+        'access_key' => $this->configuration['api_key'],
+        'secret_key' => $this->configuration['api_secret'],
+      ];
+    }
+    return $options;
   }
 
   /**
