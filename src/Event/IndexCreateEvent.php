@@ -11,7 +11,7 @@ use Symfony\Contracts\EventDispatcher\Event;
 class IndexCreateEvent extends Event {
 
   /**
-   * Constructor for IndexCreatedEvent.
+   * Constructor for IndexCreateEvent.
    *
    * @param \Drupal\search_api\IndexInterface $index
    *   The index to be created.
