@@ -14,6 +14,7 @@ use Drupal\search_api_opensearch\Analyser\AnalyserInterface;
 use Drupal\search_api_opensearch\Analyser\AnalyserManager;
 use Drupal\search_api_opensearch\Event\AlterSettingsEvent;
 use Drupal\search_api_opensearch\Event\IndexCreatedEvent;
+use Drupal\search_api_opensearch\Event\IndexCreateEvent;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use OpenSearch\Client;
@@ -210,9 +211,13 @@ class BackendClient implements BackendClientInterface {
     }
 
     try {
-      $this->client->indices()->create([
+      $params = [
         'index' => $indexId,
-      ]);
+      ];
+      $event = new IndexCreateEvent($index, $params);
+      $this->eventDispatcher->dispatch($event);
+      $params = $event->getParams();
+      $this->client->indices()->create($params);
       $this->updateSettings($index);
       $this->updateFieldMapping($index);
       $event = new IndexCreatedEvent($index);
