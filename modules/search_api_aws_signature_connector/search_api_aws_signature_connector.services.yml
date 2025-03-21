@@ -1,4 +1,0 @@
-services:
-  Drupal\search_api_aws_signature_connector\AwsSigningHttpClientFactory:
-    decorates: 'OpenSearch\HttpClient\HttpClientFactoryInterface'
-    arguments: ['@.inner']
