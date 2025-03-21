@@ -30,7 +30,6 @@ class AwsSignatureConnector extends StandardConnector {
   /**
    * {@inheritdoc}
    */
-
   public function getClientOptions(): array {
     $options = parent::getClientOptions() + [
       'auth_aws' => [
