@@ -91,8 +91,13 @@ class BackendClient implements BackendClientInterface {
     if (empty($items)) {
       return [];
     }
-    $indexId = $this->getIndexId($index);
 
+    // Handle someone trying to push to an index that doesn't exist.
+    if (!$this->indexExists($index)) {
+      $this->addIndex($index);
+    }
+
+    $indexId = $this->getIndexId($index);
     $params = $this->indexParamBuilder->buildIndexParams($indexId, $index, $items);
 
     try {
