@@ -8,6 +8,7 @@ use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Event\FieldMappingEvent;
 use Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser\EdgeNgram;
 use Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser\Ngram;
+use Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser\Shingle;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -151,6 +152,12 @@ class FieldMapper {
         'index' => TRUE,
         'boost' => $field->getBoost(),
         'analyzer' => EdgeNgram::PLUGIN_ID,
+      ],
+      'search_api_opensearch_shingle' => [
+        'type' => 'text',
+        'index' => TRUE,
+        'boost' => $field->getBoost(),
+        'analyzer' => Shingle::PLUGIN_ID,
       ],
       'search_api_opensearch_date_range' => [
         'type' => 'date_range',
