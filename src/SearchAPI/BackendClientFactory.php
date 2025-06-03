@@ -7,7 +7,8 @@ use Drupal\search_api_opensearch\Analyser\AnalyserManager;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use OpenSearch\Client;
-use Psr\Log\LoggerInterface;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -17,7 +18,9 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * This is needed because the client is dynamically created based on the
  * connector plugin selected.
  */
-class BackendClientFactory {
+class BackendClientFactory implements LoggerAwareInterface {
+
+  use LoggerAwareTrait;
 
   public function __construct(
     protected QueryParamBuilder $queryParamBuilder,
@@ -27,8 +30,6 @@ class BackendClientFactory {
     #[Autowire(service: 'search_api.fields_helper')]
     protected FieldsHelperInterface $fieldsHelper,
     protected FieldMapper $fieldParamsBuilder,
-    #[Autowire(service: 'logger.channel.search_api_opensearch')]
-    protected LoggerInterface $logger,
     protected AnalyserManager $analyserManager,
     protected EventDispatcherInterface $eventDispatcher,
   ) {

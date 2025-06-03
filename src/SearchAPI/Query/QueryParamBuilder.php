@@ -7,14 +7,17 @@ use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Event\QueryParamsEvent;
 use Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder;
-use Psr\Log\LoggerInterface;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides a query param builder for search operations.
  */
-class QueryParamBuilder {
+class QueryParamBuilder implements LoggerAwareInterface {
+
+  use LoggerAwareTrait;
 
   /**
    * The default query offset.
@@ -36,8 +39,6 @@ class QueryParamBuilder {
     protected FacetParamBuilder $facetBuilder,
     protected SpellCheckBuilder $spellCheckBuilder,
     protected EventDispatcherInterface $eventDispatcher,
-    #[Autowire(service: 'logger.channel.search_api_opensearch')]
-    protected LoggerInterface $logger,
   ) {
   }
 

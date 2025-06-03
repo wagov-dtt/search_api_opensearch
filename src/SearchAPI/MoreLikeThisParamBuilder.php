@@ -5,13 +5,15 @@ namespace Drupal\search_api_opensearch\SearchAPI;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Utility\Utility as SearchApiUtility;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 
 /**
  * Provides a param builder for 'More Like This' queries.
  */
-class MoreLikeThisParamBuilder {
+class MoreLikeThisParamBuilder implements LoggerAwareInterface {
+
+  use LoggerAwareTrait;
 
   /**
    * The required options array keys.
@@ -22,8 +24,6 @@ class MoreLikeThisParamBuilder {
 
   public function __construct(
     protected EntityTypeManagerInterface $entityTypeManager,
-    #[Autowire(service: 'logger.channel.search_api_opensearch')]
-    protected LoggerInterface $logger,
   ) {
   }
 
