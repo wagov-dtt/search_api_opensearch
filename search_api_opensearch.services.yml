@@ -2,6 +2,10 @@ parameters:
   max_retries: 0
 
 services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
   plugin.manager.search_api_opensearch.connector:
     class: Drupal\search_api_opensearch\Connector\ConnectorPluginManager
     parent: default_plugin_manager
@@ -10,6 +14,7 @@ services:
   plugin.manager.search_api_opensearch.analyser:
     class: Drupal\search_api_opensearch\Analyser\AnalyserManager
     parent: default_plugin_manager
+  Drupal\search_api_opensearch\Analyser\AnalyserManager: '@plugin.manager.search_api_opensearch.analyser'
 
   logger.channel.search_api_opensearch:
     parent: logger.channel_base
@@ -21,73 +26,62 @@ services:
 
   search_api_opensearch.index_param_builder:
     class: Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder
-    arguments: ['@search_api.fields_helper', '@event_dispatcher']
+  Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder: '@search_api_opensearch.index_param_builder'
+
   search_api_opensearch.query_sort_builder:
     class: Drupal\search_api_opensearch\SearchAPI\Query\QuerySortBuilder
-    arguments: ['@logger.channel.search_api_opensearch']
+  Drupal\search_api_opensearch\SearchAPI\Query\QuerySortBuilder: '@search_api_opensearch.query_sort_builder'
+
   search_api_opensearch.query_filter_builder:
     class: Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder
-    arguments: ['@logger.channel.search_api_opensearch']
+  Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder: '@search_api_opensearch.query_filter_builder'
+
   search_api_opensearch.search_param_builder:
     class: Drupal\search_api_opensearch\SearchAPI\Query\SearchParamBuilder
+  Drupal\search_api_opensearch\SearchAPI\Query\SearchParamBuilder: '@search_api_opensearch.search_param_builder'
+
   search_api_opensearch.more_like_this_param_builder:
     class: Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder
-    arguments: ['@entity_type.manager', '@logger.channel.search_api_opensearch']
+  Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder: '@search_api_opensearch.more_like_this_param_builder'
+
   search_api_opensearch.facet_builder:
     class: Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder
-    arguments: ['@logger.channel.search_api_opensearch']
+  Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder: '@search_api_opensearch.facet_builder'
+
   search_api_opensearch.spell_check_builder:
     class: Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckBuilder
-    arguments: []
+  Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckBuilder: '@search_api_opensearch.spell_check_builder'
+
   search_api_opensearch.query_param_builder:
     class: Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder
-    arguments:
-      - '@search_api.fields_helper'
-      - '@search_api_opensearch.query_sort_builder'
-      - '@search_api_opensearch.query_filter_builder'
-      - '@search_api_opensearch.search_param_builder'
-      - '@search_api_opensearch.more_like_this_param_builder'
-      - '@search_api_opensearch.facet_builder'
-      - '@search_api_opensearch.spell_check_builder'
-      - '@event_dispatcher'
-      - '@logger.channel.search_api_opensearch'
+  Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder: '@search_api_opensearch.query_param_builder'
+
   search_api_opensearch.delete_param_builder:
     class: Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder
-    arguments: ['@event_dispatcher']
+  Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder: '@search_api_opensearch.delete_param_builder'
+
   search_api_opensearch.facet_result_parser:
     class: Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser
-    arguments: ['@logger.channel.search_api_opensearch']
+  Drupal\search_api_opensearch\SearchAPI\Query\FacetResultParser: '@search_api_opensearch.facet_result_parser'
+
   search_api_opensearch.spell_check_result_parser:
     class: Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckResultParser
-    arguments: []
+  Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckResultParser: '@search_api_opensearch.spell_check_result_parser'
+
   search_api_opensearch.query_result_parser:
     class: Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser
-    arguments:
-      - '@search_api.fields_helper'
-      - '@search_api_opensearch.facet_result_parser'
-      - '@search_api_opensearch.spell_check_result_parser'
+  Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser:  '@search_api_opensearch.query_result_parser'
 
   search_api_opensearch.field_mapper:
     class: Drupal\search_api_opensearch\SearchAPI\FieldMapper
-    arguments: ['@search_api.fields_helper', '@event_dispatcher']
+  Drupal\search_api_opensearch\SearchAPI\FieldMapper: '@search_api_opensearch.field_mapper'
 
   search_api_opensearch.backend_client_factory:
     class: Drupal\search_api_opensearch\SearchAPI\BackendClientFactory
-    arguments:
-      - '@search_api_opensearch.query_param_builder'
-      - '@search_api_opensearch.query_result_parser'
-      - '@search_api_opensearch.delete_param_builder'
-      - '@search_api_opensearch.index_param_builder'
-      - '@search_api.fields_helper'
-      - '@search_api_opensearch.field_mapper'
-      - '@logger.channel.search_api_opensearch'
-      - '@plugin.manager.search_api_opensearch.analyser'
-      - '@event_dispatcher'
+  Drupal\search_api_opensearch\SearchAPI\BackendClientFactory: '@search_api_opensearch.backend_client_factory'
 
   search_api_opensearch.synonyms_subscriber:
     class: Drupal\search_api_opensearch\Event\SynonymsSubscriber
-    tags:
-      - { name: 'event_subscriber' }
 
   OpenSearch\ClientFactoryInterface:
     class: OpenSearch\GuzzleClientFactory

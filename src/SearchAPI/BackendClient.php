@@ -21,6 +21,7 @@ use OpenSearch\Common\Exceptions\OpenSearchException;
 use OpenSearch\Exception\OpenSearchExceptionInterface;
 use Psr\Http\Client\NetworkExceptionInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -76,6 +77,7 @@ class BackendClient implements BackendClientInterface {
     protected QueryResultParser $resultParser,
     protected DeleteParamBuilder $deleteParamBuilder,
     protected IndexParamBuilder $indexParamBuilder,
+    #[Autowire(service: 'search_api.fields_helper')]
     protected FieldsHelperInterface $fieldsHelper,
     protected FieldMapper $fieldParamsBuilder,
     protected LoggerInterface $logger,
