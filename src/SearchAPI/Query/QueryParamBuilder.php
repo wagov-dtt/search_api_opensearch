@@ -8,6 +8,7 @@ use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Event\QueryParamsEvent;
 use Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -25,29 +26,8 @@ class QueryParamBuilder {
    */
   const DEFAULT_LIMIT = 10;
 
-  /**
-   * Creates a new QueryParamBuilder.
-   *
-   * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
-   *   The fields helper.
-   * @param \Drupal\search_api_opensearch\SearchAPI\Query\QuerySortBuilder $sortBuilder
-   *   The sort builder.
-   * @param \Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder $filterBuilder
-   *   The filter builder.
-   * @param \Drupal\search_api_opensearch\SearchAPI\Query\SearchParamBuilder $searchParamBuilder
-   *   The search param builder.
-   * @param \Drupal\search_api_opensearch\SearchAPI\MoreLikeThisParamBuilder $mltParamBuilder
-   *   The More Like This param builder.
-   * @param \Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder $facetBuilder
-   *   The facet param builder.
-   * @param \Drupal\search_api_opensearch\SearchAPI\Query\SpellCheckBuilder $spellCheckBuilder
-   *   The spell check query builder.
-   * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
-   *   The event dispatcher.
-   * @param \Psr\Log\LoggerInterface $logger
-   *   The logger.
-   */
   public function __construct(
+    #[Autowire(service: 'search_api.fields_helper')]
     protected FieldsHelperInterface $fieldsHelper,
     protected QuerySortBuilder $sortBuilder,
     protected FilterBuilder $filterBuilder,
@@ -56,6 +36,7 @@ class QueryParamBuilder {
     protected FacetParamBuilder $facetBuilder,
     protected SpellCheckBuilder $spellCheckBuilder,
     protected EventDispatcherInterface $eventDispatcher,
+    #[Autowire(service: 'logger.channel.search_api_opensearch')]
     protected LoggerInterface $logger,
   ) {
   }

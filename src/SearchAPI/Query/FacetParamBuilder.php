@@ -4,6 +4,7 @@ namespace Drupal\search_api_opensearch\SearchAPI\Query;
 
 use Drupal\search_api\Query\QueryInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Builds facet params.
@@ -22,13 +23,8 @@ class FacetParamBuilder {
    */
   protected const UNLIMITED_FACET_SIZE = 10000;
 
-  /**
-   * Creates a new Facet builder.
-   *
-   * @param \Psr\Log\LoggerInterface $logger
-   *   The logger.
-   */
   public function __construct(
+    #[Autowire(service: 'logger.channel.search_api_opensearch')]
     protected LoggerInterface $logger,
   ) {
   }
