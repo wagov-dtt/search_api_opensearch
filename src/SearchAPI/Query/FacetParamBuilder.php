@@ -5,8 +5,6 @@ namespace Drupal\search_api_opensearch\SearchAPI\Query;
 use Drupal\search_api\Query\QueryInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Builds facet params.

@@ -44,7 +44,8 @@ class MoreLikeThisParamBuilderTest extends UnitTestCase {
       ->willReturn($entityTypeStorage->reveal());
 
     $logger = $this->prophesize(LoggerInterface::class);
-    $builder = new MoreLikeThisParamBuilder($entityTypeManager->reveal(), $logger->reveal());
+    $builder = new MoreLikeThisParamBuilder($entityTypeManager->reveal());
+    $builder->setLogger($logger->reveal());
 
     $itemId = "item_" . $this->randomMachineName();
     $options = [
@@ -87,7 +88,8 @@ class MoreLikeThisParamBuilderTest extends UnitTestCase {
     $entityTypeManager = $this->prophesize(EntityTypeManagerInterface::class);
     $logger = $this->prophesize(LoggerInterface::class);
     $logger->warning(Argument::containingString("Missing required keys"), Argument::any());
-    $builder = new MoreLikeThisParamBuilder($entityTypeManager->reveal(), $logger->reveal());
+    $builder = new MoreLikeThisParamBuilder($entityTypeManager->reveal());
+    $builder->setLogger($logger->reveal());
 
     $index = $this->prophesize(IndexInterface::class);
     $params = $builder->buildMoreLikeThisQuery([], $index->reveal());

@@ -59,8 +59,8 @@ class QueryParamBuilderTest extends UnitTestCase {
     $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
 
     $logger = new NullLogger();
-
-    $queryParamBuilder = new QueryParamBuilder($fieldsHelper->reveal(), $sortBuilder->reveal(), $filterBuilder->reveal(), $searchParamBuilder->reveal(), $mltParamBuilder->reveal(), $facetParamBuilder->reveal(), $spellCheckBuilder->reveal(), $eventDispatcher->reveal(), $logger);
+    $queryParamBuilder = new QueryParamBuilder($fieldsHelper->reveal(), $sortBuilder->reveal(), $filterBuilder->reveal(), $searchParamBuilder->reveal(), $mltParamBuilder->reveal(), $facetParamBuilder->reveal(), $spellCheckBuilder->reveal(), $eventDispatcher->reveal());
+    $queryParamBuilder->setLogger($logger);
 
     $index = $this->prophesize(IndexInterface::class);
     $index->id()->willReturn($indexId);
