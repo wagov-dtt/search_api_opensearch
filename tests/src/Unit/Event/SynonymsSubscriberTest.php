@@ -55,6 +55,11 @@ class SynonymsSubscriberTest extends UnitTestCaseTest {
             'tokenizer' => 'standard',
             'filter' => ['lowercase', 'asciifolding', 'synonyms'],
           ],
+          'querytime_synonyms' => [
+            'type' => 'custom',
+            'tokenizer' => 'standard',
+            'filter' => ['lowercase', 'asciifolding', 'synonyms'],
+          ],
         ],
       ],
     ];
