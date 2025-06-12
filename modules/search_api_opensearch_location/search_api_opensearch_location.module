@@ -1,0 +1,87 @@
+<?php
+
+use Drupal\Core\Entity\ContentEntityType;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\search_api\Plugin\views\query\SearchApiQuery;
+use Drupal\views\Plugin\views\cache\CachePluginBase;
+use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_entity_extra_field_info().
+ */
+function search_api_opensearch_location_entity_extra_field_info() {
+  $extra = [];
+
+  // Add an extra distance field.
+  // @todo Check if this content type actually has a location field.
+  $entity_types = \Drupal::entityTypeManager()->getDefinitions();
+  $bundle_info = \Drupal::getContainer()->get('entity_type.bundle.info');
+  foreach ($entity_types as $entity_type_id => $entity_type) {
+    if ($entity_type instanceof ContentEntityType) {
+      $bundles = $bundle_info->getBundleInfo($entity_type_id);
+      foreach ($bundles as $bundle => $data) {
+        $extra[$entity_type_id][$bundle]['display']['geofield_distance'] = [
+          'label' => t('Geofield distance'),
+          'description' => t('The distance from a searched location to the location stored on a geofield on this content. For example: "1.5km away" in search results.'),
+          'weight' => 100,
+          'visible' => FALSE,
+        ];
+      }
+    }
+  }
+  return $extra;
+}
+
+/**
+ * Implements hook_entity_view().
+ */
+function search_api_opensearch_location_entity_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, $view_mode) {
+  $excerpt_component = $display->getComponent('geofield_distance');
+  if ($excerpt_component !== NULL && isset($build['#geofield_distance'])) {
+    $build['geofield_distance'] = [
+      '#theme' => 'geofield_distance',
+      '#excerpt' => [
+        '#type' => 'markup',
+        '#markup' => $build['#geofield_distance'],
+      ],
+      '#cache' => [
+        'contexts' => ['url.query_args'],
+      ],
+    ];
+  }
+}
+
+/**
+ * Implements hook_views_post_render().
+ */
+function search_api_opensearch_location_views_post_render(ViewExecutable $view, array &$output, CachePluginBase $cache) {
+
+  // Copy the calculated distance from each result into the entity's render
+  // array, so we can display it in a pseudo-field. This is inspired by the
+  // way that the search_api_excerpt works.
+
+  $viewsQuery = $view->getQuery();
+  if (!$viewsQuery instanceof SearchApiQuery) {
+    return;
+  }
+
+  $locations = $viewsQuery->getSearchApiQuery()->getOption('search_api_location');
+  if (is_null($locations)) {
+    return;
+  }
+
+  $fields = [];
+  foreach ($locations as $location) {
+    $fields[] = $location['field'] . '__distance';
+  }
+
+  foreach ($view->result as $id => $result) {
+    foreach ($fields as $fieldName) {
+      if (isset($result->{$fieldName})) {
+        $fieldData = $result->{$fieldName};
+        $output['#rows'][0]['#rows'][$id]['#' . $fieldName] = reset($fieldData);
+      }
+    }
+  }
+}
