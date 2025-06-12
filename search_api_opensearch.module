@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @file
+ * Provides a search API backend for opensearch.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_form_FORM_ID_alter().
+ */
+function search_api_opensearch_form_search_api_index_edit_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  $form['options']['opensearch'] = [
+    '#type' => 'details',
+    '#title' => t('Opensearch options'),
+  ];
+  $form['options']['opensearch']['partial_match_mode'] = [
+    '#type' => 'select',
+    '#title' => t('Partial match mode'),
+    '#options' => [
+      '' => t('No partial matches'),
+      'starts_with' => t('Starts with'),
+      'contains' => t('Contains'),
+    ],
+    '#default_value' => $form_state->getFormObject()->getEntity()->get('options')['opensearch']['partial_match_mode'] ?? '',
+  ];
+}
