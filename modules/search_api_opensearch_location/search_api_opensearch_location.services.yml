@@ -3,3 +3,7 @@ services:
     class: Drupal\search_api_opensearch_location\EventSubscriber\DataTypeEventSubscriber
     tags:
       - { name: event_subscriber }
+  search_api_opensearch_location.location_query_params_event_subscriber:
+    class: Drupal\search_api_opensearch_location\EventSubscriber\LocationQueryParamsEventSubscriber
+    tags:
+      - { name: event_subscriber }
