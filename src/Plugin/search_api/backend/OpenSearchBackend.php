@@ -363,8 +363,8 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
 
     foreach ($index->getFields() as $field) {
       if ($field->getType() == 'location') {
-        // Add a distance pseudo field to integrate with the search_api_location module.
-        // See search_api_location_views_views_data_alter() for details.
+        // Add a distance pseudo field to integrate with the search_api_location
+        // module. See search_api_location_views_views_data_alter() for details.
         $distance_field_name = $field->getFieldIdentifier() . '__distance';
         $property_path_name = $field->getPropertyPath() . '__distance';
         $distance_field = new Field($index, $distance_field_name);

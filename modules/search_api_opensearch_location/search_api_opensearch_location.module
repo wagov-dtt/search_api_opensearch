@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * @file
+ * Hooks for Search Api Opensearch Location module.
+ */
+
+declare(strict_types=1);
+
 use Drupal\Core\Entity\ContentEntityType;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
@@ -79,7 +86,7 @@ function search_api_opensearch_location_entity_view(array &$build, EntityInterfa
     // Trim off our prefix to get the geo field name.
     $geoFieldName = substr($name, 41);
 
-    $distance = $build['#search_api_opensearch_location']['distances'][$geoFieldName] ?? null;
+    $distance = $build['#search_api_opensearch_location']['distances'][$geoFieldName] ?? NULL;
     $distanceFieldName = $geoFieldName . '__distance';
 
     if (!is_null($distance)) {
@@ -104,7 +111,6 @@ function search_api_opensearch_location_views_post_render(ViewExecutable $view, 
   // Copy the calculated distance from each result into the entity's render
   // array, so we can display it in a pseudo-field. This is inspired by the
   // way that the search_api_excerpt works.
-
   $viewsQuery = $view->getQuery();
   if (!$viewsQuery instanceof SearchApiQuery) {
     return;
