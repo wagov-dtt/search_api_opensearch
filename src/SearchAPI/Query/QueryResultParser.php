@@ -81,9 +81,13 @@ class QueryResultParser {
         foreach ($results->getResultItems() as $id => $result) {
 
           // Look through the hits in the response for the corresponding one.
-          $hit = array_find($response['hits']['hits'], function ($hit, $key) use ($id) {
-            return $hit['_id'] === $id;
-          });
+          $hit = NULL;
+          foreach ($response['hits']['hits'] as $currentHit) {
+            if ($currentHit['_id'] === $id) {
+              $hit = $currentHit;
+              break;
+            }
+          }
 
           if ($hit === NULL) {
             continue;
