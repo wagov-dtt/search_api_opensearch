@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * Default theme implementation for a distance displayed in a search result.
+ *
+ * Available variables:
+ * - distance: The distance in metres.
+ * - fieldname: The derived fieldname the data is from.
+ *
+ * @ingroup themeable
+ */
+#}
+{{ (distance/1000)|number_format(1) }} km away
