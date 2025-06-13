@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\lbhf_search\EventSubscriber;
+namespace Drupal\search_api_opensearch_location\EventSubscriber;
 
 use Drupal\search_api_opensearch\Event\QueryParamsEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
