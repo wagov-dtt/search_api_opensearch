@@ -65,6 +65,7 @@ class QueryResultParserTest extends UnitTestCase {
 
     $query->getIndex()->willReturn($index->reveal());
     $query->getResults()->willReturn($results);
+    $query->getOption('search_api_location')->willReturn(NULL);
 
     $response = [
       "hits" => [
