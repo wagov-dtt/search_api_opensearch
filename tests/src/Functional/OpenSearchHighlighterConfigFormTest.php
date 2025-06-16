@@ -9,6 +9,8 @@ use Drupal\search_api\Entity\Server;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\ServerInterface;
 
+// cspell:ignore webtest
+
 /**
  * Test the OpenSearch highlighter processor plugin's configuration form.
  *
