@@ -10,6 +10,8 @@ use Drupal\search_api\Query\Query;
 use Drupal\search_api_opensearch\Plugin\search_api\processor\OpenSearchHighlighter;
 use Prophecy\PhpUnit\ProphecyTrait;
 
+// cspell:ignore bazz bizz bozz brailleroledescription buzz
+
 /**
  * Tests how the OpenSearch Highlight processor handles search responses.
  *

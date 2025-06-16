@@ -7,7 +7,7 @@ include:
       - '/includes/include.drupalci.workflows.yml'
 
 variables:
-  _CSPELL_WORDS: 'aggs,asciifolding,basicauth,bazz,bizz,bozz,brailleroledescription,buzz,datasource,datasources,~fragmenter,fuzzyness,geofield,geophp,geopoint,lucene,makina,ngram,opensearchproject,querytime,multifield,webtest'
+  _CSPELL_WORDS: 'aggs,asciifolding,basicauth,datasource,datasources,~fragmenter,fuzzyness,geofield,geophp,geopoint,lucene,makina,ngram,opensearchproject,querytime,multifield,webtest'
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
 
