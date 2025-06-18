@@ -209,15 +209,23 @@ class BackendClient implements BackendClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function addIndex(IndexInterface $index): void {
+  public function addIndex(IndexInterface $index, ): void {
     $indexId = $this->getIndexId($index);
     if ($this->indexExists($index)) {
       return;
     }
 
     try {
+      $backendConfig = $index->getServerInstance()->getBackendConfig();
+      $index_creation_settings = [
+        'number_of_replicas' => $backendConfig['advanced']['number_of_replicas'] ?? 1,
+        'number_of_shards' => $backendConfig['advanced']['number_of_shards'] ?? 1,
+      ];
       $this->client->indices()->create([
         'index' => $indexId,
+        'body' => [
+          'settings' => $index_creation_settings,
+        ],
       ]);
       $this->updateSettings($index);
       $this->updateFieldMapping($index);
