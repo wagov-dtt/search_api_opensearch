@@ -193,6 +193,20 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       '#default_value' => $this->configuration['advanced']['max_ngram_diff'] ?? 1,
       '#min' => 1,
     ];
+    $form['advanced']['number_of_replicas'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Number of replicas'),
+      '#description' => $this->t('The number of replicas for the index.'),
+      '#default_value' => $this->configuration['advanced']['number_of_replicas'] ?? 1,
+      '#min' => 0,
+    ];
+    $form['advanced']['number_of_shards'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Number of shards'),
+      '#description' => $this->t('The number of shards for the index.'),
+      '#default_value' => $this->configuration['advanced']['number_of_shards'] ?? 1,
+      '#min' => 1,
+    ];
 
     return $form;
   }
