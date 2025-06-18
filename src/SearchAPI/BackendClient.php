@@ -209,7 +209,7 @@ class BackendClient implements BackendClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function addIndex(IndexInterface $index, ): void {
+  public function addIndex(IndexInterface $index): void {
     $indexId = $this->getIndexId($index);
     if ($this->indexExists($index)) {
       return;
