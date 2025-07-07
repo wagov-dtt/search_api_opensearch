@@ -31,7 +31,7 @@ class SynonymsSubscriberTest extends UnitTestCaseTest {
     ];
 
     $backendConfig = ['advanced' => ['synonyms' => $synonyms]];
-    $event = new AlterSettingsEvent($settings, $backendConfig);
+    $event = new AlterSettingsEvent('test_index', $settings, $backendConfig);
 
     $subscriber = new SynonymsSubscriber();
     $subscriber->onAlterSettings($event);

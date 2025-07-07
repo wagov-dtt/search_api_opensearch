@@ -342,7 +342,7 @@ class BackendClient implements BackendClientInterface {
 
     $settings['max_ngram_diff'] = $backendConfig['advanced']['max_ngram_diff'] ?? 1;
 
-    $event = new AlterSettingsEvent($settings, $backendConfig);
+    $event = new AlterSettingsEvent($indexId, $settings, $backendConfig);
     $this->eventDispatcher->dispatch($event);
     $settings = $event->getSettings();
 
