@@ -3,6 +3,7 @@
 namespace Drupal\search_api_opensearch\Event;
 
 use Symfony\Contracts\EventDispatcher\Event;
+use Drupal\search_api\IndexInterface;
 
 /**
  * An event allowing OS settings to be altered.
@@ -12,14 +13,14 @@ class AlterSettingsEvent extends Event {
   /**
    * Creates a new event.
    *
-   * @param string $indexId
-   *   ID of the index.
+   * @param \Drupal\search_api\IndexInterface $index
+   *   The index.
    * @param array $settings
    *   OpenSearch settings that can be altered.
    * @param array $backendConfig
    *   The server backend config.
    */
-  public function __construct(protected string $indexId, protected array $settings, protected array $backendConfig) {}
+  public function __construct(protected IndexInterface $index, protected array $settings, protected array $backendConfig) {}
 
   /**
    * Alter the settings.
@@ -49,13 +50,13 @@ class AlterSettingsEvent extends Event {
   }
 
   /**
-   * Get the index ID.
+   * Get the index.
    *
-   * @return string
-   *   The index ID.
+   * @return \Drupal\search_api\IndexInterface
+   *   The index.
    */
-  public function getIndexId(): string {
-    return $this->indexId;
+  public function getIndex(): IndexInterface {
+    return $this->index;
   }
 
 }
