@@ -31,27 +31,61 @@ class FacetResultParser {
   public function parseFacetResult(QueryInterface $query, array $response): array {
     $facetData = [];
     $facets = $query->getOption('search_api_facets', []);
-    $indexFields = $query->getIndex()->getFields();
+    if (empty($facets) || empty($response['aggregations'])) {
+      return $facetData;
+    }
 
     foreach ($facets as $facet_id => $facet) {
-      $type = $indexFields[$facet_id]->getType();
+      $field = $facet['field'];
+      if (!isset($query->getIndex()->getFields()[$field])) {
+        $this->logger->warning('Unknown facet field: %field', ['%field' => $field]);
+        continue;
+      }
 
-      // Handle 'and' operator.
-      if ($facet['operator'] === 'and') {
-        $buckets = $response['aggregations'][$facet_id]['buckets'];
-        $facetData[$facet_id] = $this->getFacetValues($buckets, $type);
+      $type = $query->getIndex()->getField($field)->getType();
+
+      // Skip if facet not found in response.
+      if (!isset($response['aggregations'][$facet_id])) {
+        $this->logger->debug('Facet %facet_id not found in aggregations', ['%facet_id' => $facet_id]);
         continue;
       }
-      if ($facet['operator'] === 'or') {
-        if (!isset($response['aggregations'][$facet_id . '_global'])) {
-          $this->logger->warning("Missing global facet ID %facet_id for 'or' operation", ['%facet_id' => $facet_id]);
-          continue;
+      // Extract buckets based on facet operator.
+      $buckets = [];
+      if (isset($facet['operator']) && $facet['operator'] === 'or') {
+        // For OR facets, check for the global aggregation first.
+        if (isset($response['aggregations'][$facet_id . '_global'][$facet_id][$facet_id]['buckets'])) {
+          // Use global aggregation results which include all possible values.
+          $buckets = $response['aggregations'][$facet_id . '_global'][$facet_id][$facet_id]['buckets'];
         }
-        $buckets = $response['aggregations'][$facet_id . '_global'][$facet_id]['buckets'];
-        $facetData[$facet_id] = $this->getFacetValues($buckets, $type);
-        continue;
+        // Fallback to the nested structure we created earlier.
+        elseif (isset($response['aggregations'][$facet_id][$facet_id]['buckets'])) {
+          $buckets = $response['aggregations'][$facet_id][$facet_id]['buckets'];
+        }
+        // Fallback to standard structure as a last resort.
+        elseif (isset($response['aggregations'][$facet_id]['buckets'])) {
+          $buckets = $response['aggregations'][$facet_id]['buckets'];
+        }
+        else {
+          $this->logger->debug('Could not find buckets for OR facet %facet_id in any expected location', [
+            '%facet_id' => $facet_id,
+            'aggregation_keys' => array_keys($response['aggregations']),
+          ]);
+        }
       }
-      $this->logger->warning("Invalid operator: %operator", ['%operator' => $facet['operator']]);
+      else {
+        // Standard structure for AND operator.
+        if (isset($response['aggregations'][$facet_id]['buckets'])) {
+          $buckets = $response['aggregations'][$facet_id]['buckets'];
+        }
+      }
+
+      // Process the buckets if we found any.
+      if (!empty($buckets)) {
+        $facetData[$field] = $this->getFacetValues($buckets, $type);
+      }
+      else {
+        $this->logger->debug('No buckets found for facet %facet_id', ['%facet_id' => $facet_id]);
+      }
     }
 
     return $facetData;
@@ -59,13 +93,27 @@ class FacetResultParser {
 
   /**
    * Transform the aggregation response into an array of values for Facets.
+   *
+   * @param array $buckets
+   *   The buckets from aggregation result.
+   * @param string $type
+   *   The field type.
+   *
+   * @return array
+   *   The facet values.
    */
   protected function getFacetValues(array $buckets, string $type): array {
     $terms = [];
     foreach ($buckets as $bucket) {
+      if (!isset($bucket['key'])) {
+        continue;
+      }
+
       if ($type === 'date') {
         // key_as_string is an ISO 8601 date with millisecond precision.
-        // EG: 2016-03-04T12:00:00.000Z.
+        if (!isset($bucket['key_as_string'])) {
+          continue;
+        }
         $datetime = new \DateTimeImmutable($bucket['key_as_string']);
         $filter = $datetime->getTimestamp();
       }

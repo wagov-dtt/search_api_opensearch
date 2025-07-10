@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api_opensearch\Unit\SearchAPI\Query;
 
+use Drupal\search_api_opensearch\SearchAPI\Query\FilterBuilder;
 use Drupal\Tests\UnitTestCase;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\SearchAPI\Query\FacetParamBuilder;
@@ -25,7 +26,8 @@ class FacetParamBuilderTest extends UnitTestCase {
    */
   public function testBuildFacetParams() {
     $logger = $this->prophesize(LoggerInterface::class);
-    $builder = new FacetParamBuilder($logger->reveal());
+    $filter_builder = new FilterBuilder($logger->reveal());
+    $builder = new FacetParamBuilder($logger->reveal(), $filter_builder);
 
     $query = $this->prophesize(QueryInterface::class);
     $query->getOption('search_api_facets', [])
