@@ -116,6 +116,7 @@ class QueryResultParserTest extends UnitTestCase {
 
   /**
    * Tests distance results for location fields.
+   *
    * @covers ::parseResult
    */
   public function testParseDistanceResult() {
@@ -182,13 +183,13 @@ class QueryResultParserTest extends UnitTestCase {
             "_score" => 1.0,
             "_source" => [
               'field_location' => [
-                "{$result1Lat},{$result1Lon}"
+                "{$result1Lat},{$result1Lon}",
               ],
             ],
             "fields" => [
               'field_location__distance' => [
                 $result1Distance,
-              ]
+              ],
             ],
           ],
           [
@@ -196,13 +197,13 @@ class QueryResultParserTest extends UnitTestCase {
             "_score" => 0.9,
             "_source" => [
               'field_location' => [
-                "{$result2Lat},{$result2Lon}"
+                "{$result2Lat},{$result2Lon}",
               ],
             ],
             "fields" => [
               'field_location__distance' => [
                 $result2Distance,
-              ]
+              ],
             ],
           ],
         ],
