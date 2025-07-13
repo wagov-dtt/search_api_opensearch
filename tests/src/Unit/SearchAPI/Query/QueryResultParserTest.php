@@ -169,7 +169,7 @@ class QueryResultParserTest extends UnitTestCase {
         'lat' => $searchLat,
         'lon' => $searchLon,
         'radius' => $searchRadius,
-      ]
+      ],
     ]);
 
     $response = [
