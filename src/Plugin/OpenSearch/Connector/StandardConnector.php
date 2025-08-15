@@ -6,8 +6,10 @@ use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
+use Drupal\opensearch_additions\Event\ClientStackEvent;
 use Drupal\search_api_opensearch\Connector\OpenSearchConnectorInterface;
 use Drupal\search_api_opensearch\Event\ClientOptionsEvent;
+use GuzzleLogMiddleware\LogMiddleware;
 use OpenSearch\Client;
 use OpenSearch\ClientFactoryInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -97,6 +99,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
     return [
       'url' => '',
       'ssl_verification' => TRUE,
+      'debug' => FALSE,
     ];
   }
 
@@ -118,6 +121,22 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
       '#description' => $this->t('Whether to verify the SSL certificate of the OpenSearch server. This should be enabled in production environments.'),
       '#default_value' => $this->configuration['ssl_verification'] ?? '',
     ];
+
+    if (class_exists(LogMiddleware::class)) {
+      $form['debug'] = [
+        '#type' => 'checkbox',
+        '#title' => $this->t('Enable debug logging'),
+        '#description' => $this->t('Enable/disable logging of all HTTP requests and responses to the OpenSearch endpoint.'),
+        '#default_value' => $this->configuration['debug'] ?? FALSE,
+      ];
+    }
+    else {
+      $form['debug'] = [
+        '#type' => 'value',
+        '#value' => FALSE,
+      ];
+    }
+
     return $form;
   }
 
@@ -137,6 +156,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
   public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
     $this->configuration['url'] = trim($form_state->getValue('url'), '/ ');
     $this->configuration['ssl_verification'] = (bool) $form_state->getValue('ssl_verification');
+    $this->configuration['debug'] = (bool) $form_state->getValue('debug');
   }
 
   /**
@@ -159,10 +179,17 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
    *   The client options.
    */
   protected function getClientOptions(): array {
-    return [
+    $options = [
       'base_uri' => $this->configuration['url'],
       'verify' => $this->configuration['ssl_verification'],
     ];
+    if ($this->configuration['debug'] && class_exists(LogMiddleware::class)) {
+      $options['on_client_stack'] = [
+        'event_class' => ClientStackEvent::class,
+        'dispatcher' => $this->eventDispatcher,
+      ];
+    }
+    return $options;
   }
 
 }

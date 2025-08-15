@@ -88,3 +88,8 @@ services:
     arguments:
       - '%max_retries%'
       - '@logger.channel.search_api_opensearch_client'
+
+  search_api_opensearch.client_stack_event_subscriber:
+    class: Drupal\search_api_opensearch\Event\ClientStackEventSubscriber
+    tags:
+      - { name: event_subscriber }
