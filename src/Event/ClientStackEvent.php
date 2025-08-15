@@ -20,7 +20,7 @@ class ClientStackEvent extends Event {
    * Gets the client configuration.
    *
    * @return array<string, mixed>
-   *   The client options.
+   *   The client configuration.
    */
   public function getConfig(): array {
     return $this->config;
