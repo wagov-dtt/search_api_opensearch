@@ -4,15 +4,17 @@ namespace Drupal\search_api_opensearch\Plugin\OpenSearch\Connector;
 
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Plugin\PluginBase;
 use Drupal\search_api_opensearch\Connector\OpenSearchConnectorInterface;
 use Drupal\search_api_opensearch\Event\ClientOptionsEvent;
-use Drupal\search_api_opensearch\Event\ClientStackEvent;
 use GuzzleLogMiddleware\LogMiddleware;
 use OpenSearch\Client;
 use OpenSearch\ClientFactoryInterface;
+use OpenSearch\GuzzleClientFactory;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -32,6 +34,8 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
     $plugin_definition,
     protected readonly ClientFactoryInterface $clientFactory,
     protected readonly EventDispatcherInterface $eventDispatcher,
+    #[Autowire(service: 'logger.channel.search_api_opensearch_client')]
+    protected readonly LoggerChannelInterface $logger,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -46,6 +50,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
       $plugin_definition,
       $container->get(ClientFactoryInterface::class),
       $container->get(EventDispatcherInterface::class),
+      $container->get('logger.channel.search_api_opensearch_client'),
     );
   }
 
@@ -128,6 +133,7 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
         '#title' => $this->t('Enable debug logging'),
         '#description' => $this->t('Enable/disable logging of all HTTP requests and responses to the OpenSearch endpoint.'),
         '#default_value' => $this->configuration['debug'] ?? FALSE,
+        '#weight' => 20,
       ];
     }
     else {
@@ -166,9 +172,20 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
    *   The HTTP client options.
    */
   protected function createClient(array $options): Client {
+    // Allow other modules to modify the options.
     $event = new ClientOptionsEvent($options);
-    $this->eventDispatcher->dispatch($event);
+    $event = $this->eventDispatcher->dispatch($event);
     $options = $event->getOptions();
+
+    if (
+      $this->configuration['debug']
+      && class_exists(LogMiddleware::class)
+      && $this->clientFactory instanceof GuzzleClientFactory
+      && version_compare(Client::VERSION, '2.4.6', '>')
+    ) {
+      $options['middleware']['gmponos/guzzle_logger'] = new LogMiddleware($this->logger);
+    }
+
     return $this->clientFactory->create($options);
   }
 
@@ -179,17 +196,10 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
    *   The client options.
    */
   protected function getClientOptions(): array {
-    $options = [
+    return [
       'base_uri' => $this->configuration['url'],
       'verify' => $this->configuration['ssl_verification'],
     ];
-    if ($this->configuration['debug'] && class_exists(LogMiddleware::class)) {
-      $options['on_client_stack'] = [
-        'event_class' => ClientStackEvent::class,
-        'dispatcher' => $this->eventDispatcher,
-      ];
-    }
-    return $options;
   }
 
 }

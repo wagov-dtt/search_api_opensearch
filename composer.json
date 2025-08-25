@@ -13,7 +13,7 @@
     "suggest": {
         "drupal/geofield": "Required when using search_api_opensearch_location.",
         "aws/aws-sdk-php": "Required when using search_api_aws_signature_connector.",
-        "gmponos/guzzle_logger": "Required if HTTP debug logging is needed."
+        "gmponos/guzzle_logger": "Required if verbose HTTP logging is needed."
     },
     "require-dev": {
         "drupal/geofield": "^1.46",

@@ -5,27 +5,53 @@
  * Install, update and uninstall functions for the Search API OpenSearch.
  */
 
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\search_api\Entity\Server;
-use Drupal\search_api_opensearch\Plugin\OpenSearch\Connector\StandardConnector;
-use Drupal\search_api_opensearch\Plugin\search_api\backend\OpenSearchBackend;
+use GuzzleLogMiddleware\LogMiddleware;
+use OpenSearch\Client;
+
+const OPENSEARCH_PHP_DEBUG_MINIMUM_VERSION = '2.4.6';
 
 /**
- * Set default value of ssl_verification option.
+ * Implements hook_requirements().
  */
-function search_api_opensearch_update_9201() {
-  $search_api_servers = \Drupal::entityTypeManager()->getStorage('search_api_server')->loadMultiple();
-  foreach ($search_api_servers as $search_api_server) {
-    $backend = $search_api_server->getBackend();
-    if ($backend instanceof OpenSearchBackend) {
-      $connector = $backend->getConnector();
-      if ($connector instanceof StandardConnector) {
-        $backend_config = $search_api_server->getBackendConfig();
-        $backend_config['connector_config']['ssl_verification'] = TRUE;
-        $search_api_server->set('backend_config', $backend_config);
-        $search_api_server->save();
-      }
+function search_api_opensearch_requirements(string $phase): array {
+  $requirements = [];
+  // We are only concerned with runtime requirements here. For all other phases,
+  // this function is a no-op.
+  if ($phase == 'runtime') {
+    // Should we use Drupal 11 enums, or pre-11 constants?
+    $old_style = !class_exists(RequirementSeverity::class);
+    $opensearch_version = Client::VERSION;
+    $has_minimum_version = version_compare($opensearch_version, OPENSEARCH_PHP_DEBUG_MINIMUM_VERSION, '>=');
+    $has_debug_middleware = class_exists(LogMiddleware::class);
+
+    $requirements['opensearch_php'] = [
+      'title' => t('OpenSearch PHP version'),
+      'value' => $opensearch_version,
+      'severity' => $old_style ? REQUIREMENT_INFO : RequirementSeverity::Info,
+    ];
+    // If everything else is in place to do logging, but there is no support for
+    // it in the OpenSearch client library, issue a warning.
+    if ($has_debug_middleware && !$has_minimum_version ) {
+      $requirements['opensearch_php']['severity'] = $old_style ? REQUIREMENT_WARNING : RequirementSeverity::Warning;
+      $requirements['opensearch_php']['description'] = t('Your version (@version) of the @lib library is too old to support debug logging. If you want support for this feature, you must upgrade that library to at least @supported_version', [
+        '@version' => $opensearch_version,
+        '@lib' => 'opensearch-project/opensearch-php',
+        '@supported_version' => OPENSEARCH_PHP_DEBUG_MINIMUM_VERSION,
+      ]);
+    }
+    // If the OpenSearch client library is up-to-date, but the middleware is not
+    // present, suggest installing it.
+    elseif (!$has_debug_middleware && $has_minimum_version ) {
+      $requirements['opensearch_php']['description'] = t('Your version of the @lib library supports verbose HTTP logging, but the @logger package is not installed. You can install it by running <code>@composer</code>.', [
+        '@lib' => 'opensearch-project/opensearch-php',
+        '@logger' => 'GuzzleLogMiddleware',
+        '@composer' => 'composer require --dev gmponos/guzzle_logger',
+      ]);
     }
   }
+  return $requirements;
 }
 
 /**
