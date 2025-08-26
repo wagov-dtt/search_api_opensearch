@@ -8,7 +8,7 @@
 use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api_opensearch\Plugin\OpenSearch\Connector\StandardConnector;
-use GuzzleLogMiddleware\LogMiddleware;
+use Drupal\search_api_opensearch\Plugin\search_api\backend\OpenSearchBackend;
 use OpenSearch\Client;
 use Psr\Log\NullLogger;
 
@@ -50,6 +50,25 @@ function search_api_opensearch_requirements(string $phase): array {
     }
   }
   return $requirements;
+}
+
+/**
+ * Set default value of ssl_verification option.
+ */
+function search_api_opensearch_update_9201() {
+  $search_api_servers = \Drupal::entityTypeManager()->getStorage('search_api_server')->loadMultiple();
+  foreach ($search_api_servers as $search_api_server) {
+    $backend = $search_api_server->getBackend();
+    if ($backend instanceof OpenSearchBackend) {
+      $connector = $backend->getConnector();
+      if ($connector instanceof StandardConnector) {
+        $backend_config = $search_api_server->getBackendConfig();
+        $backend_config['connector_config']['ssl_verification'] = TRUE;
+        $search_api_server->set('backend_config', $backend_config);
+        $search_api_server->save();
+      }
+    }
+  }
 }
 
 /**
