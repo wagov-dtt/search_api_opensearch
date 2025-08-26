@@ -182,6 +182,55 @@ class OpenSearchBackendTest extends BackendTestBase {
     $this->assertEquals(0, $tracker->getIndexedItemsCount());
     $result = $this->queryAllResults($osClient);
     $this->assertEquals(0, $result['hits']['total']['value']);
+
+    // Re-index the items for next test.
+    $this->indexItems($this->indexId);
+    $this->refreshIndices();
+    $this->assertEquals(5, $tracker->getIndexedItemsCount());
+    $result = $this->queryAllResults($osClient);
+    $this->assertEquals(5, $result['hits']['total']['value']);
+
+    // Turn on safety mode.
+    $serverConfig = \Drupal::configFactory()->getEditable('search_api.server.opensearch_server');
+    $data = $serverConfig->getOriginal();
+    $data['backend_config']['advanced']['safety_mode'] = ['test_opensearch_index' => TRUE];
+    $serverConfig->setData($data);
+    $serverConfig->save();
+
+    // Simulate an unexpected change by turning the field back to a text type.
+    // Safety mode should prevent any changes.
+    $field = $index->getField('new_field');
+    $field->setType('text');
+    $index->addField($field);
+    $index->save();
+    $this->assertEquals(5, $tracker->getIndexedItemsCount());
+    $result = $this->queryAllResults($osClient);
+    $this->assertEquals(5, $result['hits']['total']['value']);
+
+    // There should be one pending task to update the index.
+    /** @var \Drupal\search_api\Task\TaskManagerInterface $taskManager */
+    $taskManager = \Drupal::service('search_api.task_manager');
+    $this->assertEquals(1, $taskManager->getTasksCount());
+
+    // Turn off safety mode and re-save the index.
+    $serverConfig = \Drupal::configFactory()->getEditable('search_api.server.opensearch_server');
+    $data = $serverConfig->getOriginal();
+    $data['backend_config']['advanced']['safety_mode'] = ['test_opensearch_index' => FALSE];
+    $serverConfig->setData($data);
+    $serverConfig->save();
+
+    // Delete the task so that we can try again.
+    // @todo there is an infinite loop bug when trying to execute a pending
+    //   task.
+    $tasks = $taskManager->loadTasks();
+    $task = array_pop($tasks);
+    $taskManager->deleteTask($task->id());
+
+    // Now there should be no items as we turned off safety mode.
+    $index->save();
+    $this->assertEquals(0, $tracker->getIndexedItemsCount());
+    $result = $this->queryAllResults($osClient);
+    $this->assertEquals(0, $result['hits']['total']['value']);
   }
 
   /**

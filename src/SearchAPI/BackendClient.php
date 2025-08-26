@@ -246,7 +246,12 @@ class BackendClient implements BackendClientInterface {
     if ($this->indexExists($index)) {
       $result = $this->indexNeedsClearing($index);
       if ($result) {
-        $index->clear();
+        if ($this->isSafetyModeEnabled($index)) {
+          throw new SearchApiException('Safety mode is enabled. Index ' . $index->label() . ' was prevented from being cleared.');
+        }
+        else {
+          $index->clear();
+        }
       }
       $this->updateSettings($index);
       $this->updateFieldMapping($index);
@@ -398,9 +403,10 @@ class BackendClient implements BackendClientInterface {
         'index' => $this->getIndexId($index),
       ]);
     }
-    catch (OpenSearchExceptionInterface | ClientExceptionInterface) {
-      // If we can't get mappings for some reason, then return early.
-      return TRUE;
+    catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
+      // If the server has an error, throw an exception as we can't reliably
+      // compare mappings.
+      throw new SearchApiException(sprintf('%s when getting mappings for index %s.', $e->getMessage(), $index->id()), 0, $e);
     }
     $drupalMapping = $this->fieldParamsBuilder->mapFieldParams($this->getIndexId($index), $index);
 
@@ -427,12 +433,22 @@ class BackendClient implements BackendClientInterface {
   /**
    * Recursively diff an associative array to find differences.
    *
-   * If any difference is found bail early.
+   * If any difference is found log it and bail early.
    */
   private function mappingsHaveDifferences(array $array1, array $array2): bool {
     foreach ($array1 as $key => $value) {
       if (is_array($value)) {
-        if (!isset($array2[$key]) || !is_array($array2[$key])) {
+        if (!isset($array2[$key])) {
+          $this->logger->warning('Mapping changed: %key doesn\'t exist in Drupal mappings.', [
+            '%key' => $key,
+          ]);
+          return TRUE;
+        }
+        // @todo find an example of how this could occur?
+        elseif (!is_array($array2[$key])) {
+          $this->logger->warning('Mapping changed: configuration for %key is not correct in Drupal.', [
+            '%key' => $key,
+          ]);
           return TRUE;
         }
         else {
@@ -442,11 +458,30 @@ class BackendClient implements BackendClientInterface {
           }
         }
       }
-      elseif (!array_key_exists($key, $array2) || $array2[$key] !== $value) {
+      elseif ($array2[$key] !== $value) {
+        $this->logger->warning('Mapping changed: %array_2_value does not match %array_1_value for field %key.', [
+          '%array_1_value' => $value,
+          '%array_2_value' => $array2[$key],
+          '%key' => $key,
+        ]);
         return TRUE;
       }
     }
     return FALSE;
+  }
+
+  /**
+   * Check whether safety mode is enabled for this index.
+   */
+  private function isSafetyModeEnabled(IndexInterface $index): bool {
+    $backendConfig = $index->getServerInstance()->getBackendConfig();
+    $safetyMode = FALSE;
+    if (isset($backendConfig['advanced']['safety_mode'][$index->id()])) {
+      if ($backendConfig['advanced']['safety_mode'][$index->id()] === TRUE) {
+        $safetyMode = TRUE;
+      }
+    }
+    return $safetyMode;
   }
 
 }

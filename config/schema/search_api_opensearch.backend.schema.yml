@@ -25,3 +25,9 @@ plugin.plugin_configuration.search_api_backend.opensearch:
         max_ngram_diff:
           type: integer
           label: The maximum ngram difference
+        safety_mode:
+          type: sequence
+          label: Safety mode
+          sequence:
+            type: boolean
+            label: Safety mode on
