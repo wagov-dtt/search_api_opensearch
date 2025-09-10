@@ -76,7 +76,6 @@ trait OpenSearchTestTrait {
    */
   protected function refreshIndices(): void {
     $this->getBackend()
-      ->getConnector()
       ->getClient()
       ->indices()
       ->refresh();
