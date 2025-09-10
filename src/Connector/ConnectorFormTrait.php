@@ -122,7 +122,7 @@ trait ConnectorFormTrait {
    */
   public function validateConnectorConfigForm(array &$form, FormStateInterface $form_state, array $config): void {
     // Check if the OpenSearch connector plugin changed.
-    if ($form_state->getValue('connector') != $config['connector']) {
+    if (!isset($config['connector']) || $form_state->getValue('connector') != $config['connector']) {
       $connector_id = $form_state->getValue('connector');
       $new_connector = $this->connectorPluginManager->createInstance($connector_id);
       if (!$new_connector instanceof PluginFormInterface) {
