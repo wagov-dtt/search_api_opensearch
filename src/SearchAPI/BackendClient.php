@@ -36,12 +36,18 @@ class BackendClient implements BackendClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function isAvailable() {
+  public function isAvailable(bool $aoss_mode = FALSE): bool {
     try {
-      return $this->client->ping();
+      if (!$aoss_mode) {
+        return $this->client->ping();
+      }
+      // AOSS mode does not support ping, so we check we can cat indices without
+      // error.
+      $this->client->cat()->indices();
+      return TRUE;
     }
     catch (\Exception $e) {
-      $this->logger->error('%type: @message in %function (line %line of %file).', Error::decodeException($e));
+      Error::logException($this->logger, $e);
       return FALSE;
     }
   }
@@ -361,11 +367,17 @@ class BackendClient implements BackendClientInterface {
       return;
     }
 
+    $aoss_mode = $backendConfig['advanced']['aoss_mode'] ?? FALSE;
+
     try {
       $index_param = [
         'index' => $indexId,
       ];
-      $this->client->indices()->close($index_param);
+      // AOSS mode does not support closing/opening indices.
+      if (!$aoss_mode) {
+        // Close the index before updating settings that require the index
+        $this->client->indices()->close($index_param);
+      }
       $this->client->indices()->putSettings($index_param + [
         'body' => $settings,
       ]);
@@ -374,7 +386,10 @@ class BackendClient implements BackendClientInterface {
       throw new SearchApiException(sprintf('An error occurred updating settings for index %s.', $indexId), 0, $e);
     }
     finally {
-      $this->client->indices()->open($index_param);
+      // AOSS mode does not support closing/opening indices.
+      if (!$aoss_mode) {
+        $this->client->indices()->open($index_param);
+      }
     }
   }
 

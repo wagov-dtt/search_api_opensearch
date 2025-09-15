@@ -19,10 +19,13 @@ interface BackendClientInterface {
    * server, this can also be a ping. When it's a db-backend that runs in the
    * same database as the drupal installation; just returning TRUE is enough.
    *
+   * @param bool $aoss_mode
+   *   Use AWS OpenSearch Serverless (AOSS) mode.
+   *
    * @return bool
    *   The availability of the backend.
    */
-  public function isAvailable();
+  public function isAvailable(bool $aoss_mode = FALSE): bool;
 
   /**
    * Indexes the specified items.
