@@ -310,12 +310,8 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    * {@inheritdoc}
    */
   public function isAvailable(): bool {
-    if (!$this->configuration['advanced']['aoss_mode'] ?? FALSE) {
-      return $this->getBackendClient()->isAvailable();
-    }
-    // In AOSS mode, we cannot check using ping as the endpoint is no available.
-    return $this->getBackendClient()->isAvailableAoss();
-
+    $aoss_mode = $this->configuration['advanced']['aoss'] ?? FALSE;
+    return $this->getBackendClient()->isAvailable($aoss_mode);
   }
 
   /**

@@ -375,7 +375,6 @@ class BackendClient implements BackendClientInterface {
       ];
       // AOSS mode does not support closing/opening indices.
       if (!$aoss_mode) {
-        // Close the index before updating settings that require the index
         $this->client->indices()->close($index_param);
       }
       $this->client->indices()->putSettings($index_param + [
