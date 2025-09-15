@@ -339,6 +339,12 @@ class BackendClient implements BackendClientInterface {
    *   Index.
    */
   public function updateSettings(IndexInterface $index_param): void {
+    $backendConfig = $index_param->getServerInstance()->getBackendConfig();
+    $aoss_mode = $backendConfig['advanced']['aoss_mode'] ?? FALSE;
+    if ($aoss_mode) {
+      // In AOSS mode we cannot update settings after index creation.
+      return;
+    }
     $indexId = $this->getIndexId($index_param);
     $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index_param);
     $analyzers = array_reduce($params['body']['properties'], function (array $carry, array $field_definition) {
@@ -354,8 +360,6 @@ class BackendClient implements BackendClientInterface {
       $settings = NestedArray::mergeDeep($settings, $analyser->getSettings());
     }
 
-    $backendConfig = $index_param->getServerInstance()->getBackendConfig();
-
     $settings['max_ngram_diff'] = $backendConfig['advanced']['max_ngram_diff'] ?? 1;
 
     $event = new AlterSettingsEvent($settings, $backendConfig);
@@ -367,16 +371,11 @@ class BackendClient implements BackendClientInterface {
       return;
     }
 
-    $aoss_mode = $backendConfig['advanced']['aoss_mode'] ?? FALSE;
-
     try {
       $index_param = [
         'index' => $indexId,
       ];
-      // AOSS mode does not support closing/opening indices.
-      if (!$aoss_mode) {
-        $this->client->indices()->close($index_param);
-      }
+      $this->client->indices()->close($index_param);
       $this->client->indices()->putSettings($index_param + [
         'body' => $settings,
       ]);
@@ -385,10 +384,7 @@ class BackendClient implements BackendClientInterface {
       throw new SearchApiException(sprintf('An error occurred updating settings for index %s.', $indexId), 0, $e);
     }
     finally {
-      // AOSS mode does not support closing/opening indices.
-      if (!$aoss_mode) {
-        $this->client->indices()->open($index_param);
-      }
+      $this->client->indices()->open($index_param);
     }
   }
 

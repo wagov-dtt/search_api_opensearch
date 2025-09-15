@@ -176,11 +176,11 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       '#default_value' => $this->configuration['advanced']['max_ngram_diff'] ?? 1,
       '#min' => 1,
     ];
-    $form['advanced']['aoss'] = [
+    $form['advanced']['aoss_mode'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('OpenSearch Serverless (AOSS) mode'),
       '#description' => $this->t('Enable this option if using AWS OpenSearch Serverless (AOSS).'),
-      '#default_value' => $this->configuration['advanced']['aoss'] ?? FALSE,
+      '#default_value' => $this->configuration['advanced']['aoss_mode'] ?? FALSE,
     ];
 
     return $form;
@@ -310,7 +310,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    * {@inheritdoc}
    */
   public function isAvailable(): bool {
-    $aoss_mode = $this->configuration['advanced']['aoss'] ?? FALSE;
+    $aoss_mode = $this->configuration['advanced']['aoss_mode'] ?? FALSE;
     return $this->getBackendClient()->isAvailable($aoss_mode);
   }
 
