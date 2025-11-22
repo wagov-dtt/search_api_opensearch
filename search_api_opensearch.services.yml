@@ -80,6 +80,14 @@ services:
     class: Drupal\search_api_opensearch\SearchAPI\BackendClientFactory
   Drupal\search_api_opensearch\SearchAPI\BackendClientFactory: '@search_api_opensearch.backend_client_factory'
 
+  search_api_opensearch.lucene_query_factory:
+    class: Drupal\search_api_opensearch\SearchAPI\Lucene\QueryFactory
+  Drupal\search_api_opensearch\SearchAPI\Lucene\QueryFactory: '@search_api_opensearch.lucene_query_factory'
+
+  search_api_opensearch.lucene_term_query_factory:
+    class: Drupal\search_api_opensearch\SearchAPI\Lucene\TermQueryFactory
+  Drupal\search_api_opensearch\SearchAPI\Lucene\TermQueryFactory: '@search_api_opensearch.lucene_term_query_factory'
+
   search_api_opensearch.synonyms_subscriber:
     class: Drupal\search_api_opensearch\Event\SynonymsSubscriber
 
