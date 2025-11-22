@@ -3,13 +3,39 @@
 namespace Drupal\search_api_opensearch\SearchAPI\Query;
 
 use Drupal\search_api\Query\QueryInterface;
+use Drupal\search_api_opensearch\Event\SearchStringEvent;
+use Drupal\search_api_opensearch\Event\SearchStringTermEvent;
+use Drupal\search_api_opensearch\SearchAPI\Lucene\QueryFactory;
+use Drupal\search_api_opensearch\SearchAPI\Lucene\TermQueryFactory;
 use MakinaCorpus\Lucene\Query;
-use MakinaCorpus\Lucene\TermQuery;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides a search param builder.
  */
 class SearchParamBuilder {
+
+  public function __construct(
+    protected ?EventDispatcherInterface $eventDispatcher = NULL,
+    protected ?QueryFactory $queryFactory = NULL,
+    protected ?TermQueryFactory $termQueryFactory = NULL,
+  ) {
+    if ($eventDispatcher === NULL) {
+      @trigger_error('Calling ' . __CLASS__ . ' constructor without the $eventDispatcher argument is deprecated in search_api_opensearch:2.5.1 and it will be required in search_api_opensearch:3.0.0. See https://www.drupal.org/project/search_api_opensearch/issues/3559140', E_USER_DEPRECATED);
+      /** @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection */
+      $this->eventDispatcher = \Drupal::service(EventDispatcherInterface::class);
+    }
+    if ($queryFactory === NULL) {
+      @trigger_error('Calling ' . __CLASS__ . ' constructor without the $queryFactory argument is deprecated in search_api_opensearch:2.5.1 and it will be required in search_api_opensearch:3.0.0. See https://www.drupal.org/project/search_api_opensearch/issues/3559140', E_USER_DEPRECATED);
+      /** @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection */
+      $this->queryFactory = \Drupal::service(QueryFactory::class);
+    }
+    if ($termQueryFactory === NULL) {
+      @trigger_error('Calling ' . __CLASS__ . ' constructor without the $termQueryFactory argument is deprecated in search_api_opensearch:2.5.1 and it will be required in search_api_opensearch:3.0.0. See https://www.drupal.org/project/search_api_opensearch/issues/3559140', E_USER_DEPRECATED);
+      /** @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection */
+      $this->termQueryFactory = \Drupal::service(TermQueryFactory::class);
+    }
+  }
 
   /**
    * Builds the search params for the query.
@@ -86,19 +112,24 @@ class SearchParamBuilder {
    *   The lucene query.
    */
   public function buildSearchString(array $keys, ?string $fuzziness = "auto"): Query {
+    $query = $this->queryFactory->create();
+
+    // Allow other modules to modify the query and keys.
+    $event = new SearchStringEvent($query, $keys);
+    $this->eventDispatcher->dispatch($event);
+    $keys = $event->getKeys();
+
+    // Set options on the query.
     $conjunction = $keys['#conjunction'] ?? Query::OP_OR;
-    $negation = !empty($keys['#negation']);
+    $query->setOperator($conjunction);
+    if (!empty($keys['#negation'])) {
+      $query->setExclusion(Query::OP_PROHIBIT);
+    }
 
     // Filter out top level properties beginning with '#'.
     $keys = array_filter($keys, function (string $key) {
       return $key[0] !== '#';
     }, ARRAY_FILTER_USE_KEY);
-
-    // Create a CollectionQuery with the above values.
-    $query = (new Query())->setOperator($conjunction);
-    if ($negation) {
-      $query->setExclusion(Query::OP_PROHIBIT);
-    }
 
     // Add a TermQuery for each key, recurse on arrays.
     foreach ($keys as $key) {
@@ -108,10 +139,12 @@ class SearchParamBuilder {
         $termQuery = $this->buildSearchString($key, $fuzziness);
       }
       elseif (is_string($key)) {
-        $termQuery = (new TermQuery())->setValue($key);
+        $termQuery = $this->termQueryFactory->create()->setValue($key);
         if (!empty($fuzziness)) {
           $termQuery->setFuzzyness($fuzziness);
         }
+        $event = new SearchStringTermEvent($query, $termQuery, $key, $fuzziness);
+        $this->eventDispatcher->dispatch($event);
       }
 
       if (!empty($termQuery)) {
