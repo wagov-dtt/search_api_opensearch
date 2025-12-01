@@ -39,11 +39,13 @@ class FacetParamBuilder {
    *   Search API query.
    * @param array $indexFields
    *   The index field, keyed by field identifier.
+   * @param array $searchParams
+   *   (optional) Query parameters for the main query.
    *
    * @return array
    *   The facets params.
    */
-  public function buildFacetParams(QueryInterface $query, array $indexFields) {
+  public function buildFacetParams(QueryInterface $query, array $indexFields, array $searchParams = []) {
     $params = [];
     $facets = $query->getOption('search_api_facets', []);
     if (empty($facets)) {
@@ -57,7 +59,7 @@ class FacetParamBuilder {
         continue;
       }
       // Default to term bucket aggregation.
-      $params += $this->buildTermBucketAgg($query, $facet_id, $facet);
+      $params += $this->buildTermBucketAgg($query, $facet_id, $facet, $searchParams);
     }
 
     return $params;
@@ -72,11 +74,13 @@ class FacetParamBuilder {
    *   The key.
    * @param array $facet
    *   The facet.
+   * @param array $searchParams
+   *   (optional) Query parameters for the main query.
    *
    * @return array
    *   The bucket aggregation.
    */
-  protected function buildTermBucketAgg(QueryInterface $query, string $facet_id, array $facet): array {
+  protected function buildTermBucketAgg(QueryInterface $query, string $facet_id, array $facet, array $searchParams = []): array {
     $terms_agg = [
       'terms' => ['field' => $facet['field']],
     ];
@@ -116,6 +120,19 @@ class FacetParamBuilder {
         $allOtherFilters = $this->filterBuilder->buildFilters($filteredConditionGroup, $index_fields);
 
         if (!empty($allOtherFilters)) {
+          $globalAggFilters = [
+            'filter' => ['bool' => ['filter' => $allOtherFilters]],
+            'aggs' => [
+              $facet_id => $terms_agg,
+            ],
+          ];
+
+          // If there is a query string in the main query, filter the global
+          // aggregation by that same query string.
+          if (!empty($searchParams)) {
+            $globalAggFilters['filter']['bool']['must'] = $searchParams;
+          }
+
           // Create a global aggregation to keep all options visible.
           $param = [
             // Keep the standard aggregation to maintain BC.
@@ -124,12 +141,7 @@ class FacetParamBuilder {
             $facet_id . '_global' => [
               'global' => (object) [],
               'aggs' => [
-                $facet_id => [
-                  'filter' => ['bool' => ['filter' => $allOtherFilters]],
-                  'aggs' => [
-                    $facet_id => $terms_agg,
-                  ],
-                ],
+                $facet_id => $globalAggFilters,
               ],
             ],
           ];

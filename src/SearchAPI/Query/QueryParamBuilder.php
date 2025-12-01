@@ -122,7 +122,7 @@ class QueryParamBuilder {
     }
 
     if (!empty($query->getOption('search_api_facets'))) {
-      $facetParams = $this->facetBuilder->buildFacetParams($query, $index_fields);
+      $facetParams = $this->facetBuilder->buildFacetParams($query, $index_fields, $searchParams);
       if (!empty($facetParams)) {
         $body['aggs'] = $facetParams;
       }
