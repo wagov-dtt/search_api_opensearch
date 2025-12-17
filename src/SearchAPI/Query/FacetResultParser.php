@@ -63,27 +63,20 @@ class FacetResultParser {
   protected function getFacetValues(array $buckets, string $type): array {
     $terms = [];
     foreach ($buckets as $bucket) {
-
-      $filter = NULL;
-
       if ($type === 'date') {
-        if (isset($bucket['key_as_string'])) {
-          // key_as_string is an ISO 8601 date with millisecond precision.
-          // EG: 2016-03-04T12:00:00.000Z.
-          $datetime = new \DateTimeImmutable($bucket['key_as_string']);
-          $filter = $datetime->getTimestamp();
-        }
+        // key_as_string is an ISO 8601 date with millisecond precision.
+        // EG: 2016-03-04T12:00:00.000Z.
+        $datetime = new \DateTimeImmutable($bucket['key_as_string']);
+        $filter = $datetime->getTimestamp();
       }
       else {
         $filter = $bucket['key'];
       }
 
-      if (!is_null($filter)) {
-        $terms[] = [
-          'count' => $bucket['doc_count'],
-          'filter' => '"' . $filter . '"',
-        ];
-      }
+      $terms[] = [
+        'count' => $bucket['doc_count'],
+        'filter' => '"' . $filter . '"',
+      ];
     }
     return $terms;
   }
