@@ -56,6 +56,13 @@ class MoreLikeThisParamBuilder {
       $id = $mltOptions['id'];
       if ($entity_type_id = $datasource->getEntityTypeId()) {
         $entity = $this->entityTypeManager->getStorage($entity_type_id)->load($id);
+        // Skip this datasource if the entity cannot be loaded.
+        // This happens when an index contains multiple entity types
+        // (e.g., nodes and files) and the ID belongs to a different
+        // entity type.
+        if ($entity === NULL) {
+          continue;
+        }
         $id = SearchApiUtility::createCombinedId(
           $datasource->getPluginId(),
           $datasource->getItemId($entity->getTypedData())
