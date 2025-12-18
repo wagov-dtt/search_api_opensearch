@@ -155,6 +155,11 @@ class BackendClient implements BackendClientInterface {
     $resultSet = $query->getResults();
     $index = $query->getIndex();
     $indexId = $this->getIndexId($index);
+    if ($index->isValidDatasource('opensearch_document')) {
+      $realOpenSearchCloudIndexId = $index->getDatasource('opensearch_document')->getIndexName();
+      $indexId = !empty($realOpenSearchCloudIndexId) ? $realOpenSearchCloudIndexId : $indexId;
+    };
+
     $params = [
       'index' => $indexId,
     ];
@@ -212,7 +217,7 @@ class BackendClient implements BackendClientInterface {
    */
   public function addIndex(IndexInterface $index): void {
     $indexId = $this->getIndexId($index);
-    if ($this->indexExists($index)) {
+    if ($this->indexExists($index) || $index->isReadOnly()) {
       return;
     }
 
@@ -271,11 +276,15 @@ class BackendClient implements BackendClientInterface {
   public function updateFieldMapping(IndexInterface $index): void {
     $indexId = $this->getIndexId($index);
     try {
+      $this->client->indices()->close(['index' => $indexId]);
       $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index);
       $this->client->indices()->putMapping($params);
     }
     catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
       throw new SearchApiException(sprintf('An error occurred updating field mappings for index %s.', $indexId), 0, $e);
+    }
+    finally {
+      $this->client->indices()->open(['index' => $indexId]);
     }
   }
 

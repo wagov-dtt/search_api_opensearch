@@ -91,6 +91,10 @@ services:
   search_api_opensearch.synonyms_subscriber:
     class: Drupal\search_api_opensearch\Event\SynonymsSubscriber
 
+  search_api_opensearch.field_manager:
+    class: Drupal\search_api_opensearch\OpenSearchFieldManager
+    arguments: ['@cache.discovery']
+
   OpenSearch\ClientFactoryInterface:
     class: OpenSearch\GuzzleClientFactory
     arguments:
