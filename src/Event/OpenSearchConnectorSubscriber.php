@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\search_api_opensearch\Event;
+namespace Drupal\search_api_opensearch\EventSubscriber;
 
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\search_api_opensearch\TypedData\OpenSearchDateDefinitionInterface;

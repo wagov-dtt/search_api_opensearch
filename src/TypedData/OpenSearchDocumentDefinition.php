@@ -46,7 +46,7 @@ class OpenSearchDocumentDefinition extends ComplexDataDefinitionBase implements 
    * {@inheritdoc}
    */
   public function getIndexId() {
-    return isset($this->definition['constraints']['Index']) ? $this->definition['constraints']['Index'] : NULL;
+    return $this->definition['constraints']['Index'] ?? NULL;
   }
 
   /**

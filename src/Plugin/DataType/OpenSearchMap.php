@@ -6,6 +6,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\Attribute\DataType;
 use Drupal\Core\TypedData\Plugin\DataType\Map;
 use Drupal\search_api_opensearch\TypedData\OpenSearchMapDefinition;
+use function array_keys;
 
 /**
  * Defines the OpenSearch map data type.
@@ -35,7 +36,7 @@ class OpenSearchMap extends Map {
     // Remove existing properties value if not set in the new values.
     $property_keys = array_keys($this->properties) + array_keys($values);
     foreach ($property_keys as $property_key) {
-      $this->writePropertyValue($property_key, isset($values[$property_key]) ? $values[$property_key] : NULL);
+      $this->writePropertyValue($property_key, $values[$property_key] ?? NULL);
     }
 
     // Notify the parent of any changes.

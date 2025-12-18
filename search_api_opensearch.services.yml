@@ -96,7 +96,7 @@ services:
     arguments: ['@cache.discovery']
 
   search_api_opensearch.event_subscriber:
-    class: Drupal\search_api_opensearch\Event\OpenSearchConnectorSubscriber
+    class: Drupal\search_api_opensearch\EventSubscriber\OpenSearchConnectorSubscriber
     arguments: [ '@module_handler', '@plugin.manager.views.field' ]
     tags:
       - { name: event_subscriber }
