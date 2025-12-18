@@ -53,7 +53,7 @@ class QueryParamBuilder {
     if ($index->isValidDatasource('opensearch_document')) {
       $realOpenSearchCloudIndexId = $index->getDatasource('opensearch_document')->getIndexName();
       $indexId = !empty($realOpenSearchCloudIndexId) ? $realOpenSearchCloudIndexId : $indexId;
-    };
+    }
     $params = [
       'index' => $indexId,
     ];

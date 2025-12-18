@@ -1,0 +1,16 @@
+plugin.plugin_configuration.search_api_datasource.opensearch_document:*:
+  type: mapping
+  label: "Opensearch document datasource configuration"
+  mapping:
+    real_opensesarchcloud_index_id:
+      type: string
+      label: "Real OpenSearch Index ID"
+    label_field:
+      type: string
+      label: "Label field"
+    url_field:
+      type: string
+      label: "URL field"
+    combined_id:
+      type: boolean
+      label: "Combined ID"

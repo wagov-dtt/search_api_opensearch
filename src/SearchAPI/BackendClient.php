@@ -158,7 +158,7 @@ class BackendClient implements BackendClientInterface {
     if ($index->isValidDatasource('opensearch_document')) {
       $realOpenSearchCloudIndexId = $index->getDatasource('opensearch_document')->getIndexName();
       $indexId = !empty($realOpenSearchCloudIndexId) ? $realOpenSearchCloudIndexId : $indexId;
-    };
+    }
 
     $params = [
       'index' => $indexId,
@@ -171,6 +171,7 @@ class BackendClient implements BackendClientInterface {
       }
     }
     catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
+      $this->logger->error($e->getMessage());
       throw new SearchApiException(sprintf('Network error: %s', $e->getMessage()), 0, $e);
     }
 
