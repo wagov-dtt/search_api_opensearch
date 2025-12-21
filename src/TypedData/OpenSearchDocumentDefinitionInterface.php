@@ -8,7 +8,7 @@ use Drupal\Core\TypedData\ComplexDataDefinitionInterface;
  */
 interface OpenSearchDocumentDefinitionInterface  extends ComplexDataDefinitionInterface {
 
-  const DATA_TYPE_ID = 'elasticsearch_document';
+  const DATA_TYPE_ID = 'opensearch_document';
 
   /**
    * Gets the Search API index ID.

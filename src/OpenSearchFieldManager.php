@@ -10,7 +10,7 @@ use Drupal\Core\Logger\LoggerChannelTrait;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\TypedData\DataDefinition;
 use Drupal\Core\TypedData\ListDataDefinition;
-use Drupal\search_api_opensearch\Connector\OpenSearchEndpointConnector;
+use Drupal\search_api_opensearch\Plugin\OpenSearch\Connector\OpenSearchEndpointConnector;
 use Drupal\search_api_opensearch\TypedData\OpenSearchDateDefinitionInterface;
 use Drupal\search_api_opensearch\TypedData\OpenSearchMapDefinition;
 use Drupal\search_api_opensearch\TypedData\OpenSearchMapDefinitionInterface;
@@ -91,7 +91,6 @@ class OpenSearchFieldManager implements OpenSearchFieldManagerInterface {
    */
   protected function buildFieldDefinitions($cluster_name, $index_name) {
     $fields = [];
-
     try {
       // Get the list of the fields in index directly from opensearch.
       //****TODO: Get clusters and clients for clusters.
@@ -100,10 +99,10 @@ class OpenSearchFieldManager implements OpenSearchFieldManagerInterface {
       if ($server) {
         $backend = $server->getBackend();
 
-        $connector = $backend->getConnector();
+        $connector = $backend->getConnector($backend->getConfiguration()['connector'], $backend->getConfiguration()['connector_config']);
 
         if ($connector instanceof OpenSearchEndpointConnector) {
-          $index_mapping = $connector->getOpenSearchFields();
+          $index_mapping = $connector->getOpenSearchFields($index_name);
           $fields = $this->buildFieldDefinitionsFromIndexMapping($index_mapping[$index_name]['mappings']['properties']);
           $fields['_id'] = DataDefinition::create('string')
             ->setLabel('OpenSearch ID');

@@ -98,7 +98,7 @@ class FieldMapper {
   }
 
   /**
-   * Helper function. Get the elasticsearch mapping for a field.
+   * Helper function. Get the OpenSearch mapping for a field.
    *
    * @param \Drupal\search_api\Item\FieldInterface $field
    *   The field.

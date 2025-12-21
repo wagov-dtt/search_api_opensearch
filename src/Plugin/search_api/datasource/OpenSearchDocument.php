@@ -5,6 +5,7 @@ namespace Drupal\search_api_opensearch\Plugin\search_api\datasource;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\PluginFormInterface;
 use Drupal\Core\TypedData\ComplexDataInterface;
+use Drupal\search_api\Utility\Utility;
 use Drupal\search_api_opensearch\OpenSearchFieldManagerInterface;
 use Drupal\search_api_opensearch\TypedData\OpenSearchDocumentDefinitionInterface;
 use Drupal\search_api\Datasource\DatasourcePluginBase;
@@ -190,6 +191,7 @@ class OpenSearchDocument extends DatasourcePluginBase implements PluginFormInter
    */
   public function loadMultiple(array $ids) {
     $documents = [];
+
     try {
       // Query the index for the OpenSearch documents.
       $results = $this->index->query()->addCondition('_id', $ids, 'IN')->range(0, count($ids))->execute()->getResultItems();
@@ -204,7 +206,7 @@ class OpenSearchDocument extends DatasourcePluginBase implements PluginFormInter
 
     catch (SearchApiException $e) {
       // Couldn't load items from server, return an empty array.
-      $this->logger->error($e->getMessage());
+      $this->logException($e);
     }
 
     return $documents;

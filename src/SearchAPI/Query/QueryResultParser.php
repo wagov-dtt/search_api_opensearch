@@ -5,7 +5,8 @@ namespace Drupal\search_api_opensearch\SearchAPI\Query;
 use Drupal\Core\TypedData\ComplexDataDefinitionInterface;
 use Drupal\Core\TypedData\DataDefinitionInterface;
 use Drupal\Core\TypedData\ListDataDefinition;
-use Drupal\elasticsearch_connector\Plugin\search_api\datasource\OpenSearchDocument;
+use Drupal\search_api\Utility\Utility;
+use Drupal\search_api_opensearch\Plugin\search_api\datasource\OpenSearchDocument;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSetInterface;
 use Drupal\search_api\Utility\FieldsHelperInterface;
@@ -64,7 +65,7 @@ class QueryResultParser {
     // Add each search result to the results array.
     if (!empty($response['hits']['hits'])) {
       foreach ($response['hits']['hits'] as $result) {
-        if (Utility::splitCombinedId($result['_id'])[0] && !$is_combined_id) {
+        if (Utility::splitCombinedId($result['_id'])[0] && $is_combined_id) {
           $item_id = $result['_id'];
         } else {
           $item_id = Utility::createCombinedId($datasource->getPluginId(), $result['_id']);
@@ -88,6 +89,8 @@ class QueryResultParser {
           $field->setValues(static::parseResultValue($source_value, $field_definition));
           $result_item->setField($source_id, $field);
         }
+
+        $results->addResultItem($result_item);
       }
 
       if (!empty($response['aggregations'])) {
