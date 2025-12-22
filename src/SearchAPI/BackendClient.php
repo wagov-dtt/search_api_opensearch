@@ -279,6 +279,12 @@ class BackendClient implements BackendClientInterface {
     try {
       $this->client->indices()->close(['index' => $indexId]);
       $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index);
+      // @todo: We require the _id to make the index and view integration work. However,
+      // '_id' is a metadata field that OS manages and we cannot adjust it. For now, we
+      // will remove it from the mapping. This only happens if you update the server after you add the field.
+      if (!empty($params['body']['properties']['_id'])) {
+        unset($params['body']['properties']['_id']);
+      }
       $this->client->indices()->putMapping($params);
     }
     catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {

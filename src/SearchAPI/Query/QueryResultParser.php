@@ -65,7 +65,7 @@ class QueryResultParser {
     // Add each search result to the results array.
     if (!empty($response['hits']['hits'])) {
       foreach ($response['hits']['hits'] as $result) {
-        if (Utility::splitCombinedId($result['_id'])[0] && $is_combined_id) {
+        if (Utility::splitCombinedId($result['_id'])[0] && !$is_combined_id) {
           $item_id = $result['_id'];
         } else {
           $item_id = Utility::createCombinedId($datasource->getPluginId(), $result['_id']);
