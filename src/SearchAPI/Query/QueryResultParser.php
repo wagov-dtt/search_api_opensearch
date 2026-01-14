@@ -38,8 +38,7 @@ class QueryResultParser {
    * @return \Drupal\search_api\Query\ResultSetInterface
    *   The results of the search.
    */
-  public function parseResult(QueryInterface $query, array $response): ResultSetInterface
-  {
+  public function parseResult(QueryInterface $query, array $response): ResultSetInterface {
     $index = $query->getIndex();
 
     // Set up the results array.
@@ -50,22 +49,29 @@ class QueryResultParser {
     $fields_helper = \Drupal::getContainer()->get('search_api.fields_helper');
 
     $datasources = $index->getDatasources();
-    $datasource = reset($datasources);
 
     $is_combined_id = FALSE;
     $field_definitions = [];
-    if ($datasource instanceof OpenSearchDocument) {
-      /** @var \Drupal\search_api_opensearch\OpenSearchFieldManagerInterface $field_manager */
-      $field_manager = \Drupal::service('search_api_opensearch.field_manager');
-      /** @var \Drupal\search_api_opensearch\Plugin\search_api\datasource\OpenSearchDocument $datasource */
-      $field_definitions = $field_manager->getFieldDefinitions($index, $datasource->getClusterName(), $datasource->getIndexName());
-      $is_combined_id = $datasource->getConfiguration()['combined_id'];
+    foreach ($datasources as $datasource) {
+      if ($datasource instanceof OpenSearchDocument) {
+        /** @var \Drupal\search_api_opensearch\OpenSearchFieldManagerInterface $field_manager */
+        $field_manager = \Drupal::service('search_api_opensearch.field_manager');
+        /** @var \Drupal\search_api_opensearch\Plugin\search_api\datasource\OpenSearchDocument $datasource */
+        $field_definitions = $field_manager->getFieldDefinitions($index, $datasource->getClusterName(), $datasource->getIndexName());
+        $is_combined_id = $datasource->getConfiguration()['combined_id'];
+        break;
+      }
     }
 
     // Add each search result to the results array.
     if (!empty($response['hits']['hits'])) {
       foreach ($response['hits']['hits'] as $result) {
-        if (Utility::splitCombinedId($result['_id'])[0] && !$is_combined_id) {
+        $result_datasource = Utility::splitCombinedId($result['_id'])[0];
+        if ($result_datasource != $datasource->getPluginId()) {
+          # todo: determine what to do with result items that are not OpenSearchDocument. Is it our responsibility to
+          # create the item? what is the field config does not include their fields?
+        }
+        if ($result_datasource && $is_combined_id) {
           $item_id = $result['_id'];
         } else {
           $item_id = Utility::createCombinedId($datasource->getPluginId(), $result['_id']);

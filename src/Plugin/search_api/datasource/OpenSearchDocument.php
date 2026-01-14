@@ -192,6 +192,12 @@ class OpenSearchDocument extends DatasourcePluginBase implements PluginFormInter
   public function loadMultiple(array $ids) {
     $documents = [];
 
+    if ($this->configuration['combined_id']) {
+      foreach ($ids as $key => $id) {
+        $ids[$key] = Utility::createCombinedId($this->pluginId, $id);
+      }
+    }
+
     try {
       // Query the index for the OpenSearch documents.
       $results = $this->index->query()->addCondition('_id', $ids, 'IN')->range(0, count($ids))->execute()->getResultItems();
@@ -200,7 +206,9 @@ class OpenSearchDocument extends DatasourcePluginBase implements PluginFormInter
       foreach ($results as $result) {
         /** @var \Drupal\search_api_opensearch\Plugin\DataType\OpenSearchDocument $document */
         $document = $datatype_plugin::createFromItem($result);
-        $documents[$result->getExtraData('opensearch_result')['_id']] = $document;
+        $result_key =  $this->configuration['combined_id'] ? Utility::splitCombinedId($result->getExtraData('opensearch_result')['_id'])[1] : $result->getExtraData('opensearch_result')['_id'];
+        $documents[$result_key] = $document;
+
       }
     }
 
