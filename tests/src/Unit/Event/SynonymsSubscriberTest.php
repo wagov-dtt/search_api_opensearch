@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api_opensearch\Unit\Event;
 
-use Drupal\Tests\UnitTestCaseTest;
 use Drupal\search_api_opensearch\Event\AlterSettingsEvent;
 use Drupal\search_api_opensearch\Event\SynonymsSubscriber;
+use Drupal\Tests\UnitTestCase;
 
 /**
  * Tests the SynonymsSubscriber.
@@ -14,7 +14,7 @@ use Drupal\search_api_opensearch\Event\SynonymsSubscriber;
  * @group search_api_opensearch
  * @coversDefaultClass \Drupal\search_api_opensearch\Event\SynonymsSubscriber
  */
-class SynonymsSubscriberTest extends UnitTestCaseTest {
+class SynonymsSubscriberTest extends UnitTestCase {
 
   /**
    * @covers ::onAlterSettings
