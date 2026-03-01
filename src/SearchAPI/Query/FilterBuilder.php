@@ -55,7 +55,7 @@ class FilterBuilder {
           $value = $condition->getValue();
           $operator = (string) $condition->getOperator();
 
-          if ($field_id === '' || is_null($value) || $operator === '') {
+          if ($field_id === '' || $operator === '') {
             // @todo When using views the sort field is coming as a filter and
             // messing with this section.
             $this->logger->warning("Invalid condition %condition", ['%condition' => $condition]);
