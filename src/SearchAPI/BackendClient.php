@@ -105,14 +105,21 @@ class BackendClient implements BackendClientInterface {
       return [];
     }
 
-    $indexId = $this->getIndexId($index);
     if ($this->isBlueGreenActive) {
-      foreach ($this->getBlueGreenIndexIds($index) as $realIndexId) {
-        if (!$this->indexExistsById($realIndexId)) {
-          $this->createIndexById($index, $realIndexId);
-        }
+      $indexId = $this->getActiveIndexId($index);
+      if (!$this->indexExistsById($indexId)) {
+        $this->createIndexById($index, $indexId);
+      }
 
-        $this->indexItemsByIndexId($realIndexId, $index, $items);
+      $this->indexItemsByIndexId($indexId, $index, $items);
+
+      // If dirty is set, index on the inactive index as well to keep it up to date until we can swap.
+      if ($this->isIndexDirty($index)) {
+        $inactiveIndexId = $this->getInactiveIndexId($index);
+        if (!$this->indexExistsById($inactiveIndexId)) {
+          $this->createIndexById($index, $inactiveIndexId);
+        }
+        $this->indexItemsByIndexId($inactiveIndexId, $index, $items);
       }
     }
     else {
@@ -120,6 +127,7 @@ class BackendClient implements BackendClientInterface {
         $this->addIndex($index);
       }
 
+      $indexId = $this->getIndexId($index);
       $this->indexItemsByIndexId($indexId, $index, $items);
     }
 
