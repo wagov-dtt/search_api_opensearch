@@ -95,7 +95,7 @@ class BackendClient implements BackendClientInterface {
     protected StateInterface $state,
     protected array $settings = [],
   ) {
-    $this->isBlueGreenActive = $this->state->get('search_api_opensearch_blue_green_active', TRUE);
+    $this->isBlueGreenActive = !empty($settings['blue_green']);
   }
 
   /**

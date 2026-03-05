@@ -179,6 +179,12 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       '#default_value' => $this->configuration['advanced']['max_ngram_diff'] ?? 1,
       '#min' => 1,
     ];
+    $form['advanced']['blue_green'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Blue-green indexing'),
+      '#description' => $this->t('Enable blue-green indexing for zero-downtime reindexing.'),
+      '#default_value' => $this->configuration['advanced']['blue_green'] ?? FALSE,
+    ];
 
     return $form;
   }
@@ -238,6 +244,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       $settings = [
         'prefix' => $this->getPrefix(),
         'fuzziness' => $this->getFuzziness(),
+        'blue_green' => $this->isBlueGreenIndexingEnabled(),
       ];
       $this->backendClient = $this->backendClientFactory->create($this->getClient(), $settings);
     }
@@ -262,6 +269,13 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    */
   public function getFuzziness(): string {
     return $this->configuration['advanced']['fuzziness'] ?? 'auto';
+  }
+
+  /**
+   * Get the blue-green indexing setting.
+   */
+  public function isBlueGreenIndexingEnabled(): bool {
+    return !empty($this->configuration['advanced']['blue_green']);
   }
 
   /**
@@ -292,6 +306,11 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
         'status' => $ping ? 'ok' : 'error',
       ];
     }
+
+    $info[] = [
+      'label' => $this->t('Blue green indexing'),
+      'info' => $this->isBlueGreenIndexingEnabled() ? $this->t('Enabled') : $this->t('Disabled'),
+    ];
 
     return $info;
   }
