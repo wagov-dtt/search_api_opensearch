@@ -8,6 +8,7 @@ use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api_opensearch\Plugin\search_api\backend\OpenSearchBackend;
+use OpenSearch\Client;
 use OpenSearch\Common\Exceptions\NoNodesAvailableException;
 
 /**
@@ -79,6 +80,21 @@ trait OpenSearchTestTrait {
       ->getClient()
       ->indices()
       ->refresh();
+  }
+
+  /**
+   * Returns the OS response for all documents.
+   */
+  protected function queryAllResults(Client $client): array {
+    return $client->search([
+      'index' => $this->prefix . $this->indexId,
+      'body' => [
+        'query' => [
+          'match_all' => new \StdClass(),
+        ],
+      ],
+      'track_total_hits' => TRUE,
+    ]);
   }
 
 }
