@@ -29,6 +29,11 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 class BackendClient implements BackendClientInterface {
 
+  /**
+   * Is blue green active.
+   */
+  protected bool $isBlueGreenActive = TRUE;
+
   use DependencySerializationTrait {
     __sleep as traitSleep;
   }
@@ -86,22 +91,52 @@ class BackendClient implements BackendClientInterface {
     protected EventDispatcherInterface $eventDispatcher,
     protected array $settings = [],
   ) {
+    $this->isBlueGreenActive = \Drupal::state()->get('search_api_opensearch_blue_green_active', TRUE);
   }
 
   /**
    * {@inheritdoc}
    */
   public function indexItems(IndexInterface $index, array $items): array {
+    // Check if we need to swap.
+    $this->checkForSwap($index);
+
     if (empty($items)) {
       return [];
     }
 
-    // Handle someone trying to push to an index that doesn't exist.
-    if (!$this->indexExists($index)) {
-      $this->addIndex($index);
+    $indexId = $this->getIndexId($index);
+    if ($this->isBlueGreenActive) {
+      foreach ($this->getBlueGreenIndexIds($index) as $realIndexId) {
+        if (!$this->indexExistsById($realIndexId)) {
+          $this->createIndexById($index, $realIndexId);
+        }
+
+        $this->indexItemsByIndexId($realIndexId, $index, $items);
+      }
+    }
+    else {
+      if (!$this->indexExists($index)) {
+        $this->addIndex($index);
+      }
+
+      $this->indexItemsByIndexId($indexId, $index, $items);
     }
 
-    $indexId = $this->getIndexId($index);
+    // Check if we need to swap.
+    $this->checkForSwap($index, count($items));
+
+    return array_keys($items);
+  }
+
+  /**
+   * Index items using index Id.
+   */
+  private function indexItemsByIndexId(string $indexId, IndexInterface $index, array $items): array {
+    if (empty($items)) {
+      return [];
+    }
+
     $params = $this->indexParamBuilder->buildIndexParams($indexId, $index, $items);
 
     try {
@@ -126,7 +161,6 @@ class BackendClient implements BackendClientInterface {
     }
 
     return array_keys($items);
-
   }
 
   /**
@@ -138,6 +172,28 @@ class BackendClient implements BackendClientInterface {
     }
 
     $indexId = $this->getIndexId($index);
+    if ($this->isBlueGreenActive) {
+      foreach ($this->getBlueGreenIndexIds($index) as $realIndexId) {
+        if ($this->indexExistsById($realIndexId)) {
+          $this->deleteItemsByIndexId($realIndexId, $item_ids);
+        }
+      }
+    }
+    else {
+      if ($this->indexExists($index)) {
+        $this->deleteItemsByIndexId($indexId, $item_ids);
+      }
+    }
+  }
+
+  /**
+   * Delete items by index Id.
+   */
+  private function deleteItemsByIndexId(string $indexId, array $item_ids): void {
+    if (empty($item_ids)) {
+      return;
+    }
+
     $params = $this->deleteParamBuilder->buildDeleteParams($indexId, $item_ids);
     try {
       $this->client->bulk($params);
@@ -145,7 +201,6 @@ class BackendClient implements BackendClientInterface {
     catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
       throw new SearchApiException(sprintf('An error occurred deleting items from the index %s.', $indexId), 0, $e);
     }
-
   }
 
   /**
@@ -158,6 +213,12 @@ class BackendClient implements BackendClientInterface {
     $params = [
       'index' => $indexId,
     ];
+
+    if ($this->isBlueGreenActive) {
+      $indexId = $this->getActiveIndexId($index);
+      $params['index'] = $indexId;
+    }
+
     try {
       // Check index exists.
       if (!$this->client->indices()->exists($params)) {
@@ -173,7 +234,6 @@ class BackendClient implements BackendClientInterface {
     $params = $this->queryParamBuilder->buildQueryParams($indexId, $query, $this->settings);
 
     try {
-
       // When set to true the search response will always track the number of
       // hits that match the query accurately.
       $params['track_total_hits'] = TRUE;
@@ -193,10 +253,40 @@ class BackendClient implements BackendClientInterface {
    * {@inheritdoc}
    */
   public function removeIndex($index): void {
-    if (!$this->indexExists($index)) {
+    $indexId = $this->getIndexId($index);
+    if ($this->isBlueGreenActive) {
+      foreach ($this->getBlueGreenIndexIds($index) as $realIndexId) {
+        if ($this->indexExistsById($realIndexId)) {
+          $this->deleteIndexById($realIndexId);
+        }
+      }
+
+      // Remove alias if it exists.
+      if ($this->aliasExistsById($indexId)) {
+        try {
+          $this->client->indices()->deleteAlias([
+            'name' => $indexId,
+            'index' => '*',
+          ]);
+        }
+        catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
+          throw new SearchApiException(sprintf('An error occurred removing alias for index %s.', $index->id()), 0, $e);
+        }
+      }
+
       return;
     }
-    $indexId = $this->getIndexId($index);
+    else {
+      if ($this->indexExistsById($indexId)) {
+        $this->deleteIndexById($indexId);
+      }
+    }
+  }
+
+  /**
+   * Delete index by Id.
+   */
+  private function deleteIndexById(string $indexId): void {
     try {
       $this->client->indices()->delete([
         'index' => [$indexId],
@@ -212,7 +302,30 @@ class BackendClient implements BackendClientInterface {
    */
   public function addIndex(IndexInterface $index): void {
     $indexId = $this->getIndexId($index);
-    if ($this->indexExists($index)) {
+
+    if ($this->isBlueGreenActive) {
+      foreach ($this->getBlueGreenIndexIds($index) as $realIndexId) {
+        if (!$this->indexExistsById($realIndexId)) {
+          $this->createIndexById($index, $realIndexId);
+        }
+      }
+
+      // Make sure alias exists and points to the correct index.
+      $aliasExists = $this->aliasExistsById($indexId);
+      if (!$aliasExists) {
+        $this->createAlias($index);
+      }
+    }
+    elseif (!$this->indexExists($index)) {
+      $this->createIndexById($index, $indexId);
+    }
+  }
+
+  /**
+   * Create a new index.
+   */
+  private function createIndexById(IndexInterface $index, string $indexId): void {
+    if ($this->indexExistsById($indexId)) {
       return;
     }
 
@@ -229,8 +342,8 @@ class BackendClient implements BackendClientInterface {
       }
       $this->client->indices()->create($params);
 
-      $this->updateSettings($index);
-      $this->updateFieldMapping($index);
+      $this->updateSettingsById($index, $indexId);
+      $this->updateFieldMappingById($index, $indexId);
       $event = new IndexCreatedEvent($index);
       $this->eventDispatcher->dispatch($event);
     }
@@ -240,23 +353,75 @@ class BackendClient implements BackendClientInterface {
   }
 
   /**
+   * Check if an alias exists.
+   */
+  private function aliasExistsById(string $aliasName): bool {
+    try {
+      return $this->client->indices()->existsAlias(['name' => $aliasName]);
+    }
+    catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
+      throw new SearchApiException(sprintf('An error occurred checking if the alias %s exists.', $aliasName), 0, $e);
+    }
+  }
+
+  /**
+   * Create an alias for the index pointing to the active index.
+   */
+  private function createAlias(IndexInterface $index): void {
+    try {
+      $this->client->indices()->putAlias([
+        'index' => $this->getActiveIndexId($index),
+        'name' => $this->getIndexId($index),
+      ]);
+    }
+    catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
+      throw new SearchApiException(sprintf('An error occurred creating alias for index %s.', $index->id()), 0, $e);
+    }
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function updateIndex(IndexInterface $index): void {
-    if ($this->indexExists($index)) {
-      $result = $this->indexNeedsClearing($index);
-      if ($result) {
-        $index->clear();
+    if (!$this->indexExists($index)) {
+      $this->addIndex($index);
+    }
+
+    $needsClearing = $this->indexNeedsClearing($index);
+
+    if ($this->isBlueGreenActive) {
+      if (!$needsClearing) {
+        foreach ($this->getBlueGreenIndexIds($index) as $realIndexId) {
+          $this->updateSettingsById($index, $realIndexId);
+          $this->updateFieldMappingById($index, $realIndexId);
+        }
       }
-      $this->updateSettings($index);
-      $this->updateFieldMapping($index);
-      if (!$result) {
+      else {
+        // Clear the inactive index, update settings and mappings, then switch alias to it.
+        $inactiveIndexId = $this->getInactiveIndexId($index);
+
+        if ($this->indexExistsById($inactiveIndexId)) {
+          $this->deleteIndexById($inactiveIndexId);
+        }
+
+        $this->createIndexById($index, $inactiveIndexId);
+        $this->markIndexAsDirty($index);
+
+        // Re-index all items to the new index.
         $index->reindex();
       }
     }
     else {
-      $this->addIndex($index);
+      if ($needsClearing) {
+        $index->clear();
+      }
+      $this->updateSettings($index);
+      $this->updateFieldMapping($index);
+      if (!$needsClearing) {
+        $index->reindex();
+      }
     }
+
   }
 
   /**
@@ -270,6 +435,19 @@ class BackendClient implements BackendClientInterface {
    */
   public function updateFieldMapping(IndexInterface $index): void {
     $indexId = $this->getIndexId($index);
+    $this->updateFieldMappingById($index, $indexId);
+  }
+
+  /**
+   * Updates the field mappings for an index.
+   *
+   * @param \Drupal\search_api\IndexInterface $index
+   *   The index.
+   *
+   * @throws \Drupal\search_api\SearchApiException
+   *   Thrown when an underlying OpenSearch error occurs.
+   */
+  private function updateFieldMappingById(IndexInterface $index, string $indexId): void {
     try {
       $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index);
       $this->client->indices()->putMapping($params);
@@ -291,7 +469,33 @@ class BackendClient implements BackendClientInterface {
    * {@inheritdoc}
    */
   public function indexExists(IndexInterface $index): bool {
+    if ($this->isBlueGreenActive) {
+      $blueIndexId = $this->getIndexId($index) . '_blue';
+      $greenIndexId = $this->getIndexId($index) . '_green';
+
+      // Make sure alias exists as well.
+      $aliasExists = $this->client->indices()->existsAlias(['name' => $this->getIndexId($index)]);
+      if ($this->indexExistsById($blueIndexId) && $this->indexExistsById($greenIndexId) && !$aliasExists) {
+        $this->createAlias($index);
+      }
+
+      return $this->indexExistsById($blueIndexId) && $this->indexExistsById($greenIndexId) && $aliasExists;
+    }
+
     $indexId = $this->getIndexId($index);
+    return $this->indexExistsById($indexId);
+  }
+
+  /**
+   * Checks if an index exists by its ID.
+   *
+   * @param string $indexId
+   *   The index ID.
+   *
+   * @return bool
+   *   TRUE if the index exists, FALSE otherwise.
+   */
+  public function indexExistsById(string $indexId): bool {
     try {
       return $this->client->indices()->exists([
         'index' => $indexId,
@@ -334,6 +538,16 @@ class BackendClient implements BackendClientInterface {
    */
   public function updateSettings(IndexInterface $index_param): void {
     $indexId = $this->getIndexId($index_param);
+    $this->updateSettingsById($index_param, $indexId);
+  }
+
+  /**
+   * Updates index settings using IndexId.
+   *
+   * @param \Drupal\search_api\IndexInterface $index_param
+   *   Index.
+   */
+  public function updateSettingsById(IndexInterface $index_param, string $indexId): void {
     $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index_param);
     $analyzers = array_reduce($params['body']['properties'], function (array $carry, array $field_definition) {
       if (isset($field_definition['analyzer'])) {
@@ -393,19 +607,24 @@ class BackendClient implements BackendClientInterface {
    * and that any custom fields are explicitly mapped.
    */
   private function indexNeedsClearing(IndexInterface $index): bool {
+    $indexId = $this->getIndexId($index);
+    if ($this->isBlueGreenActive) {
+      $indexId = $this->getActiveIndexId($index);
+    }
+
     try {
       $openSearchMapping = $this->client->indices()->getMapping([
-        'index' => $this->getIndexId($index),
+        'index' => $indexId,
       ]);
     }
     catch (OpenSearchExceptionInterface | ClientExceptionInterface) {
       // If we can't get mappings for some reason, then return early.
       return TRUE;
     }
-    $drupalMapping = $this->fieldParamsBuilder->mapFieldParams($this->getIndexId($index), $index);
+    $drupalMapping = $this->fieldParamsBuilder->mapFieldParams($indexId, $index);
 
     // If mappings have yet to be set no need to clear.
-    if (!isset($openSearchMapping[$this->getIndexId($index)]['mappings']['properties'])) {
+    if (!isset($openSearchMapping[$indexId]['mappings']['properties'])) {
       return FALSE;
     }
     // Recursively check for differences in the mappings between the
@@ -416,7 +635,7 @@ class BackendClient implements BackendClientInterface {
     // object but getMapping returns an empty array. Ensure float values are
     // preserved as json_encode doesn't preserve them by default.
     return $this->mappingsHaveDifferences(
-      $openSearchMapping[$this->getIndexId($index)]['mappings']['properties'],
+      $openSearchMapping[$indexId]['mappings']['properties'],
       json_decode(
         json_encode($drupalMapping['body']['properties'], JSON_PRESERVE_ZERO_FRACTION),
         TRUE
@@ -447,6 +666,153 @@ class BackendClient implements BackendClientInterface {
       }
     }
     return FALSE;
+  }
+
+  /**
+   * Get active index.
+   */
+  public function getActiveIndexId(IndexInterface $index): ?string {
+    if (!$this->isBlueGreenActive) {
+      return $index->id();
+    }
+
+    $activeIndex = \Drupal::state()->get('search_api_opensearch_active_index_' . $index->id(), $index->id() . '_blue');
+    return $activeIndex;
+  }
+
+  /**
+   * Get inactive index.
+   */
+  public function getInactiveIndexId(IndexInterface $index): ?string {
+    if (!$this->isBlueGreenActive) {
+      return null;
+    }
+
+    $activeIndex = \Drupal::state()->get('search_api_opensearch_active_index_' . $index->id(), $index->id() . '_blue');
+    $inactiveIndex = $activeIndex === $index->id() . '_blue' ? $index->id() . '_green' : $index->id() . '_blue';
+    return $inactiveIndex;
+  }
+
+  /**
+   * Set active index.
+   */
+  public function setActiveIndex(IndexInterface $index, string $activeIndex): void {
+    if (!$this->isBlueGreenActive) {
+      return;
+    }
+
+    \Drupal::state()->set('search_api_opensearch_active_index_' . $index->id(), $activeIndex);
+  }
+
+  /**
+   * Check if index is dirty.
+   */
+  public function isIndexDirty(IndexInterface $index): bool {
+    if (!$this->isBlueGreenActive) {
+      return FALSE;
+    }
+
+    return \Drupal::state()->get('search_api_opensearch_dirty_index_' . $index->id(), FALSE);
+  }
+
+  /**
+   * Mark index as dirty.
+   */
+  public function markIndexAsDirty(IndexInterface $index): void {
+    if (!$this->isBlueGreenActive) {
+      return;
+    }
+
+    \Drupal::state()->set('search_api_opensearch_dirty_index_' . $index->id(), TRUE);
+  }
+
+  /**
+   * Mark index as clean.
+   */
+  public function markIndexAsClean(IndexInterface $index): void {
+    if (!$this->isBlueGreenActive) {
+      return;
+    }
+
+    \Drupal::state()->set('search_api_opensearch_dirty_index_' . $index->id(), FALSE);
+  }
+
+  /**
+   * Swap index alias to point to the other index in blue-green setup.
+   */
+  private function swapAlias(IndexInterface $index): void {
+    if (!$this->isBlueGreenActive) {
+      return;
+    }
+
+    $indexId = $this->getIndexId($index);
+    $inactiveIndex = $this->getInactiveIndexId($index);
+
+    try {
+      $this->client->indices()->updateAliases([
+        'body' => [
+          'actions' => [
+            ['remove' => ['index' => '*', 'alias' => $indexId]],
+            ['add' => ['index' => $inactiveIndex, 'alias' => $indexId]],
+          ],
+        ],
+      ]);
+
+      $this->setActiveIndex($index, $inactiveIndex);
+    }
+    catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
+      throw new SearchApiException(sprintf('An error occurred swapping alias for index %s.', $index->id()), 0, $e);
+    }
+  }
+
+  /**
+   * Get blue green indexes for an index.
+   */
+  public function getBlueGreenIndexIds(IndexInterface $index): array {
+    if (!$this->isBlueGreenActive) {
+      return [
+        $this->getIndexId($index),
+      ];
+    }
+
+    return [
+      $this->getActiveIndexId($index),
+      $this->getInactiveIndexId($index),
+    ];
+  }
+
+  /**
+   * Check if Drupal reindex is complete and swap if ready.
+   *
+   * @param \Drupal\search_api\IndexInterface $index
+   *   The index.
+   * @param int $items_count
+   *   The number of items processed.
+   */
+  protected function checkForSwap(IndexInterface $index, int $items_count = 0): void {
+    if (!$this->isBlueGreenActive) {
+      return;
+    }
+
+    if (!$this->isIndexDirty($index)) {
+      return;
+    }
+
+    try {
+      // Check if there are still items to index in the tracker.
+      $remaining = $index->getTrackerInstance()->getRemainingItemsCount();
+
+      // If no items remaining to index, we're done. Swap!
+      if ($remaining - $items_count <= 0) {
+        $this->swapAlias($index);
+        $this->markIndexAsClean($index);
+      }
+    }
+    catch (\Exception $e) {
+      $this->logger->error('Error checking Drupal reindex completion: @message', [
+        '@message' => $e->getMessage(),
+      ]);
+    }
   }
 
 }
