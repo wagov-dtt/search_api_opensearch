@@ -9,6 +9,7 @@ use Drupal\search_api\Item\ItemInterface;
 use Drupal\search_api\Plugin\search_api\data_type\value\TextValue;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Event\IndexParamsEvent;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -17,11 +18,24 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 class IndexParamBuilder {
 
+  /**
+   * Maximum term length in bytes.
+   *
+   * Matches Lucene's IndexWriter.MAX_TERM_LENGTH — a hard limit enforced by
+   * OpenSearch's underlying Lucene engine. Field values exceeding this length
+   * will cause a max_bytes_length_exceeded_exception during indexing.
+   *
+   * @see https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/index/IndexWriter.html#MAX_TERM_LENGTH
+   */
+  const MAX_TERM_BYTES = 32766;
+
   public function __construct(
     #[Autowire(service: 'search_api.fields_helper')]
     protected FieldsHelperInterface $fieldsHelper,
     protected EventDispatcherInterface $eventDispatcher,
     protected ModuleHandlerInterface $moduleHandler,
+    #[Autowire(service: 'logger.channel.search_api_opensearch')]
+    protected LoggerInterface $logger,
   ) {
   }
 
@@ -109,12 +123,41 @@ class IndexParamBuilder {
         continue;
       }
       $values[] = match ($field_type) {
-        'string' => (string) $value,
+        'string' => $this->truncateToMaxBytes((string) $value, $field),
         'boolean' => (bool) $value,
         default => $value,
       };
     }
     return $values;
+  }
+
+  /**
+   * Truncates a string value to the maximum term byte length.
+   *
+   * Uses mb_strcut() to truncate at a byte boundary while respecting UTF-8
+   * multibyte character boundaries, preventing malformed characters.
+   *
+   * @param string $value
+   *   The field value to truncate.
+   * @param \Drupal\search_api\Item\FieldInterface $field
+   *   The field, used for logging context.
+   *
+   * @return string
+   *   The original value, or a truncated copy if it exceeded MAX_TERM_BYTES.
+   */
+  protected function truncateToMaxBytes(string $value, FieldInterface $field): string {
+    if (strlen($value) <= self::MAX_TERM_BYTES) {
+      return $value;
+    }
+    $this->logger->warning(
+      'Field "@field" value truncated from @original to @max bytes to prevent OpenSearch indexing error. If this field contains long text content, consider changing its Search API type to "fulltext" to avoid truncation',
+      [
+        '@field' => $field->getFieldIdentifier(),
+        '@original' => strlen($value),
+        '@max' => self::MAX_TERM_BYTES,
+      ]
+    );
+    return mb_strcut($value, 0, self::MAX_TERM_BYTES, 'UTF-8');
   }
 
 }
