@@ -4,6 +4,7 @@ namespace Drupal\search_api_opensearch\SearchAPI;
 
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
+use Drupal\Core\State\StateInterface;
 use Drupal\Core\Utility\Error;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Query\QueryInterface;
@@ -89,9 +90,10 @@ class BackendClient implements BackendClientInterface {
     protected Client $client,
     protected AnalyserManager $analyserManager,
     protected EventDispatcherInterface $eventDispatcher,
+    protected StateInterface $state,
     protected array $settings = [],
   ) {
-    $this->isBlueGreenActive = \Drupal::state()->get('search_api_opensearch_blue_green_active', TRUE);
+    $this->isBlueGreenActive = $this->state->get('search_api_opensearch_blue_green_active', TRUE);
   }
 
   /**
@@ -684,7 +686,7 @@ class BackendClient implements BackendClientInterface {
       return $index->id();
     }
 
-    $activeIndex = \Drupal::state()->get('search_api_opensearch_active_index_' . $index->id(), $index->id() . '_blue');
+    $activeIndex = $this->state->get('search_api_opensearch_active_index_' . $index->id(), $index->id() . '_blue');
     return $activeIndex;
   }
 
@@ -696,7 +698,7 @@ class BackendClient implements BackendClientInterface {
       return null;
     }
 
-    $activeIndex = \Drupal::state()->get('search_api_opensearch_active_index_' . $index->id(), $index->id() . '_blue');
+    $activeIndex = $this->state->get('search_api_opensearch_active_index_' . $index->id(), $index->id() . '_blue');
     $inactiveIndex = $activeIndex === $index->id() . '_blue' ? $index->id() . '_green' : $index->id() . '_blue';
     return $inactiveIndex;
   }
@@ -709,7 +711,7 @@ class BackendClient implements BackendClientInterface {
       return;
     }
 
-    \Drupal::state()->set('search_api_opensearch_active_index_' . $index->id(), $activeIndex);
+    $this->state->set('search_api_opensearch_active_index_' . $index->id(), $activeIndex);
   }
 
   /**
@@ -720,7 +722,7 @@ class BackendClient implements BackendClientInterface {
       return FALSE;
     }
 
-    return \Drupal::state()->get('search_api_opensearch_dirty_index_' . $index->id(), FALSE);
+    return $this->state->get('search_api_opensearch_dirty_index_' . $index->id(), FALSE);
   }
 
   /**
@@ -731,7 +733,7 @@ class BackendClient implements BackendClientInterface {
       return;
     }
 
-    \Drupal::state()->set('search_api_opensearch_dirty_index_' . $index->id(), TRUE);
+    $this->state->set('search_api_opensearch_dirty_index_' . $index->id(), TRUE);
   }
 
   /**
@@ -742,7 +744,7 @@ class BackendClient implements BackendClientInterface {
       return;
     }
 
-    \Drupal::state()->set('search_api_opensearch_dirty_index_' . $index->id(), FALSE);
+    $this->state->set('search_api_opensearch_dirty_index_' . $index->id(), FALSE);
   }
 
   /**
