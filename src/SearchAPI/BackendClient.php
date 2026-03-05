@@ -75,6 +75,8 @@ class BackendClient implements BackendClientInterface {
    *   Analyser manager.
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
    *   The event dispatcher.
+   * @param \Drupal\Core\State\StateInterface $state
+   *   The state.
    * @param array $settings
    *   The settings.
    */
@@ -115,7 +117,7 @@ class BackendClient implements BackendClientInterface {
 
       $this->indexItemsByIndexId($indexId, $index, $items);
 
-      // If dirty is set, index on the inactive index as well to keep it up to date until we can swap.
+      // If dirty is set, index on the inactive index as well.
       if ($this->isIndexDirty($index)) {
         $inactiveIndexId = $this->getInactiveIndexId($index);
         if (!$this->indexExistsById($inactiveIndexId)) {
@@ -407,7 +409,7 @@ class BackendClient implements BackendClientInterface {
         }
       }
       else {
-        // Clear the inactive index, update settings and mappings, then switch alias to it.
+        // Clear the inactive index, update settings and mappings.
         $inactiveIndexId = $this->getInactiveIndexId($index);
 
         if ($this->indexExistsById($inactiveIndexId)) {
@@ -431,7 +433,6 @@ class BackendClient implements BackendClientInterface {
         $index->reindex();
       }
     }
-
   }
 
   /**
@@ -453,6 +454,8 @@ class BackendClient implements BackendClientInterface {
    *
    * @param \Drupal\search_api\IndexInterface $index
    *   The index.
+   * @param string $indexId
+   *   The index ID.
    *
    * @throws \Drupal\search_api\SearchApiException
    *   Thrown when an underlying OpenSearch error occurs.
@@ -556,6 +559,8 @@ class BackendClient implements BackendClientInterface {
    *
    * @param \Drupal\search_api\IndexInterface $index_param
    *   Index.
+   * @param string $indexId
+   *   Index ID.
    */
   public function updateSettingsById(IndexInterface $index_param, string $indexId): void {
     $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index_param);
@@ -695,7 +700,7 @@ class BackendClient implements BackendClientInterface {
    */
   public function getInactiveIndexId(IndexInterface $index): ?string {
     if (!$this->isBlueGreenActive) {
-      return null;
+      return NULL;
     }
 
     $activeIndex = $this->state->get('search_api_opensearch_active_index_' . $index->id(), $index->id() . '_blue');
