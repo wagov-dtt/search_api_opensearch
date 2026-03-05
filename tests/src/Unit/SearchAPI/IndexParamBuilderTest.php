@@ -19,6 +19,8 @@ use Drupal\search_api_opensearch\Event\IndexParamsEvent;
 use Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -51,7 +53,7 @@ class IndexParamBuilderTest extends UnitTestCase {
     $moduleHandler = $this->prophesize(ModuleHandlerInterface::class);
     $eventDispatcher->dispatch(Argument::any())->willReturn($event->reveal());
 
-    $paramBuilder = new IndexParamBuilder($fieldsHelper, $eventDispatcher->reveal(), $moduleHandler->reveal());
+    $paramBuilder = new IndexParamBuilder($fieldsHelper, $eventDispatcher->reveal(), $moduleHandler->reveal(), new NullLogger());
 
     $index = $this->prophesize(IndexInterface::class);
     $indexId = "index_" . $this->randomMachineName();
@@ -116,6 +118,108 @@ class IndexParamBuilderTest extends UnitTestCase {
     ];
 
     $this->assertEquals($expectedParams, $params);
+  }
+
+  /**
+   * @covers ::buildFieldValues
+   */
+  public function testStringFieldTruncatedWhenExceedingMaxBytes(): void {
+    $entityTypeManager = $this->prophesize(EntityTypeManagerInterface::class);
+    $entityFieldManager = $this->prophesize(EntityFieldManagerInterface::class);
+    $entityTypeBundleInfo = $this->prophesize(EntityTypeBundleInfoInterface::class);
+    $dataTypeHelper = $this->prophesize(DataTypeHelperInterface::class);
+    $themeSwitcher = $this->prophesize(ThemeSwitcherInterface::class);
+    $fieldsHelper = new FieldsHelper($entityTypeManager->reveal(), $entityFieldManager->reveal(), $entityTypeBundleInfo->reveal(), $dataTypeHelper->reveal(), $themeSwitcher->reveal());
+
+    $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
+    $moduleHandler = $this->prophesize(ModuleHandlerInterface::class);
+    $logger = $this->prophesize(LoggerInterface::class);
+
+    $logger->warning(Argument::containingString('@field'), Argument::any())->shouldBeCalledTimes(1);
+
+    $paramBuilder = new IndexParamBuilder($fieldsHelper, $eventDispatcher->reveal(), $moduleHandler->reveal(), $logger->reveal());
+
+    $index = $this->prophesize(IndexInterface::class);
+    $fieldId = 'oversized_field';
+    $field = (new Field($index->reveal(), $fieldId))
+      ->setType('string')
+      ->setValues([str_repeat('a', 32766 + 1)])
+      ->setDatasourceId('entity');
+
+    $result = $paramBuilder->buildFieldValues($field, 'string');
+
+    $this->assertCount(1, $result);
+    $this->assertEquals(32766, strlen($result[0]));
+  }
+
+  /**
+   * @covers ::buildFieldValues
+   */
+  public function testStringFieldNotTruncatedWithinLimit(): void {
+    $entityTypeManager = $this->prophesize(EntityTypeManagerInterface::class);
+    $entityFieldManager = $this->prophesize(EntityFieldManagerInterface::class);
+    $entityTypeBundleInfo = $this->prophesize(EntityTypeBundleInfoInterface::class);
+    $dataTypeHelper = $this->prophesize(DataTypeHelperInterface::class);
+    $themeSwitcher = $this->prophesize(ThemeSwitcherInterface::class);
+    $fieldsHelper = new FieldsHelper($entityTypeManager->reveal(), $entityFieldManager->reveal(), $entityTypeBundleInfo->reveal(), $dataTypeHelper->reveal(), $themeSwitcher->reveal());
+
+    $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
+    $moduleHandler = $this->prophesize(ModuleHandlerInterface::class);
+    $logger = $this->prophesize(LoggerInterface::class);
+
+    $logger->warning(Argument::any(), Argument::any())->shouldNotBeCalled();
+
+    $paramBuilder = new IndexParamBuilder($fieldsHelper, $eventDispatcher->reveal(), $moduleHandler->reveal(), $logger->reveal());
+
+    $index = $this->prophesize(IndexInterface::class);
+    $fieldId = 'normal_field';
+    $value = str_repeat('a', 32766);
+    $field = (new Field($index->reveal(), $fieldId))
+      ->setType('string')
+      ->setValues([$value])
+      ->setDatasourceId('entity');
+
+    $result = $paramBuilder->buildFieldValues($field, 'string');
+
+    $this->assertCount(1, $result);
+    $this->assertEquals(32766, strlen($result[0]));
+    $this->assertEquals(strlen($value), strlen($result[0]));
+  }
+
+  /**
+   * @covers ::buildFieldValues
+   */
+  public function testUtf8TruncationRespectsCharacterBoundaries(): void {
+    $entityTypeManager = $this->prophesize(EntityTypeManagerInterface::class);
+    $entityFieldManager = $this->prophesize(EntityFieldManagerInterface::class);
+    $entityTypeBundleInfo = $this->prophesize(EntityTypeBundleInfoInterface::class);
+    $dataTypeHelper = $this->prophesize(DataTypeHelperInterface::class);
+    $themeSwitcher = $this->prophesize(ThemeSwitcherInterface::class);
+    $fieldsHelper = new FieldsHelper($entityTypeManager->reveal(), $entityFieldManager->reveal(), $entityTypeBundleInfo->reveal(), $dataTypeHelper->reveal(), $themeSwitcher->reveal());
+
+    $eventDispatcher = $this->prophesize(EventDispatcherInterface::class);
+    $moduleHandler = $this->prophesize(ModuleHandlerInterface::class);
+    $logger = $this->prophesize(LoggerInterface::class);
+
+    $logger->warning(Argument::containingString('@field'), Argument::any())->shouldBeCalledTimes(1);
+
+    $paramBuilder = new IndexParamBuilder($fieldsHelper, $eventDispatcher->reveal(), $moduleHandler->reveal(), $logger->reveal());
+
+    $index = $this->prophesize(IndexInterface::class);
+    $fieldId = 'utf8_field';
+    // Each 'é' is 2 bytes in UTF-8; 16384 × 2 = 32768 bytes,
+    // which exceeds IndexParamBuilder::MAX_TERM_BYTES (32766).
+    $value = str_repeat('é', 16384);
+    $field = (new Field($index->reveal(), $fieldId))
+      ->setType('string')
+      ->setValues([$value])
+      ->setDatasourceId('entity');
+
+    $result = $paramBuilder->buildFieldValues($field, 'string');
+
+    $this->assertCount(1, $result);
+    $this->assertLessThanOrEqual(32766, strlen($result[0]));
+    $this->assertTrue(mb_check_encoding($result[0], 'UTF-8'));
   }
 
 }
