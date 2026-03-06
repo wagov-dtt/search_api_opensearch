@@ -20,10 +20,26 @@ class BlueGreenTest extends OpenSearchBackendTest {
   public function setUp(): void {
     parent::setUp();
 
+    $this->cleanUpIndexesAndAliases();
+  }
+
+  /**
+   * Tear down the test environment.
+   */
+  public function tearDown(): void {
+    $this->cleanUpIndexesAndAliases();
+    parent::tearDown();
+  }
+
+  /**
+   * Cleans up all test indexes and aliases.
+   */
+  protected function cleanUpIndexesAndAliases(): void {
     $server = Server::load($this->serverId);
     $backend = $server->getBackend();
     $rawClient = $backend->getClient();
-    // Clean up any leftover test indexes.
+
+    // Clean up test indexes.
     try {
       $indices = $rawClient->cat()->indices(['index' => 'test_*', 'format' => 'json']);
       foreach ($indices as $index_info) {
@@ -36,7 +52,7 @@ class BlueGreenTest extends OpenSearchBackendTest {
       // Ignore cleanup errors.
     }
 
-    // Clean up any leftover test aliases.
+    // Clean up test aliases.
     try {
       $aliases = $rawClient->cat()->aliases(['alias' => 'test_*', 'format' => 'json']);
       foreach ($aliases as $alias_info) {
