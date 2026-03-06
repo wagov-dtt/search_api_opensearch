@@ -33,7 +33,7 @@ class BackendClient implements BackendClientInterface {
   /**
    * Is blue green active.
    */
-  protected bool $isBlueGreenActive = TRUE;
+  protected bool $isBlueGreenActive = FALSE;
 
   use DependencySerializationTrait {
     __sleep as traitSleep;
@@ -95,7 +95,7 @@ class BackendClient implements BackendClientInterface {
     protected StateInterface $state,
     protected array $settings = [],
   ) {
-    $this->isBlueGreenActive = !empty($settings['blue_green']);
+    $this->isBlueGreenActive = !empty($settings['blue_green']) && $settings['blue_green'] == TRUE;
   }
 
   /**
