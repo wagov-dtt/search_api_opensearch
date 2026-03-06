@@ -87,7 +87,7 @@ trait OpenSearchTestTrait {
    */
   protected function queryAllResults(Client $client): array {
     return $client->search([
-      'index' => $this->prefix . $this->indexId,
+      'index' => ($this->prefix ?? '') . $this->indexId,
       'body' => [
         'query' => [
           'match_all' => new \StdClass(),
