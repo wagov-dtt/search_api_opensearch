@@ -5,8 +5,10 @@ namespace Drupal\search_api_opensearch\Drush\Commands;
 use Drupal\search_api\Entity\Server;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
-use Symfony\Component\Console\Command\Command;
 
+/**
+ * Drush commands for Search API OpenSearch.
+ */
 final class SearchApiOpensearchDrushCommands extends DrushCommands {
 
   /**
