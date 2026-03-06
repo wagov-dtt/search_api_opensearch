@@ -180,6 +180,29 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       '#min' => 1,
     ];
 
+    $safetyModeOptions = [];
+    foreach ($this->getServer()->getIndexes() as $indexId => $index) {
+      $safetyModeOptions[$indexId] = $index->label();
+    }
+
+    // Convert true values back to what checkbox expects, which
+    // is the index id if it is checked.
+    if (isset($this->configuration['advanced']['safety_mode'])) {
+      foreach ($this->configuration['advanced']['safety_mode'] as $index_id => $value) {
+        if (!empty($value)) {
+          $this->configuration['advanced']['safety_mode'][$index_id] = $index_id;
+        }
+      }
+    }
+
+    $form['advanced']['safety_mode'] = [
+      '#type' => 'checkboxes',
+      '#title' => $this->t('Safety mode'),
+      '#options' => $safetyModeOptions,
+      '#description' => $this->t("Toggle safety mode for index. With this turned on, an index won't be cleared unless it is explicitly told to."),
+      '#default_value' => $this->configuration['advanced']['safety_mode'] ?? [],
+    ];
+
     return $form;
   }
 
@@ -210,6 +233,14 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       'advanced',
       'synonyms',
     ], ''));
+    // Convert index_id values to TRUE to match schema.
+    if (isset($values['advanced']['safety_mode'])) {
+      foreach ($values['advanced']['safety_mode'] as $index_id => $value) {
+        if (!empty($value)) {
+          $values['advanced']['safety_mode'][$index_id] = TRUE;
+        }
+      }
+    }
     $this->setConfiguration($values);
     $this->submitConnectorConfigForm($form, $form_state);
   }
