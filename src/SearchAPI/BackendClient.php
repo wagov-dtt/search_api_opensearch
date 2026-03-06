@@ -327,6 +327,11 @@ class BackendClient implements BackendClientInterface {
       if (!$aliasExists) {
         $this->createAlias($index);
       }
+
+      // Set active index in state if not set.
+      if (!$this->state->get('search_api_opensearch_active_index_' . $indexId, NULL)) {
+        $this->setActiveIndex($index, $this->getActiveIndexId($index));
+      }
     }
     elseif (!$this->indexExists($index)) {
       $this->createIndexById($index, $indexId);
@@ -419,9 +424,10 @@ class BackendClient implements BackendClientInterface {
         $this->createIndexById($index, $inactiveIndexId);
         $this->markIndexAsDirty($index);
 
-        // Re-index all items to the new index.
-        $index->reindex();
       }
+
+      // Re-index all items to the new index.
+      $index->reindex();
     }
     else {
       if ($needsClearing) {
