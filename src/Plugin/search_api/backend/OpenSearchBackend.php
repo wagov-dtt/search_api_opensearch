@@ -140,6 +140,9 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
     $completeForm = $form_state->getCompleteFormState();
     $this->buildConnectorConfigForm($form, $completeForm, $this->configuration);
 
+    /** @var \Drupal\Core\Form\SubformState $form_state */
+    $newServer = $form_state->getFormObject()->getFormId() != 'search_api_server_edit_form';
+
     $form['advanced'] = [
       '#type' => 'details',
       '#title' => $this->t('Advanced'),
@@ -178,6 +181,13 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       '#description' => $this->t('The maximum allowed difference between min_gram and max_gram for ngram tokenizers.'),
       '#default_value' => $this->configuration['advanced']['max_ngram_diff'] ?? 1,
       '#min' => 1,
+    ];
+    $form['advanced']['blue_green'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Blue-green indexing'),
+      '#description' => $this->t('Enable blue-green indexing for zero-downtime reindexing.'),
+      '#default_value' => $this->configuration['advanced']['blue_green'] ?? FALSE,
+      '#disabled' => !$newServer,
     ];
 
     return $form;
@@ -238,6 +248,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       $settings = [
         'prefix' => $this->getPrefix(),
         'fuzziness' => $this->getFuzziness(),
+        'blue_green' => $this->configuration['advanced']['blue_green'] ?? FALSE,
       ];
       $this->backendClient = $this->backendClientFactory->create($this->getClient(), $settings);
     }

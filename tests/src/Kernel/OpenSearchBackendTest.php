@@ -12,7 +12,6 @@ use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch_test\EventSubscriber\OpenSearchEventSubscribers;
-use OpenSearch\Client;
 
 /**
  * Tests the end-to-end functionality of the backend.
@@ -182,21 +181,6 @@ class OpenSearchBackendTest extends BackendTestBase {
     $this->assertEquals(0, $tracker->getIndexedItemsCount());
     $result = $this->queryAllResults($osClient);
     $this->assertEquals(0, $result['hits']['total']['value']);
-  }
-
-  /**
-   * Returns the OS response for all documents.
-   */
-  protected function queryAllResults(Client $client): array {
-    return $client->search([
-      'index' => $this->prefix . $this->indexId,
-      'body' => [
-        'query' => [
-          'match_all' => new \StdClass(),
-        ],
-      ],
-      'track_total_hits' => TRUE,
-    ]);
   }
 
   /**

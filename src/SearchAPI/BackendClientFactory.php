@@ -2,6 +2,7 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI;
 
+use Drupal\Core\State\StateInterface;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Analyser\AnalyserManager;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
@@ -31,6 +32,7 @@ class BackendClientFactory {
     protected LoggerInterface $logger,
     protected AnalyserManager $analyserManager,
     protected EventDispatcherInterface $eventDispatcher,
+    protected StateInterface $state,
   ) {
   }
 
@@ -57,6 +59,7 @@ class BackendClientFactory {
       $client,
       $this->analyserManager,
       $this->eventDispatcher,
+      $this->state,
       $settings,
     );
   }
