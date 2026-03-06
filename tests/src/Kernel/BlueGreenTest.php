@@ -8,49 +8,46 @@ use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
-use Drupal\Tests\search_api\Functional\ExampleContentTrait;
-use Drupal\Tests\search_api\Kernel\BackendTestBase;
 
 /**
  * Tests the AliasManager service for OpenSearch alias management.
  */
-class BlueGreenTest extends BackendTestBase {
-
-  use ExampleContentTrait;
-  use OpenSearchTestTrait;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = [
-    'search_api_opensearch',
-    'search_api_opensearch_test',
-  ];
-
-  /**
-   * {@inheritdoc}
-   */
-  protected $serverId = 'opensearch_server';
-
-  /**
-   * {@inheritdoc}
-   */
-  protected $indexId = 'test_opensearch_index';
-
-  /**
-   * The index prefix.
-   */
-  protected string $prefix = 'test_';
+class BlueGreenTest extends OpenSearchBackendTest {
 
   /**
    * {@inheritdoc}
    */
   public function setUp(): void {
     parent::setUp();
-    $this->installConfig([
-      'search_api_opensearch',
-      'search_api_opensearch_test',
-    ]);
+
+    $server = Server::load($this->serverId);
+    $backend = $server->getBackend();
+    $rawClient = $backend->getClient();
+    // Clean up any leftover test indexes.
+    try {
+      $indices = $rawClient->cat()->indices(['index' => 'test_*', 'format' => 'json']);
+      foreach ($indices as $index_info) {
+        if (isset($index_info['index'])) {
+          $rawClient->indices()->delete(['index' => $index_info['index']]);
+        }
+      }
+    }
+    catch (\Exception $e) {
+      // Ignore cleanup errors.
+    }
+
+    // Clean up any leftover test aliases.
+    try {
+      $aliases = $rawClient->cat()->aliases(['alias' => 'test_*', 'format' => 'json']);
+      foreach ($aliases as $alias_info) {
+        if (isset($alias_info['alias'])) {
+          $rawClient->aliases()->delete(['alias' => $alias_info['alias']]);
+        }
+      }
+    }
+    catch (\Exception $e) {
+      // Ignore cleanup errors.
+    }
   }
 
   /**
@@ -87,28 +84,20 @@ class BlueGreenTest extends BackendTestBase {
    */
   public function testWithBlueGreenEnabled(): void {
     $server = Server::load($this->serverId);
+    $backendConfig = $server->getBackendConfig();
+    $backendConfig['advanced']['blue_green'] = TRUE;
+    $server->setBackendConfig($backendConfig);
+    $server->save();
+
     /** @var \Drupal\search_api_opensearch\Plugin\search_api\backend\OpenSearchBackend $backend */
     $backend = $server->getBackend();
     $osClient = $backend->getClient();
 
-    // Remove the index created by the parent setup.
-    $index = $this->getIndex();
-    if (!isset($index)) {
-      $this->fail("Failed to load index");
-    }
-    $client = $backend->getBackendClient();
-    if ($client->indexExists($index)) {
-      $client->removeIndex($index);
-    }
-
-    \Drupal::state()->set('search_api_opensearch_blue_green_active', TRUE);
-
-    $client->addIndex($index);
-    $this->assertEquals(\Drupal::state()->get('search_api_opensearch_active_index_' . $this->indexId), 'test_opensearch_index_blue');
-
+    $this->recreateIndex();
     $this->insertExampleContent();
     $this->indexItems($this->indexId);
     $this->refreshIndices();
+    $this->assertEquals(\Drupal::state()->get('search_api_opensearch_active_index_' . $this->indexId), 'test_opensearch_index_blue');
 
     // Check that all our items are indexed both
     // by tracker and on server.
@@ -142,7 +131,7 @@ class BlueGreenTest extends BackendTestBase {
 
     // Now check that the tracker is reset but items remain on
     // server.
-    $this->assertEquals(5, $tracker->getIndexedItemsCount());
+    $this->assertEquals(0, $tracker->getIndexedItemsCount());
     $result = $this->queryAllResults($osClient);
     $this->assertEquals(5, $result['hits']['total']['value']);
 

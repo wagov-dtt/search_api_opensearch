@@ -244,6 +244,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       $settings = [
         'prefix' => $this->getPrefix(),
         'fuzziness' => $this->getFuzziness(),
+        'blue_green' => $this->configuration['advanced']['blue_green'] ?? FALSE,
       ];
       $this->backendClient = $this->backendClientFactory->create($this->getClient(), $settings);
     }
