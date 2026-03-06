@@ -140,6 +140,9 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
     $completeForm = $form_state->getCompleteFormState();
     $this->buildConnectorConfigForm($form, $completeForm, $this->configuration);
 
+    /** @var \Drupal\Core\Form\SubformState $form_state */
+    $newServer = $form_state->getFormObject()->getFormId() != 'search_api_server_edit_form';
+
     $form['advanced'] = [
       '#type' => 'details',
       '#title' => $this->t('Advanced'),
@@ -184,6 +187,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       '#title' => $this->t('Blue-green indexing'),
       '#description' => $this->t('Enable blue-green indexing for zero-downtime reindexing.'),
       '#default_value' => $this->configuration['advanced']['blue_green'] ?? FALSE,
+      '#disabled' => !$newServer,
     ];
 
     return $form;
