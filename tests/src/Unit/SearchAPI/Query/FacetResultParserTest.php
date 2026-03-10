@@ -27,7 +27,8 @@ class FacetResultParserTest extends UnitTestCase {
    */
   public function testParseFacetResult() {
     $logger = $this->prophesize(LoggerInterface::class);
-    $parser = new FacetResultParser($logger->reveal());
+    $parser = new FacetResultParser();
+    $parser->setLogger($logger->reveal());
 
     $query = $this->prophesize(QueryInterface::class);
     $query->getOption('search_api_facets', [])

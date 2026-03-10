@@ -44,7 +44,8 @@ class FilterBuilderTest extends UnitTestCase {
     ];
 
     $logger = $this->prophesize(LoggerInterface::class);
-    $filterBuilder = new FilterBuilder($logger->reveal());
+    $filterBuilder = new FilterBuilder();
+    $filterBuilder->setLogger($logger->reveal());
     $filters = $filterBuilder->buildFilters($conditionGroup, $fields);
 
     $this->assertNotEmpty($filters);
@@ -68,7 +69,8 @@ class FilterBuilderTest extends UnitTestCase {
    */
   public function testBuildFilterTerm($value, $operator, $expected) {
     $logger = $this->prophesize(LoggerInterface::class);
-    $filterBuilder = new FilterBuilder($logger->reveal());
+    $filterBuilder = new FilterBuilder();
+    $filterBuilder->setLogger($logger->reveal());
     $condition = new Condition('foo', $value, $operator);
     $filterTerm = $filterBuilder->buildFilterTerm($condition);
     $this->assertEquals($expected, $filterTerm);

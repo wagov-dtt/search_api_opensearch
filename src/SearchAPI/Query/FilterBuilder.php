@@ -5,19 +5,15 @@ namespace Drupal\search_api_opensearch\SearchAPI\Query;
 use Drupal\search_api\Query\Condition;
 use Drupal\search_api\Query\ConditionGroupInterface;
 use Drupal\search_api\SearchApiException;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 
 /**
  * Provides a query filter builder.
  */
-class FilterBuilder {
+class FilterBuilder implements LoggerAwareInterface {
 
-  public function __construct(
-    #[Autowire(service: 'logger.channel.search_api_opensearch')]
-    protected LoggerInterface $logger,
-  ) {
-  }
+  use LoggerAwareTrait;
 
   /**
    * Recursively parse Search API condition group.

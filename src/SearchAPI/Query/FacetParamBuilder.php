@@ -3,13 +3,15 @@
 namespace Drupal\search_api_opensearch\SearchAPI\Query;
 
 use Drupal\search_api\Query\QueryInterface;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 
 /**
  * Builds facet params.
  */
-class FacetParamBuilder {
+class FacetParamBuilder implements LoggerAwareInterface {
+
+  use LoggerAwareTrait;
 
   /**
    * The default facet size.
@@ -22,12 +24,6 @@ class FacetParamBuilder {
    * By default, OpenSearch does not generate more than 10,000 buckets.
    */
   protected const UNLIMITED_FACET_SIZE = 10000;
-
-  public function __construct(
-    #[Autowire(service: 'logger.channel.search_api_opensearch')]
-    protected LoggerInterface $logger,
-  ) {
-  }
 
   /**
    * Fill the aggregation array of the request.

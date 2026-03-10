@@ -3,19 +3,15 @@
 namespace Drupal\search_api_opensearch\SearchAPI\Query;
 
 use Drupal\search_api\Query\QueryInterface;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 
 /**
  * Provides a query sort builder.
  */
-class QuerySortBuilder {
+class QuerySortBuilder implements LoggerAwareInterface {
 
-  public function __construct(
-    #[Autowire(service: 'logger.channel.search_api_opensearch')]
-    protected LoggerInterface $logger,
-  ) {
-  }
+  use LoggerAwareTrait;
 
   /**
    * Helper function that returns sort for query in search.

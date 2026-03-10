@@ -25,7 +25,8 @@ class FacetParamBuilderTest extends UnitTestCase {
    */
   public function testBuildFacetParams() {
     $logger = $this->prophesize(LoggerInterface::class);
-    $builder = new FacetParamBuilder($logger->reveal());
+    $builder = new FacetParamBuilder();
+    $builder->setLogger($logger->reveal());
 
     $query = $this->prophesize(QueryInterface::class);
     $query->getOption('search_api_facets', [])
