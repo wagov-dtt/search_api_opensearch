@@ -45,11 +45,10 @@ class QueryResultParser {
     $results = $query->getResults();
     $results->setExtraData('opensearch_response', $response);
     $results->setResultCount($response['hits']['total']['value']);
-    /** @var @var \Drupal\search_api\Utility\FieldsHelper $fields_helper */
+    /** @var \Drupal\search_api\Utility\FieldsHelper $fields_helper */
     $fields_helper = \Drupal::getContainer()->get('search_api.fields_helper');
 
     $datasources = $index->getDatasources();
-
     $is_combined_id = FALSE;
     $field_definitions = [];
     foreach ($datasources as $datasource) {
@@ -59,44 +58,46 @@ class QueryResultParser {
         /** @var \Drupal\search_api_opensearch\Plugin\search_api\datasource\OpenSearchDocument $datasource */
         $field_definitions = $field_manager->getFieldDefinitions($index, $datasource->getClusterName(), $datasource->getIndexName());
         $is_combined_id = $datasource->getConfiguration()['combined_id'];
-        break;
       }
-    }
 
-    // Add each search result to the results array.
-    if (!empty($response['hits']['hits'])) {
-      foreach ($response['hits']['hits'] as $result) {
-        $result_datasource = Utility::splitCombinedId($result['_id'])[0];
-        if ($result_datasource != $datasource->getPluginId()) {
-          # todo: determine what to do with result items that are not OpenSearchDocument. Is it our responsibility to
-          # create the item? what is the field config does not include their fields?
-        }
-        if ($result_datasource && $is_combined_id) {
-          $item_id = $result['_id'];
-        } else {
-          $item_id = Utility::createCombinedId($datasource->getPluginId(), $result['_id']);
-        }
-
-        $result_item = $fields_helper->createItem($index, $item_id, $datasource);
-        $result_item->setScore($result['_score']);
-        $result_item->setExtraData('opensearch_result', $result);
-
-        // Set each item in _source as a field in Search API.
-        foreach ($result['_source'] as $source_id => $source_value) {
-          $field = $fields_helper->createField($index, $source_id);
-          $field->setPropertyPath($source_id);
-
-          $field_definition = $field_definitions ? $field_definitions[$source_id] : NULL;
-          if ($field_definition) {
-            $field->setDataDefinition($field_definition);
-
+      // Add each search result to the results array.
+      if (!empty($response['hits']['hits'])) {
+        foreach ($response['hits']['hits'] as $result) {
+          $result_datasource = Utility::splitCombinedId($result['_id'])[0];
+          // Set item when datasource in OS document and config combined id
+          // is selected.
+          if ($datasource->getPluginId() == 'opensearch_document' && $result_datasource && $is_combined_id) {
+            $item_id = $result['_id'];
+          }
+          // Create combined id when datasource OS document and combined id is
+          // not selected.
+          elseif ($datasource->getPluginId() == 'opensearch_document' && !$is_combined_id) {
+            $item_id = Utility::createCombinedId($datasource->getPluginId(), $result['_id']);
+          }
+          else {
+            $item_id = $result['_id'];
           }
 
-          $field->setValues(static::parseResultValue($source_value, $field_definition));
-          $result_item->setField($source_id, $field);
-        }
+          $result_item = $fields_helper->createItem($index, $item_id, $datasource);
+          $result_item->setScore($result['_score']);
+          $result_item->setExtraData('opensearch_result', $result);
 
-        $results->addResultItem($result_item);
+          // Set each item in _source as a field in Search API.
+          foreach ($result['_source'] as $source_id => $source_value) {
+            $field = $fields_helper->createField($index, $source_id);
+            $field->setPropertyPath($source_id);
+
+            $field_definition = $field_definitions ? $field_definitions[$source_id] : NULL;
+            if ($field_definition) {
+              $field->setDataDefinition($field_definition);
+            }
+
+            $field->setValues(static::parseResultValue($source_value, $field_definition));
+            $result_item->setField($source_id, $field);
+          }
+
+          $results->addResultItem($result_item);
+        }
       }
 
       if (!empty($response['aggregations'])) {
@@ -161,11 +162,6 @@ class QueryResultParser {
       }
     }
 
-//    return $source_value;
     return $parsed_value ? $parsed_value : $source_value;
   }
-
-
-
-
 }
