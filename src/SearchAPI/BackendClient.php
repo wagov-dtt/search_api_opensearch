@@ -155,6 +155,11 @@ class BackendClient implements BackendClientInterface {
     $resultSet = $query->getResults();
     $index = $query->getIndex();
     $indexId = $this->getIndexId($index);
+    if ($index->isValidDatasource('opensearch_document')) {
+      $realOpenSearchCloudIndexId = $index->getDatasource('opensearch_document')->getIndexName();
+      $indexId = !empty($realOpenSearchCloudIndexId) ? $realOpenSearchCloudIndexId : $indexId;
+    }
+
     $params = [
       'index' => $indexId,
     ];
@@ -166,6 +171,7 @@ class BackendClient implements BackendClientInterface {
       }
     }
     catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
+      $this->logger->error($e->getMessage());
       throw new SearchApiException(sprintf('Network error: %s', $e->getMessage()), 0, $e);
     }
 
@@ -212,7 +218,7 @@ class BackendClient implements BackendClientInterface {
    */
   public function addIndex(IndexInterface $index): void {
     $indexId = $this->getIndexId($index);
-    if ($this->indexExists($index)) {
+    if ($this->indexExists($index) || $index->isReadOnly()) {
       return;
     }
 
@@ -271,11 +277,21 @@ class BackendClient implements BackendClientInterface {
   public function updateFieldMapping(IndexInterface $index): void {
     $indexId = $this->getIndexId($index);
     try {
+      $this->client->indices()->close(['index' => $indexId]);
       $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index);
+      // @todo: We require the _id to make the index and view integration work. However,
+      // '_id' is a metadata field that OS manages and we cannot adjust it. For now, we
+      // will remove it from the mapping. This only happens if you update the server after you add the field.
+      if (!empty($params['body']['properties']['_id'])) {
+        unset($params['body']['properties']['_id']);
+      }
       $this->client->indices()->putMapping($params);
     }
     catch (OpenSearchExceptionInterface | ClientExceptionInterface $e) {
       throw new SearchApiException(sprintf('An error occurred updating field mappings for index %s.', $indexId), 0, $e);
+    }
+    finally {
+      $this->client->indices()->open(['index' => $indexId]);
     }
   }
 

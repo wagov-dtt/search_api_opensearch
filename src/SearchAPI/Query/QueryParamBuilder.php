@@ -49,6 +49,11 @@ class QueryParamBuilder {
    */
   public function buildQueryParams(string $indexId, QueryInterface $query, array $settings): array {
     $index = $query->getIndex();
+    $indexId = $index->id();
+    if ($index->isValidDatasource('opensearch_document')) {
+      $realOpenSearchCloudIndexId = $index->getDatasource('opensearch_document')->getIndexName();
+      $indexId = !empty($realOpenSearchCloudIndexId) ? $realOpenSearchCloudIndexId : $indexId;
+    }
     $params = [
       'index' => $indexId,
     ];

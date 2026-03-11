@@ -1,0 +1,13 @@
+plugin.plugin_configuration.search_api_opensearch.opensearch_cloud_endpoint:
+  type: config_object
+  label: 'Opensearch Cloud connector settings'
+  mapping:
+    api_key_id:
+      type: string
+      label: 'Opensearch API key ID'
+    url:
+      type: string
+      label: 'Opensearch endpoint'
+    enable_debug_logging:
+      type: boolean
+      label: 'Enable debugging mode: log Opensearch network traffic'

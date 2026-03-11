@@ -41,9 +41,6 @@ class QuerySortBuilder {
       elseif ($field_id === 'search_api_id') {
         $sort['id'] = $direction;
       }
-      elseif ($field_id === '_id') {
-        $sort['_id'] = $direction;
-      }
       elseif (isset($index_fields[$field_id])) {
         if (in_array($field_id, $query_full_text_fields)) {
           // Set the field that has not been analyzed for sorting.
