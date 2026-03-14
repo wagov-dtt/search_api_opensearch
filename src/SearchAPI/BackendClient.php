@@ -36,12 +36,18 @@ class BackendClient implements BackendClientInterface {
   /**
    * {@inheritdoc}
    */
-  public function isAvailable() {
+  public function isAvailable(bool $aoss_mode = FALSE): bool {
     try {
-      return $this->client->ping();
+      if (!$aoss_mode) {
+        return $this->client->ping();
+      }
+      // AOSS mode does not support ping, so we check we can cat indices without
+      // error.
+      $this->client->cat()->indices();
+      return TRUE;
     }
     catch (\Exception $e) {
-      $this->logger->error('%type: @message in %function (line %line of %file).', Error::decodeException($e));
+      Error::logException($this->logger, $e);
       return FALSE;
     }
   }
@@ -333,6 +339,12 @@ class BackendClient implements BackendClientInterface {
    *   Index.
    */
   public function updateSettings(IndexInterface $index_param): void {
+    $backendConfig = $index_param->getServerInstance()->getBackendConfig();
+    $aoss_mode = $backendConfig['advanced']['aoss_mode'] ?? FALSE;
+    if ($aoss_mode) {
+      // In AOSS mode we cannot update settings after index creation.
+      return;
+    }
     $indexId = $this->getIndexId($index_param);
     $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index_param);
     $analyzers = array_reduce($params['body']['properties'], function (array $carry, array $field_definition) {
@@ -347,8 +359,6 @@ class BackendClient implements BackendClientInterface {
       assert($analyser instanceof AnalyserInterface);
       $settings = NestedArray::mergeDeep($settings, $analyser->getSettings());
     }
-
-    $backendConfig = $index_param->getServerInstance()->getBackendConfig();
 
     $settings['max_ngram_diff'] = $backendConfig['advanced']['max_ngram_diff'] ?? 1;
 

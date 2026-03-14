@@ -25,3 +25,6 @@ plugin.plugin_configuration.search_api_backend.opensearch:
         max_ngram_diff:
           type: integer
           label: The maximum ngram difference
+        aoss_mode:
+          type: boolean
+          label: AWS OpenSearch Serverless (AOSS) mode
