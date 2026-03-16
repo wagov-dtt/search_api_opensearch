@@ -2,6 +2,7 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI\Query;
 
+use Drupal\search_api\Item\Field;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSetInterface;
 use Drupal\search_api\Utility\FieldsHelperInterface;
@@ -72,6 +73,35 @@ class QueryResultParser {
       $results->setExtraData('search_api_spellcheck', [
         'suggestions' => $candidates,
       ]);
+    }
+
+    $locationFields = $query->getOption('search_api_location');
+    if (is_array($locationFields)) {
+      foreach ($locationFields as $locationField) {
+        foreach ($results->getResultItems() as $id => $result) {
+
+          // Look through the hits in the response for the corresponding one.
+          $hit = NULL;
+          foreach ($response['hits']['hits'] as $currentHit) {
+            if ($currentHit['_id'] === $id) {
+              $hit = $currentHit;
+              break;
+            }
+          }
+
+          if ($hit === NULL) {
+            continue;
+          }
+
+          $distanceFieldName = $locationField['field'] . '__distance';
+          if (isset($hit['fields'][$distanceFieldName])) {
+            $field = new Field($query->getIndex(), $distanceFieldName);
+            $field->setPropertyPath($distanceFieldName);
+            $field->setValues($hit['fields'][$distanceFieldName]);
+            $result->setField($distanceFieldName, $field);
+          }
+        }
+      }
     }
 
     return $results;

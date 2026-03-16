@@ -10,10 +10,12 @@ use Drupal\Core\Link;
 use Drupal\Core\Plugin\PluginDependencyTrait;
 use Drupal\Core\Plugin\PluginFormInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\TypedData\DataDefinition;
 use Drupal\Core\Url;
 use Drupal\search_api\Attribute\SearchApiBackend;
 use Drupal\search_api\Backend\BackendPluginBase;
 use Drupal\search_api\IndexInterface;
+use Drupal\search_api\Item\Field;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\Connector\ConnectorFormTrait;
 use Drupal\search_api_opensearch\Connector\ConnectorPluginManager;
@@ -242,6 +244,32 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       $this->backendClient = $this->backendClientFactory->create($this->getClient(), $settings);
     }
     return $this->backendClient;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getBackendDefinedFields(IndexInterface $index) {
+    $backend_defined_fields = [];
+
+    foreach ($index->getFields() as $field) {
+      if ($field->getType() == 'location') {
+        // Add a distance pseudo field to integrate with the search_api_location
+        // module. See search_api_location_views_views_data_alter() for details.
+        $distance_field_name = $field->getFieldIdentifier() . '__distance';
+        $property_path_name = $field->getPropertyPath() . '__distance';
+        $distance_field = new Field($index, $distance_field_name);
+        $distance_field->setLabel($field->getLabel() . ' (distance)');
+        $distance_field->setDataDefinition(DataDefinition::create('decimal'));
+        $distance_field->setType('decimal');
+        $distance_field->setDatasourceId($field->getDatasourceId());
+        $distance_field->setPropertyPath($property_path_name);
+
+        $backend_defined_fields[$distance_field_name] = $distance_field;
+      }
+    }
+
+    return $backend_defined_fields;
   }
 
   /**
