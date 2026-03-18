@@ -91,7 +91,28 @@ class SearchParamBuilder {
 
     $params = [];
     if (!$luceneQuery->isEmpty()) {
-      $params['query_string']['query'] = (string) $luceneQuery;
+      $finalQuery = (string) $luceneQuery;
+
+      $matchingMode = $index->get('options')['opensearch']['partial_match_mode'] ?? '';
+      if ($matchingMode) {
+        // Check parse mode. Lucene doesn't support wildcards in phrase queries.
+        // @see https://lucene.apache.org/core/8_10_0/queryparser/org/apache/lucene/queryparser/classic/package-summary.html#Wildcard_Searches
+        if ($luceneQuery->count() > 1) {
+          $keywords = array_diff_key($keys, ['#conjunction' => TRUE]);
+          $keywordsWithWildcards = array_map(fn($word) => $matchingMode === 'starts_with' ? $word . '*' : '*' . $word . '*', $keywords);
+          $operator = $luceneQuery->getOperator();
+          $finalQuery = '(' . implode(" $operator ", $keywordsWithWildcards) . ')';
+        }
+        else {
+          // Phrase queries are quoted. Check if the query starts with a quote.
+          if (!str_starts_with($finalQuery, '"')) {
+            // Add wildcards only if the query is not a phrase query.
+            $finalQuery = $matchingMode === 'starts_with' ? $finalQuery . '*' : '*' . $finalQuery . '*';
+          }
+        }
+      }
+
+      $params['query_string']['query'] = $finalQuery;
       $params['query_string']['fields'] = $queryFields;
     }
 
