@@ -2,6 +2,7 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI\Query;
 
+use Drupal\search_api\Processor\ProcessorInterface;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_opensearch\Event\SearchStringEvent;
 use Drupal\search_api_opensearch\Event\SearchStringTermEvent;
@@ -90,9 +91,41 @@ class SearchParamBuilder {
     $luceneQuery = $this->buildSearchString($keys, $settings['fuzziness']);
 
     $params = [];
-    if (!$luceneQuery->isEmpty()) {
-      $params['query_string']['query'] = (string) $luceneQuery;
-      $params['query_string']['fields'] = $queryFields;
+    if ($luceneQuery->isEmpty()) {
+      return $params;
+    }
+
+    $query = [
+      'query' => (string) $luceneQuery,
+      'fields' => $queryFields,
+    ];
+
+    $processors = $index->getProcessors();
+
+    if ($processors === NULL) {
+      $params['query_string'] = $query;
+      return $params;
+    }
+
+    $typeBoostProcessor = array_filter($processors, function (ProcessorInterface $processor) {
+      return $processor->getPluginId() === 'type_boost';
+    });
+
+    if (count($typeBoostProcessor) === 0) {
+      // Do a normal query.
+      $params['query_string'] = $query;
+    }
+    else {
+      // Do a rank feature query.
+      $params['bool'] = [];
+      $params['bool']['must'] = [
+        'query_string' => $query,
+      ];
+      $params['bool']['should'] = [
+        'rank_feature' => [
+          'field' => 'search_api_boost',
+        ],
+      ];
     }
 
     return $params;

@@ -47,6 +47,8 @@ class SearchParamBuilderTest extends UnitTestCase {
     $index = $this->prophesize(IndexInterface::class);
     $index->id()
       ->willReturn($indexId);
+    $index->getProcessors()
+      ->willReturn([]);
     $index->getFulltextFields()
       ->willReturn(['foo', 'bar', 'baz']);
     $index->getServerInstance()
