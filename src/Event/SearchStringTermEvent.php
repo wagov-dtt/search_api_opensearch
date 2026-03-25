@@ -13,20 +13,6 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class SearchStringTermEvent extends Event {
 
-  /**
-   * Creates a new SearchStringTermEvent.
-   *
-   * @param \MakinaCorpus\Lucene\Query $query
-   *   The query object.
-   * @param \MakinaCorpus\Lucene\TermQuery $termQuery
-   *   The term query object.
-   * @param string $key
-   *   The search key value that was set on the term query. Event subscribers
-   *   can alter this by calling $event->getTermQuery()->setValue($value).
-   * @param string|null $fuzziness
-   *   The fuzziness that was set on the term query. Event subscribers can alter
-   *   this by calling $event->getTermQuery()->setFuzzyness($value).
-   */
   public function __construct(
     protected Query $query,
     protected TermQuery $termQuery,

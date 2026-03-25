@@ -12,15 +12,6 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class SearchStringEvent extends Event {
 
-  /**
-   * Creates a new SearchStringEvent.
-   *
-   * @param \MakinaCorpus\Lucene\Query $query
-   *   The query object.
-   * @param array $keys
-   *   Search keys, in the format described by
-   *   \Drupal\search_api\ParseMode\ParseModeInterface::parseInput().
-   */
   public function __construct(
     protected Query $query,
     protected array $keys,

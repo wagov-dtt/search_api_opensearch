@@ -9,15 +9,10 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class AlterSettingsEvent extends Event {
 
-  /**
-   * Creates a new event.
-   *
-   * @param array $settings
-   *   OpenSearch settings that can be altered..
-   * @param array $backendConfig
-   *   The server backend config.
-   */
-  public function __construct(protected array $settings, protected array $backendConfig) {}
+  public function __construct(
+    protected array $settings,
+    protected array $backendConfig,
+  ) {}
 
   /**
    * Alter the settings.

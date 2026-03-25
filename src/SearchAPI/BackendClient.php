@@ -30,7 +30,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 class BackendClient implements BackendClientInterface {
 
   use DependencySerializationTrait {
-    __sleep as traitSleep;
+    DependencySerializationTrait::__sleep as traitSleep;
   }
 
   /**
@@ -41,37 +41,11 @@ class BackendClient implements BackendClientInterface {
       return $this->client->ping();
     }
     catch (\Exception $e) {
-      $this->logger->error('%type: @message in %function (line %line of %file).', Error::decodeException($e));
+      Error::logException($this->logger, $e);
       return FALSE;
     }
   }
 
-  /**
-   * Constructs a new BackendClient.
-   *
-   * @param \Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder $queryParamBuilder
-   *   The query param builder.
-   * @param \Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser $resultParser
-   *   The query result parser.
-   * @param \Drupal\search_api_opensearch\SearchAPI\DeleteParamBuilder $deleteParamBuilder
-   *   The delete param builder.
-   * @param \Drupal\search_api_opensearch\SearchAPI\IndexParamBuilder $indexParamBuilder
-   *   The index param builder.
-   * @param \Drupal\search_api\Utility\FieldsHelperInterface $fieldsHelper
-   *   The fields helper.
-   * @param \Drupal\search_api_opensearch\SearchAPI\FieldMapper $fieldParamsBuilder
-   *   THe field mapper.
-   * @param \Psr\Log\LoggerInterface $logger
-   *   The logger.
-   * @param \OpenSearch\Client $client
-   *   The OpenSearch client.
-   * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
-   *   Analyser manager.
-   * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
-   *   The event dispatcher.
-   * @param array $settings
-   *   The settings.
-   */
   public function __construct(
     protected QueryParamBuilder $queryParamBuilder,
     protected QueryResultParser $resultParser,
@@ -320,7 +294,7 @@ class BackendClient implements BackendClientInterface {
    *
    * Make sure that the client does not get serialized.
    */
-  public function __sleep() {
+  public function __sleep(): array {
     $vars = $this->traitSleep();
     unset($vars[array_search('client', $vars)]);
     return $vars;

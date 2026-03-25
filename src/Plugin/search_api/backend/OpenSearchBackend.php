@@ -22,6 +22,7 @@ use Drupal\search_api_opensearch\Event\SupportsDataTypeEvent;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientFactory;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientInterface;
 use OpenSearch\Client;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -36,7 +37,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface {
 
   use DependencySerializationTrait {
-    __sleep as traitSleep;
+    DependencySerializationTrait::__sleep as traitSleep;
   }
   use PluginDependencyTrait;
   use ConnectorFormTrait;
@@ -49,61 +50,33 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
   const FUZZINESS_AUTO = 'auto';
 
   /**
-   * The client factory.
-   *
-   * @var \Drupal\search_api_opensearch\Connector\ConnectorPluginManager
-   */
-  protected $connectorPluginManager;
-
-  /**
-   * The OpenSearch backend client factory.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\BackendClientFactory
-   */
-  protected $backendClientFactory;
-
-  /**
    * The OpenSearch Search API client.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\BackendClient
    */
-  protected $backendClient;
+  protected ?BackendClientInterface $backendClient = NULL;
 
   /**
    * The OpenSearch client.
-   *
-   * @var \OpenSearch\Client
    */
-  protected $client;
+  protected ?Client $client = NULL;
 
-  /**
-   * {@inheritdoc}
-   */
   public function __construct(
     array $configuration,
     $plugin_id,
     array $plugin_definition,
-    ConnectorPluginManager $connectorPluginManager,
-    BackendClientFactory $sapiClientFactory,
+    #[Autowire(service: 'plugin.manager.search_api_opensearch.connector')]
+    protected ConnectorPluginManager $connectorPluginManager,
+    #[Autowire(service: 'search_api_opensearch.backend_client_factory')]
+    protected BackendClientFactory $backendClientFactory,
     protected EventDispatcherInterface $eventDispatcher,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
-    $this->connectorPluginManager = $connectorPluginManager;
-    $this->backendClientFactory = $sapiClientFactory;
   }
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
-    return new static(
-      $configuration,
-      $plugin_id,
-      $plugin_definition,
-      $container->get('plugin.manager.search_api_opensearch.connector'),
-      $container->get('search_api_opensearch.backend_client_factory'),
-      $container->get('event_dispatcher')
-    );
+    return static::createInstanceAutowired($container, $configuration, $plugin_id, $plugin_definition);
   }
 
   /**

@@ -13,7 +13,6 @@ use Drupal\search_api_opensearch\Event\ClientOptionsEvent;
 use OpenSearch\Client;
 use OpenSearch\ClientFactoryInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides a standard OpenSearch connector.
@@ -33,19 +32,6 @@ class StandardConnector extends PluginBase implements OpenSearchConnectorInterfa
     protected readonly EventDispatcherInterface $eventDispatcher,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
-    return new static(
-      $configuration,
-      $plugin_id,
-      $plugin_definition,
-      $container->get(ClientFactoryInterface::class),
-      $container->get(EventDispatcherInterface::class),
-    );
   }
 
   /**

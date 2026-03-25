@@ -10,14 +10,6 @@ use Drupal\search_api\Item\FieldInterface;
  */
 class FieldMappingEvent extends Event {
 
-  /**
-   * Creates a new event.
-   *
-   * @param \Drupal\search_api\Item\FieldInterface $field
-   *   The field.
-   * @param array $param
-   *   The mapping param.
-   */
   public function __construct(
     protected FieldInterface $field,
     protected array $param,
