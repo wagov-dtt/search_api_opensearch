@@ -11,17 +11,9 @@ class SupportsDataTypeEvent extends Event {
 
   /**
    * Flag determining if data type is supported.
-   *
-   * @var bool
    */
   protected bool $isSupported = FALSE;
 
-  /**
-   * SupportsDataTypeEvent constructor.
-   *
-   * @param string $type
-   *   The data type.
-   */
   public function __construct(
     protected string $type,
   ) {

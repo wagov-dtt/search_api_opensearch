@@ -10,13 +10,9 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class IndexCreatedEvent extends Event {
 
-  /**
-   * Constructor for IndexCreatedEvent.
-   *
-   * @param \Drupal\search_api\IndexInterface $index
-   *   The index that was created.
-   */
-  public function __construct(private IndexInterface $index) {}
+  public function __construct(
+    protected IndexInterface $index,
+  ) {}
 
   /**
    * Get the index.

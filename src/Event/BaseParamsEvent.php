@@ -9,14 +9,6 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 abstract class BaseParamsEvent extends Event {
 
-  /**
-   * BaseParamsEvent constructor.
-   *
-   * @param string $indexName
-   *   The index name.
-   * @param array $params
-   *   The params.
-   */
   public function __construct(
     protected string $indexName,
     protected array $params,

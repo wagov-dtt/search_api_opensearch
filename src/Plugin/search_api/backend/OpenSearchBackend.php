@@ -36,7 +36,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface {
 
   use DependencySerializationTrait {
-    __sleep as traitSleep;
+    DependencySerializationTrait::__sleep as traitSleep;
   }
   use PluginDependencyTrait;
   use ConnectorFormTrait;
@@ -46,50 +46,47 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    *
    * @see https://opensearch.org/docs/latest/opensearch/query-dsl/full-text/#options
    */
-  const FUZZINESS_AUTO = 'auto';
+  const string FUZZINESS_AUTO = 'auto';
 
   /**
    * The client factory.
-   *
-   * @var \Drupal\search_api_opensearch\Connector\ConnectorPluginManager
    */
-  protected $connectorPluginManager;
+  protected ConnectorPluginManager $connectorPluginManager;
 
   /**
    * The OpenSearch backend client factory.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\BackendClientFactory
    */
-  protected $backendClientFactory;
+  protected BackendClientFactory $backendClientFactory;
+
+  /**
+   * The event dispatcher.
+   */
+  protected EventDispatcherInterface $eventDispatcher;
 
   /**
    * The OpenSearch Search API client.
-   *
-   * @var \Drupal\search_api_opensearch\SearchAPI\BackendClient
    */
-  protected $backendClient;
+  protected ?BackendClientInterface $backendClient = NULL;
 
   /**
    * The OpenSearch client.
-   *
-   * @var \OpenSearch\Client
    */
-  protected $client;
+  protected ?Client $client = NULL;
 
-  /**
-   * {@inheritdoc}
-   */
   public function __construct(
     array $configuration,
     $plugin_id,
     array $plugin_definition,
     ConnectorPluginManager $connectorPluginManager,
-    BackendClientFactory $sapiClientFactory,
-    protected EventDispatcherInterface $eventDispatcher,
+    BackendClientFactory $backendClientFactory,
+    EventDispatcherInterface $eventDispatcher,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
-    $this->connectorPluginManager = $connectorPluginManager;
-    $this->backendClientFactory = $sapiClientFactory;
+    // @todo use Required attribute once minimum core version is 11.4.0.
+    // @see https://www.drupal.org/node/3566688
+    $this->setConnectorPluginManager($connectorPluginManager);
+    $this->setBackendClientFactory($backendClientFactory);
+    $this->setEventDispatcher($eventDispatcher);
   }
 
   /**
@@ -100,11 +97,25 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
       $configuration,
       $plugin_id,
       $plugin_definition,
-      $container->get('plugin.manager.search_api_opensearch.connector'),
-      $container->get('search_api_opensearch.backend_client_factory'),
-      $container->get('event_dispatcher')
+      $container->get(ConnectorPluginManager::class),
+      $container->get(BackendClientFactory::class),
+      $container->get(EventDispatcherInterface::class)
     );
   }
+
+  public function setConnectorPluginManager(ConnectorPluginManager $connectorPluginManager): void {
+    $this->connectorPluginManager = $connectorPluginManager;
+  }
+
+  public function setBackendClientFactory(BackendClientFactory $backendClientFactory): void {
+    $this->backendClientFactory = $backendClientFactory;
+  }
+
+  public function setEventDispatcher(EventDispatcherInterface $eventDispatcher): void {
+    $this->eventDispatcher = $eventDispatcher;
+  }
+
+
 
   /**
    * {@inheritdoc}
