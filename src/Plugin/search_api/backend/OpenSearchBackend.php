@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\search_api_opensearch\Plugin\search_api\backend;
 
-use Drupal\Core\DependencyInjection\AutowiredInstanceTrait;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
