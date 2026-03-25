@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\search_api_opensearch\Plugin\search_api\backend;
 
+use Drupal\Core\DependencyInjection\AutowiredInstanceTrait;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
@@ -23,7 +24,6 @@ use Drupal\search_api_opensearch\SearchAPI\BackendClientFactory;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientInterface;
 use OpenSearch\Client;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -47,7 +47,7 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
    *
    * @see https://opensearch.org/docs/latest/opensearch/query-dsl/full-text/#options
    */
-  const FUZZINESS_AUTO = 'auto';
+  const string FUZZINESS_AUTO = 'auto';
 
   /**
    * The OpenSearch Search API client.
@@ -70,13 +70,6 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
     protected EventDispatcherInterface $eventDispatcher,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
-    return static::createInstanceAutowired($container, $configuration, $plugin_id, $plugin_definition);
   }
 
   /**
