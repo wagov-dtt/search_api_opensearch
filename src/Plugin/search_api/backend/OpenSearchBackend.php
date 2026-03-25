@@ -22,7 +22,7 @@ use Drupal\search_api_opensearch\Event\SupportsDataTypeEvent;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientFactory;
 use Drupal\search_api_opensearch\SearchAPI\BackendClientInterface;
 use OpenSearch\Client;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -49,6 +49,21 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
   const string FUZZINESS_AUTO = 'auto';
 
   /**
+   * The client factory.
+   */
+  protected ConnectorPluginManager $connectorPluginManager;
+
+  /**
+   * The OpenSearch backend client factory.
+   */
+  protected BackendClientFactory $backendClientFactory;
+
+  /**
+   * The event dispatcher.
+   */
+  protected EventDispatcherInterface $eventDispatcher;
+
+  /**
    * The OpenSearch Search API client.
    */
   protected ?BackendClientInterface $backendClient = NULL;
@@ -62,14 +77,45 @@ class OpenSearchBackend extends BackendPluginBase implements PluginFormInterface
     array $configuration,
     $plugin_id,
     array $plugin_definition,
-    #[Autowire(service: 'plugin.manager.search_api_opensearch.connector')]
-    protected ConnectorPluginManager $connectorPluginManager,
-    #[Autowire(service: 'search_api_opensearch.backend_client_factory')]
-    protected BackendClientFactory $backendClientFactory,
-    protected EventDispatcherInterface $eventDispatcher,
+    ConnectorPluginManager $connectorPluginManager,
+    BackendClientFactory $backendClientFactory,
+    EventDispatcherInterface $eventDispatcher,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
+    // @todo use Required attribute once minimum core version is 11.4.0.
+    // @see https://www.drupal.org/node/3566688
+    $this->setConnectorPluginManager($connectorPluginManager);
+    $this->setBackendClientFactory($backendClientFactory);
+    $this->setEventDispatcher($eventDispatcher);
   }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get(ConnectorPluginManager::class),
+      $container->get(BackendClientFactory::class),
+      $container->get(EventDispatcherInterface::class)
+    );
+  }
+
+  public function setConnectorPluginManager(ConnectorPluginManager $connectorPluginManager): void {
+    $this->connectorPluginManager = $connectorPluginManager;
+  }
+
+  public function setBackendClientFactory(BackendClientFactory $backendClientFactory): void {
+    $this->backendClientFactory = $backendClientFactory;
+  }
+
+  public function setEventDispatcher(EventDispatcherInterface $eventDispatcher): void {
+    $this->eventDispatcher = $eventDispatcher;
+  }
+
+
 
   /**
    * {@inheritdoc}
