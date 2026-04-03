@@ -33,6 +33,8 @@ class SynonymsSubscriber implements EventSubscriberInterface {
         'tokenizer' => 'standard',
         'filter' => ['lowercase', 'asciifolding', 'synonyms'],
       ];
+      // @todo Remove this in 3.0.0.
+      $settings['analysis']['analyzer']['querytime_synonyms'] = $settings['analysis']['analyzer']['default'];
       $event->setSettings($settings);
     }
   }
