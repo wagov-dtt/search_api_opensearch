@@ -126,7 +126,7 @@ class FieldMapper {
       'decimal' => ['type' => 'float'],
       'date' => [
         'type' => 'date',
-        'format' => 'strict_date_optional_time||epoch_second',
+        'format' => 'epoch_second||strict_date_optional_time',
       ],
       'attachment' => ['type' => 'attachment'],
       'object' => ['type' => 'nested'],
@@ -148,7 +148,7 @@ class FieldMapper {
       ],
       'search_api_opensearch_date_range' => [
         'type' => 'date_range',
-        'format' => 'strict_date_optional_time||epoch_second',
+        'format' => 'epoch_second||strict_date_optional_time',
       ],
       'search_api_opensearch_search_as_you_type' => [
         'type' => 'search_as_you_type',
