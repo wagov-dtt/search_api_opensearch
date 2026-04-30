@@ -221,6 +221,15 @@ class BackendClient implements BackendClientInterface {
     $event = new BeforeIndexCreateEvent($settings, $index);
     $this->eventDispatcher->dispatch($event);
     $settings = $event->getSettings();
+    $backendConfig = $index->getServerInstance()->getBackendConfig();
+
+    if ($backendConfig['advanced']['number_of_replicas'] ?? NULL) {
+      $settings['number_of_replicas'] = $backendConfig['advanced']['number_of_replicas'];
+    }
+
+    if ($backendConfig['advanced']['number_of_shards'] ?? NULL) {
+      $settings['number_of_shards'] = $backendConfig['advanced']['number_of_shards'];
+    }
 
     try {
       $params = ['index' => $indexId];

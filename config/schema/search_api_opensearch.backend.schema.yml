@@ -25,3 +25,9 @@ plugin.plugin_configuration.search_api_backend.opensearch:
         max_ngram_diff:
           type: integer
           label: The maximum ngram difference
+        number_of_replicas:
+          type: integer
+          label: The number of replicas
+        number_of_shards:
+          type: integer
+          label: The number of shards
