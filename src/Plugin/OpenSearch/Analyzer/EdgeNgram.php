@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-namespace Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser;
+namespace Drupal\search_api_opensearch\Plugin\OpenSearch\Analyzer;
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\search_api_opensearch\Analyser\AnalyserBase;
-use Drupal\search_api_opensearch\Attribute\OpenSearchAnalyser;
+use Drupal\search_api_opensearch\Analyzer\AnalyzerBase;
+use Drupal\search_api_opensearch\Attribute\OpenSearchAnalyzer;
 
 /**
- * Defines an N-gram analyser.
+ * Defines an Edge N-gram analyzer.
  */
-#[OpenSearchAnalyser(
-  id: Ngram::PLUGIN_ID,
-  label: new TranslatableMarkup("N-gram analyzer"),
+#[OpenSearchAnalyzer(
+  id: EdgeNgram::PLUGIN_ID,
+  label: new TranslatableMarkup("Edge N-gram analyzer"),
 )]
-final class Ngram extends AnalyserBase {
+final class EdgeNgram extends AnalyzerBase {
 
   /**
    * The plugin ID.
    */
-  public const PLUGIN_ID = 'ngram_analyzer';
+  public const PLUGIN_ID = 'edge_ngram_analyzer';
 
   /**
    * The filter ID.
    */
-  public const FILTER_ID = 'ngram_filter';
+  public const FILTER_ID = 'edge_ngram_filter';
 
   /**
    * {@inheritdoc}
@@ -35,7 +35,7 @@ final class Ngram extends AnalyserBase {
       'analysis' => [
         'filter' => [
           self::FILTER_ID => [
-            'type' => 'ngram',
+            'type' => 'edge_ngram',
             'min_gram' => 1,
             'max_gram' => 20,
           ],

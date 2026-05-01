@@ -11,7 +11,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  * Defines an OpenSearch analyzer plugin attribute.
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
-class OpenSearchAnalyser extends Plugin {
+class OpenSearchAnalyzer extends Plugin {
 
   public function __construct(
     public readonly string $id,

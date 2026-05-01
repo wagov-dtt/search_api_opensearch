@@ -8,11 +8,11 @@ use Drupal\Component\Annotation\Plugin;
 use Drupal\Core\Annotation\Translation;
 
 /**
- * Defines an annotation for open search analyser plugins.
+ * Defines an annotation for open search analyzer plugins.
  *
  * @Annotation
  */
-final class OpenSearchAnalyser extends Plugin {
+class OpenSearchAnalyzer extends Plugin {
 
   /**
    * Plugin ID.
