@@ -2,20 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Drupal\search_api_opensearch\Plugin\OpenSearch\Analyzer;
+namespace Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser;
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\search_api_opensearch\Analyzer\AnalyzerBase;
-use Drupal\search_api_opensearch\Attribute\OpenSearchAnalyzer;
+use Drupal\search_api_opensearch\Analyser\AnalyserBase;
+use Drupal\search_api_opensearch\Attribute\OpenSearchAnalyser;
 
 /**
- * Defines an N-gram analyzer.
+ * Defines an N-gram analyser.
+ *
+ * @deprecated in search_api_opensearch:2.5.1 and is removed from search_api_opensearch:3.0.0. Will be replaced with plugin in the \Drupal\search_api_opensearch\Plugin\OpenSearch\Analyzer namespace.
+ * @see https://www.drupal.org/project/search_api_opensearch/issues/3587756
  */
-#[OpenSearchAnalyzer(
+#[OpenSearchAnalyser(
   id: Ngram::PLUGIN_ID,
   label: new TranslatableMarkup("N-gram analyzer"),
 )]
-final class Ngram extends AnalyzerBase {
+final class Ngram extends AnalyserBase {
 
   /**
    * The plugin ID.

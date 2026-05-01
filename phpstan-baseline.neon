@@ -1,6 +1,18 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Attribute class Drupal\\search_api_opensearch\\Attribute\\OpenSearchAnalyser is deprecated\: in search_api_opensearch\:2\.5\.1 and is removed from search_api_opensearch\:3\.0\.0\. Use \\Drupal\\search_api_opensearch\\Attribute\\OpenSearchAnalyzer instead\.$#'
+			identifier: attribute.deprecated
+			count: 1
+			path: src/Plugin/OpenSearch/Analyser/EdgeNgram.php
+
+		-
+			message: '#^Attribute class Drupal\\search_api_opensearch\\Attribute\\OpenSearchAnalyser is deprecated\: in search_api_opensearch\:2\.5\.1 and is removed from search_api_opensearch\:3\.0\.0\. Use \\Drupal\\search_api_opensearch\\Attribute\\OpenSearchAnalyzer instead\.$#'
+			identifier: attribute.deprecated
+			count: 1
+			path: src/Plugin/OpenSearch/Analyser/Ngram.php
+
+		-
 			message: '''
 				#^Call to deprecated method calculatePluginDependencies\(\) of class Drupal\\search_api_opensearch\\Plugin\\search_api\\backend\\OpenSearchBackend\:
 				in search_api\:8\.x\-1\.16 and is removed from search_api\:2\.0\.0\.
@@ -16,6 +28,24 @@ parameters:
 			identifier: return.missing
 			count: 1
 			path: src/Plugin/search_api/backend/OpenSearchBackend.php
+
+		-
+			message: '''
+				#^Fetching class constant PLUGIN_ID of deprecated class Drupal\\search_api_opensearch\\Plugin\\OpenSearch\\Analyser\\EdgeNgram\:
+				in search_api_opensearch\:2\.5\.1 and is removed from search_api_opensearch\:3\.0\.0\. Will be replaced with plugin in the \\Drupal\\search_api_opensearch\\Plugin\\OpenSearch\\Analyzer namespace\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: src/SearchAPI/FieldMapper.php
+
+		-
+			message: '''
+				#^Fetching class constant PLUGIN_ID of deprecated class Drupal\\search_api_opensearch\\Plugin\\OpenSearch\\Analyser\\Ngram\:
+				in search_api_opensearch\:2\.5\.1 and is removed from search_api_opensearch\:3\.0\.0\. Will be replaced with plugin in the \\Drupal\\search_api_opensearch\\Plugin\\OpenSearch\\Analyzer namespace\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: src/SearchAPI/FieldMapper.php
 
 		-
 			message: '#^Variable \$fieldName might not be defined\.$#'
