@@ -6,8 +6,8 @@ use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\FieldInterface;
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Event\FieldMappingEvent;
-use Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser\EdgeNgram;
-use Drupal\search_api_opensearch\Plugin\OpenSearch\Analyser\Ngram;
+use Drupal\search_api_opensearch\Plugin\OpenSearch\Analyzer\EdgeNgram;
+use Drupal\search_api_opensearch\Plugin\OpenSearch\Analyzer\Ngram;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 

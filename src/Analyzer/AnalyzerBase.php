@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Drupal\search_api_opensearch\Analyser;
+namespace Drupal\search_api_opensearch\Analyzer;
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\PluginBase;
 
 /**
- * Defines a base class for analyser plugins.
+ * Defines a base class for analyzer plugins.
  */
-abstract class AnalyserBase extends PluginBase implements AnalyserInterface {
+abstract class AnalyzerBase extends PluginBase implements AnalyzerInterface {
 
   /**
    * {@inheritdoc}
