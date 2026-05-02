@@ -2,6 +2,8 @@
 
 namespace Drupal\search_api_opensearch\SearchAPI;
 
+use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Utility\Error;
@@ -10,6 +12,7 @@ use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSetInterface;
 use Drupal\search_api\SearchApiException;
 use Drupal\search_api\Utility\FieldsHelperInterface;
+use Drupal\search_api_opensearch\Analyser\AnalyserManager;
 use Drupal\search_api_opensearch\Analyzer\AnalyzerInterface;
 use Drupal\search_api_opensearch\Analyzer\AnalyzerManager;
 use Drupal\search_api_opensearch\Event\AlterSettingsEvent;
@@ -69,6 +72,8 @@ class BackendClient implements BackendClientInterface {
    *   Analyzer manager.
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
    *   The event dispatcher.
+   * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $oldAnalyzerManager
+   *   A deprecated "AnalyserManager" for backwards compatibility.
    * @param array $settings
    *   The settings.
    */
@@ -84,6 +89,7 @@ class BackendClient implements BackendClientInterface {
     protected Client $client,
     protected AnalyzerManager $analyzerManager,
     protected EventDispatcherInterface $eventDispatcher,
+    protected AnalyserManager $oldAnalyzerManager,
     protected array $settings = [],
   ) {
   }
@@ -343,7 +349,7 @@ class BackendClient implements BackendClientInterface {
     }, []);
     $settings = [];
     foreach ($analyzers as $analyzer_id => $configuration) {
-      $analyzer = $this->analyzerManager->createInstance($analyzer_id, $configuration);
+      $analyzer = $this->createAnalyzerInstance($analyzer_id, $configuration);
       assert($analyzer instanceof AnalyzerInterface);
       $settings = NestedArray::mergeDeep($settings, $analyzer->getSettings());
     }
@@ -447,6 +453,46 @@ class BackendClient implements BackendClientInterface {
       }
     }
     return FALSE;
+  }
+
+  /**
+   * Create an analyzer plugin instance.
+   *
+   * @param string $plugin_id
+   *   The ID of the plugin being instantiated.
+   * @param array $configuration
+   *   An array of configuration relevant to the plugin instance.
+   *
+   * @return \Drupal\search_api_opensearch\Analyzer\AnalyzerInterface|null
+   *   A fully configured plugin instance, or NULL if one cannot be found in the
+   *   new or deprecated (old) plugin manager.
+   *
+   * @deprecated in search_api_opensearch:2.5.1 and is removed from search_api_opensearch:3.0.0. Use \Drupal\search_api_opensearch\Analyzer\AnalyzerBase instead.
+   * @see https://www.drupal.org/project/search_api_opensearch/issues/3587756
+   */
+  private function createAnalyzerInstance(string $plugin_id, array $configuration = []): ?AnalyzerInterface {
+    $analyzer = NULL;
+
+    // Try getting the analyzer from the new, correctly-spelled plugin manager.
+    try {
+      $analyzer = $this->analyzerManager->createInstance($plugin_id, $configuration);
+    }
+    catch (PluginNotFoundException | PluginException) {
+      // Nil op.
+    }
+
+    // If we didn't find one in the new plugin manager, try getting the analyzer
+    // from the deprecated, misspelled analyzer.
+    if (\is_null($analyzer)) {
+      try {
+        $analyzer = $this->oldAnalyzerManager->createInstance($plugin_id, $configuration);
+      }
+      catch (PluginNotFoundException | PluginException) {
+        // Nil op.
+      }
+    }
+
+    return $analyzer;
   }
 
 }

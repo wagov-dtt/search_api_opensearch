@@ -31,6 +31,33 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method createAnalyzerInstance\(\) of class Drupal\\search_api_opensearch\\SearchAPI\\BackendClient\:
+				in search_api_opensearch\:2\.5\.1 and is removed from search_api_opensearch\:3\.0\.0\. Use \\Drupal\\search_api_opensearch\\Analyzer\\AnalyzerBase instead\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: src/SearchAPI/BackendClient.php
+
+		-
+			message: '''
+				#^Parameter \$oldAnalyzerManager of method Drupal\\search_api_opensearch\\SearchAPI\\BackendClient\:\:__construct\(\) has typehint with deprecated class Drupal\\search_api_opensearch\\Analyser\\AnalyserManager\:
+				in search_api_opensearch\:2\.5\.1 and is removed from search_api_opensearch\:3\.0\.0\. Use \\Drupal\\search_api_opensearch\\Analyzer\\AnalyzerManager instead\.$#
+			'''
+			identifier: parameter.deprecatedClass
+			count: 1
+			path: src/SearchAPI/BackendClient.php
+
+		-
+			message: '''
+				#^Parameter \$oldAnalyzerManager of method Drupal\\search_api_opensearch\\SearchAPI\\BackendClientFactory\:\:__construct\(\) has typehint with deprecated class Drupal\\search_api_opensearch\\Analyser\\AnalyserManager\:
+				in search_api_opensearch\:2\.5\.1 and is removed from search_api_opensearch\:3\.0\.0\. Use \\Drupal\\search_api_opensearch\\Analyzer\\AnalyzerManager instead\.$#
+			'''
+			identifier: parameter.deprecatedClass
+			count: 1
+			path: src/SearchAPI/BackendClientFactory.php
+
+		-
+			message: '''
 				#^Fetching class constant PLUGIN_ID of deprecated class Drupal\\search_api_opensearch\\Plugin\\OpenSearch\\Analyser\\EdgeNgram\:
 				in search_api_opensearch\:2\.5\.1 and is removed from search_api_opensearch\:3\.0\.0\. Will be replaced with plugin in the \\Drupal\\search_api_opensearch\\Plugin\\OpenSearch\\Analyzer namespace\.$#
 			'''
