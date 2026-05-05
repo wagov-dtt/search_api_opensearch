@@ -12,10 +12,14 @@
     },
     "suggest": {
         "drupal/geofield": "Required when using search_api_opensearch_location.",
-        "aws/aws-sdk-php": "Required when using search_api_aws_signature_connector."
+        "aws/aws-sdk-php": "Required when using search_api_aws_signature_connector.",
+        "rtheunissen/guzzle-log-middleware": "Guzzle logging middleware: useful if verbose HTTP logging is needed.",
+        "gmponos/guzzle_logger": "Guzzle logging middleware: useful if verbose HTTP logging is needed.",
+        "jojo1981/guzzle-middlewares": "Guzzle logging middleware: useful if verbose HTTP logging is needed."
     },
     "require-dev": {
         "drupal/geofield": "^1.46",
-        "aws/aws-sdk-php": "^3.288"
+        "aws/aws-sdk-php": "^3.288",
+        "gmponos/guzzle_logger": "^2.2"
     }
 }
