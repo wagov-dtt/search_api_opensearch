@@ -5,6 +5,8 @@
  * Install, update and uninstall functions.
  */
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\geofield\GeoPHP\GeoPHPWrapper;
 
 /**
@@ -16,7 +18,7 @@ function search_api_opensearch_location_requirements(string $phase): array {
       return [
         'search_api_opensearch_location' => [
           'description' => t('The GeoPHP library is required.'),
-          'severity' => REQUIREMENT_ERROR,
+          'severity' => DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::Error, fn() => REQUIREMENT_ERROR),
         ],
       ];
     }
