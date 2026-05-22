@@ -5,6 +5,8 @@
  * Install, update and uninstall functions.
  */
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Aws\Credentials\Credentials;
 
 /**
@@ -16,7 +18,7 @@ function search_api_aws_signature_connector_requirements(string $phase): array {
       return [
         'search_api_aws_signature_connector' => [
           'description' => t('The <a href=":url_aws_sdk">aws/aws-sdk-php</a> library is required by <em>Search API OpenSearch</em> sub-module <em>Search API OpenSearch AWS Signature Connector</em>.', [':url_aws_sdk' => 'http://aws.amazon.com/sdkforphp']),
-          'severity' => REQUIREMENT_ERROR,
+          'severity' => DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.2.0', fn() => RequirementSeverity::Error, fn() => REQUIREMENT_ERROR),
         ],
       ];
     }
