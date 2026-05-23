@@ -10,6 +10,9 @@ use Drupal\search_api_opensearch\Attribute\OpenSearchAnalyser;
 
 /**
  * Defines an Edge N-gram analyser.
+ *
+ * @deprecated in search_api_opensearch:2.5.1 and is removed from search_api_opensearch:3.0.0. Will be replaced with plugin in the \Drupal\search_api_opensearch\Plugin\OpenSearch\Analyzer namespace.
+ * @see https://www.drupal.org/project/search_api_opensearch/issues/3587756
  */
 #[OpenSearchAnalyser(
   id: EdgeNgram::PLUGIN_ID,

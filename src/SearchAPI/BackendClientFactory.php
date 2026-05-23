@@ -4,6 +4,7 @@ namespace Drupal\search_api_opensearch\SearchAPI;
 
 use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api_opensearch\Analyser\AnalyserManager;
+use Drupal\search_api_opensearch\Analyzer\AnalyzerManager;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryParamBuilder;
 use Drupal\search_api_opensearch\SearchAPI\Query\QueryResultParser;
 use OpenSearch\Client;
@@ -29,8 +30,11 @@ class BackendClientFactory {
     protected FieldMapper $fieldParamsBuilder,
     #[Autowire(service: 'logger.channel.search_api_opensearch')]
     protected LoggerInterface $logger,
-    protected AnalyserManager $analyserManager,
+    #[Autowire(service: 'plugin.manager.search_api_opensearch.analyzer')]
+    protected AnalyzerManager $analyzerManager,
     protected EventDispatcherInterface $eventDispatcher,
+    #[Autowire(service: 'plugin.manager.search_api_opensearch.analyser')]
+    protected AnalyserManager $oldAnalyzerManager,
   ) {
   }
 
@@ -55,8 +59,9 @@ class BackendClientFactory {
       $this->fieldParamsBuilder,
       $this->logger,
       $client,
-      $this->analyserManager,
+      $this->analyzerManager,
       $this->eventDispatcher,
+      $this->oldAnalyzerManager,
       $settings,
     );
   }

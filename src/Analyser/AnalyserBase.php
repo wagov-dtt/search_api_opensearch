@@ -9,8 +9,16 @@ use Drupal\Core\Plugin\PluginBase;
 
 /**
  * Defines a base class for analyser plugins.
+ *
+ * @deprecated in search_api_opensearch:2.5.1 and is removed from search_api_opensearch:3.0.0. Use \Drupal\search_api_opensearch\Analyzer\AnalyzerBase instead.
+ * @see https://www.drupal.org/project/search_api_opensearch/issues/3587756
  */
 abstract class AnalyserBase extends PluginBase implements AnalyserInterface {
+
+  public function __construct(array $configuration, $plugin_id, $plugin_definition) {
+    @trigger_error(__CLASS__ . ' is deprecated in search_api_opensearch:2.5.1 and is removed from search_api_opensearch:3.0.0. Use \Drupal\search_api_opensearch\Analyzer\AnalyzerBase instead. See https://www.drupal.org/project/search_api_opensearch/issues/3587756', E_USER_DEPRECATED);
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  }
 
   /**
    * {@inheritdoc}

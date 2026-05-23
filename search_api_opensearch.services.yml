@@ -14,7 +14,13 @@ services:
   plugin.manager.search_api_opensearch.analyser:
     class: Drupal\search_api_opensearch\Analyser\AnalyserManager
     parent: default_plugin_manager
+    deprecated: 'The "%service_id%" deprecated in search_api_opensearch:2.5.1 and is removed from search_api_opensearch:3.0.0. Use plugin.manager.search_api_opensearch.analyzer instead. See https://www.drupal.org/project/search_api_opensearch/issues/3587756'
   Drupal\search_api_opensearch\Analyser\AnalyserManager: '@plugin.manager.search_api_opensearch.analyser'
+
+  plugin.manager.search_api_opensearch.analyzer:
+    class: Drupal\search_api_opensearch\Analyzer\AnalyzerManager
+    parent: default_plugin_manager
+  Drupal\search_api_opensearch\Analyzer\AnalyzerManager: '@plugin.manager.search_api_opensearch.analyzer'
 
   logger.channel.search_api_opensearch:
     parent: logger.channel_base
