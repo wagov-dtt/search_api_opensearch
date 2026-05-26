@@ -329,12 +329,12 @@ class BackendClient implements BackendClientInterface {
   /**
    * Updates index settings.
    *
-   * @param \Drupal\search_api\IndexInterface $index_param
+   * @param \Drupal\search_api\IndexInterface $indexParam
    *   Index.
    */
-  public function updateSettings(IndexInterface $index_param): void {
-    $indexId = $this->getIndexId($index_param);
-    $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $index_param);
+  public function updateSettings(IndexInterface $indexParam): void {
+    $indexId = $this->getIndexId($indexParam);
+    $params = $this->fieldParamsBuilder->mapFieldParams($indexId, $indexParam);
     $analyzers = array_reduce($params['body']['properties'], function (array $carry, array $field_definition) {
       if (isset($field_definition['analyzer'])) {
         $carry[$field_definition['analyzer']] = $field_definition['analyzer_settings'] ?? [];
@@ -348,11 +348,11 @@ class BackendClient implements BackendClientInterface {
       $settings = NestedArray::mergeDeep($settings, $analyser->getSettings());
     }
 
-    $backendConfig = $index_param->getServerInstance()->getBackendConfig();
+    $backendConfig = $indexParam->getServerInstance()->getBackendConfig();
 
     $settings['max_ngram_diff'] = $backendConfig['advanced']['max_ngram_diff'] ?? 1;
 
-    $event = new AlterSettingsEvent($settings, $backendConfig, $index_param);
+    $event = new AlterSettingsEvent($settings, $backendConfig, $indexParam);
     $this->eventDispatcher->dispatch($event);
     $settings = $event->getSettings();
 
@@ -362,11 +362,11 @@ class BackendClient implements BackendClientInterface {
     }
 
     try {
-      $index_param = [
+      $indexParam = [
         'index' => $indexId,
       ];
-      $this->client->indices()->close($index_param);
-      $this->client->indices()->putSettings($index_param + [
+      $this->client->indices()->close($indexParam);
+      $this->client->indices()->putSettings($indexParam + [
         'body' => $settings,
       ]);
     }
@@ -374,7 +374,7 @@ class BackendClient implements BackendClientInterface {
       throw new SearchApiException(sprintf('An error occurred updating settings for index %s.', $indexId), 0, $e);
     }
     finally {
-      $this->client->indices()->open($index_param);
+      $this->client->indices()->open($indexParam);
     }
   }
 
