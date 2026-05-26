@@ -17,7 +17,7 @@ class AlterSettingsEvent extends Event {
    *   OpenSearch settings that can be altered.
    * @param array $backendConfig
    *   The server backend config.
-   * @param IndexInterface $index
+   * @param \Drupal\search_api\IndexInterface $index
    *   The index being saved.
    */
   public function __construct(protected array $settings, protected array $backendConfig, readonly protected IndexInterface $index) {}
