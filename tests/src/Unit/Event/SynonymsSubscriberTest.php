@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api_opensearch\Unit\Event;
 
+use Drupal\search_api\IndexInterface;
 use Drupal\search_api_opensearch\Event\AlterSettingsEvent;
 use Drupal\search_api_opensearch\Event\SynonymsSubscriber;
 use Drupal\Tests\UnitTestCase;
@@ -31,7 +32,8 @@ class SynonymsSubscriberTest extends UnitTestCase {
     ];
 
     $backendConfig = ['advanced' => ['synonyms' => $synonyms]];
-    $event = new AlterSettingsEvent($settings, $backendConfig);
+    $index = $this->createMock(IndexInterface::class);
+    $event = new AlterSettingsEvent($settings, $backendConfig, $index);
 
     $subscriber = new SynonymsSubscriber();
     $subscriber->onAlterSettings($event);
