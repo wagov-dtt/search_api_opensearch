@@ -20,7 +20,11 @@ class AlterSettingsEvent extends Event {
    * @param \Drupal\search_api\IndexInterface $index
    *   The index being saved.
    */
-  public function __construct(protected array $settings, protected array $backendConfig, readonly protected IndexInterface $index) {}
+  public function __construct(
+    protected array $settings,
+    protected array $backendConfig,
+    readonly protected IndexInterface $index,
+  ) {}
 
   /**
    * Alter the settings.
