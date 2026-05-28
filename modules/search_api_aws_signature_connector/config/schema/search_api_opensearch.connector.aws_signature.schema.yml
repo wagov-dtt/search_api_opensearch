@@ -17,3 +17,6 @@ plugin.plugin_configuration.opensearch_connector.aws_signature:
     aws_region:
       type: string
       label: 'The AWS region'
+    aws_service:
+      type: string
+      label: 'The AWS service'
