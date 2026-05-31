@@ -63,6 +63,14 @@ field_settings:
     dependencies:
       config:
         - field.storage.entity_test_mulrev_changed.keywords
+  keywords_edge_ngram:
+    label: 'Keywords edge n-gram'
+    datasource_id: 'entity:entity_test_mulrev_changed'
+    property_path: keywords
+    type: search_api_opensearch_edge_ngram
+    dependencies:
+      config:
+        - field.storage.entity_test_mulrev_changed.keywords
   name:
     label: Name
     datasource_id: 'entity:entity_test_mulrev_changed'

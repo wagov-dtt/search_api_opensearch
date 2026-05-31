@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Drupal\search_api_opensearch\Analyser;
+namespace Drupal\search_api_opensearch\Analyzer;
 
 use Drupal\Component\Plugin\ConfigurableInterface;
 use Drupal\Component\Plugin\PluginInspectionInterface;
 use Drupal\Core\Plugin\PluginFormInterface;
 
 /**
- * Defines an interface for analyser plugins.
+ * Defines an interface for analyzer plugins.
  */
-interface AnalyserInterface extends PluginFormInterface, ConfigurableInterface, PluginInspectionInterface {
+interface AnalyzerInterface extends PluginFormInterface, ConfigurableInterface, PluginInspectionInterface {
 
   /**
-   * Gets the analyser label.
+   * Gets the analyzer label.
    *
    * @return string
    *   The label.
@@ -22,10 +22,10 @@ interface AnalyserInterface extends PluginFormInterface, ConfigurableInterface, 
   public function getLabel(): string;
 
   /**
-   * Gets the analyser settings.
+   * Gets the analyzer settings.
    *
    * @return array
-   *   Analyser settings.
+   *   Analyzer settings.
    */
   public function getSettings(): array;
 

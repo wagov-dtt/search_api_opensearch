@@ -10,8 +10,8 @@ use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSetInterface;
 use Drupal\search_api\SearchApiException;
 use Drupal\search_api\Utility\FieldsHelperInterface;
-use Drupal\search_api_opensearch\Analyser\AnalyserInterface;
-use Drupal\search_api_opensearch\Analyser\AnalyserManager;
+use Drupal\search_api_opensearch\Analyzer\AnalyzerInterface;
+use Drupal\search_api_opensearch\Analyzer\AnalyzerManager;
 use Drupal\search_api_opensearch\Event\AlterSettingsEvent;
 use Drupal\search_api_opensearch\Event\BeforeIndexCreateEvent;
 use Drupal\search_api_opensearch\Event\IndexCreatedEvent;
@@ -65,8 +65,8 @@ class BackendClient implements BackendClientInterface {
    *   The logger.
    * @param \OpenSearch\Client $client
    *   The OpenSearch client.
-   * @param \Drupal\search_api_opensearch\Analyser\AnalyserManager $analyserManager
-   *   Analyser manager.
+   * @param \Drupal\search_api_opensearch\Analyzer\AnalyzerManager $analyzerManager
+   *   Analyzer manager.
    * @param \Symfony\Contracts\EventDispatcher\EventDispatcherInterface $eventDispatcher
    *   The event dispatcher.
    * @param array $settings
@@ -82,7 +82,7 @@ class BackendClient implements BackendClientInterface {
     protected FieldMapper $fieldParamsBuilder,
     protected LoggerInterface $logger,
     protected Client $client,
-    protected AnalyserManager $analyserManager,
+    protected AnalyzerManager $analyzerManager,
     protected EventDispatcherInterface $eventDispatcher,
     protected array $settings = [],
   ) {
@@ -343,9 +343,9 @@ class BackendClient implements BackendClientInterface {
     }, []);
     $settings = [];
     foreach ($analyzers as $analyzer_id => $configuration) {
-      $analyser = $this->analyserManager->createInstance($analyzer_id, $configuration);
-      assert($analyser instanceof AnalyserInterface);
-      $settings = NestedArray::mergeDeep($settings, $analyser->getSettings());
+      $analyzer = $this->analyzerManager->createInstance($analyzer_id, $configuration);
+      assert($analyzer instanceof AnalyzerInterface);
+      $settings = NestedArray::mergeDeep($settings, $analyzer->getSettings());
     }
 
     $backendConfig = $indexParam->getServerInstance()->getBackendConfig();
